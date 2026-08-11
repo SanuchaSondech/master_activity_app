@@ -1,0 +1,61 @@
+<!-- Component: Header -->
+<style>
+  .app-header {
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #f2cc8f);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .user-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .header-icons {
+    display: flex;
+    gap: 10px;
+  }
+  .icon-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid #e2e8f0;
+  }
+</style>
+
+<div class="app-header">
+  <div class="user-profile">
+    <div class="avatar">S</div>
+    <div>
+      <div style="font-size: 11px; color: var(--text-secondary);">ยินดีต้อนรับ 👋</div>
+      <div class="user-name">คุณ Sanucha</div>
+    </div>
+  </div>
+  <div class="header-icons">
+    <div class="icon-badge">🔔</div>
+    <div class="icon-badge">👑</div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+/* ==========================================================================
+   🟢 Top Navigation Header Component (header.css)
+   ========================================================================== */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 48px 20px 14px 20px;
+  background: var(--surface-header);
+  border-bottom: 2px solid var(--cozy-outline);
+  box-shadow: 0 3px 0 rgba(89, 74, 66, 0.05);
+  z-index: var(--z-header);
+}
+
+.app-logo {
+  font-family: 'Fredoka', 'Prompt', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cozy-brown);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-logo-icon {
+  width: 34px;
+  height: 34px;
+  background: var(--pastel-peach);
+  border: 2px solid var(--cozy-brown);
+  box-shadow: 0 2px 0 var(--cozy-brown);
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: var(--surface-white);
+  border: 2px solid var(--cozy-brown);
+  box-shadow: 0 2.5px 0 var(--cozy-brown);
+  font-size: 16px;
+  color: var(--cozy-brown);
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--cozy-brown);
+}

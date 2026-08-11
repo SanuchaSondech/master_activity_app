@@ -1,0 +1,354 @@
+<!-- Component: Master Calendar (Dominant Main Feature) -->
+<style>
+  .calendar-chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .chip.active-personal {
+    background: var(--postit-yellow);
+    color: var(--postit-yellow-text);
+    border-color: #f4d35e;
+    font-weight: 600;
+  }
+  .chip.active-group {
+    background: var(--postit-blue);
+    color: var(--postit-blue-text);
+    border-color: #a2d2ff;
+    font-weight: 600;
+  }
+
+  /* Master Calendar takes dominant screen area */
+  .master-calendar-card {
+    background-color: var(--surface-light);
+    border-radius: 24px;
+    padding: 18px 14px;
+    box-shadow: var(--card-shadow);
+    border: 2px solid #3d405b;
+    margin-bottom: 16px;
+  }
+
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .calendar-month-title {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text-primary);
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+
+  .day-name {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  /* Prominent Large Clickable Day Field */
+  .day-field {
+    min-height: 52px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+    position: relative;
+    border: 1.5px solid #cbd5e1;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .day-field:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(224, 122, 95, 0.2);
+  }
+
+  .day-field.active-selected {
+    border-color: var(--primary);
+    background-color: #fff8f5;
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+
+  .day-field.today {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  .day-num-text {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .day-events-badge {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+  }
+
+  .mini-event-chip {
+    font-size: 8px;
+    font-family: 'Prompt', sans-serif;
+    font-weight: 500;
+    padding: 1px 3px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
+  /* Day Detail Modal / Inspector Drawer */
+  .day-inspector {
+    background: white;
+    border-radius: 18px;
+    padding: 14px;
+    border: 2px solid var(--primary);
+    margin-bottom: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+
+  .inspector-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 1.5px solid #f1f5f9;
+    padding-bottom: 8px;
+  }
+
+  .inspector-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .inspector-event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .inspector-event-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .btn-add-event {
+    width: 100%;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+
+  .btn-add-event:hover {
+    background: #c9654b;
+  }
+</style>
+
+<!-- Overlay Filter Chips -->
+<div class="calendar-chips">
+  <div class="chip active-personal">📌 ปฏิทินส่วนตัว</div>
+  <div class="chip active-group">👥 นัดทริปแก๊งเพื่อน</div>
+  <div class="chip" style="background: white; color: var(--text-secondary); border-color: #cbd5e1;">+ เพิ่มปฏิทิน</div>
+</div>
+
+<!-- Dominant Master Calendar -->
+<div class="master-calendar-card">
+  <div class="calendar-header">
+    <div class="calendar-month-title">📅 August 2026</div>
+    <div style="font-size: 13px; color: var(--primary); font-weight: 700; cursor: pointer;">เดือนนี้ ▾</div>
+  </div>
+  
+  <div class="calendar-grid">
+    <div class="day-name">อา</div>
+    <div class="day-name">จ</div>
+    <div class="day-name">อ</div>
+    <div class="day-name">พ</div>
+    <div class="day-name">พฤ</div>
+    <div class="day-name">ศ</div>
+    <div class="day-name">ส</div>
+
+    <!-- Calendar Date Cells (Interactive Clickable Fields) -->
+    <div class="day-field" style="opacity: 0.3;">27</div>
+    <div class="day-field" style="opacity: 0.3;">28</div>
+    <div class="day-field" style="opacity: 0.3;">29</div>
+    <div class="day-field" style="opacity: 0.3;">30</div>
+    <div class="day-field" style="opacity: 0.3;">31</div>
+    <div class="day-field" onclick="selectDate(1)">
+      <span class="day-num-text">1</span>
+    </div>
+    <div class="day-field" onclick="selectDate(2)">
+      <span class="day-num-text">2</span>
+    </div>
+
+    <div class="day-field" onclick="selectDate(3)">
+      <span class="day-num-text">3</span>
+    </div>
+    <div class="day-field" onclick="selectDate(4)">
+      <span class="day-num-text">4</span>
+    </div>
+    <div class="day-field" onclick="selectDate(5)">
+      <span class="day-num-text">5</span>
+    </div>
+    <div class="day-field" onclick="selectDate(6)">
+      <span class="day-num-text">6</span>
+    </div>
+    <div class="day-field" onclick="selectDate(7)">
+      <span class="day-num-text">7</span>
+    </div>
+    <div class="day-field" onclick="selectDate(8)">
+      <span class="day-num-text">8</span>
+      <div class="day-events-badge">
+        <div class="mini-event-chip" style="background:#FFF3B0; color:#4A3E00;">📝 เตรียมงาน</div>
+      </div>
+    </div>
+    <div class="day-field today active-selected" onclick="selectDate(9)">
+      <span class="day-num-text">9</span>
+      <div class="day-events-badge">
+        <div class="mini-event-chip" style="background:#FFD6BA; color:#592500;">☕ นัดทานกาแฟ</div>
+        <div class="mini-event-chip" style="background:#D8E2DC; color:#1B4332;">🏃 วิ่ง 5km</div>
+      </div>
+    </div>
+
+    <div class="day-field" onclick="selectDate(10)">
+      <span class="day-num-text">10</span>
+    </div>
+    <div class="day-field" onclick="selectDate(11)">
+      <span class="day-num-text">11</span>
+    </div>
+    <div class="day-field" onclick="selectDate(12)">
+      <span class="day-num-text">12</span>
+    </div>
+    <div class="day-field" onclick="selectDate(13)">
+      <span class="day-num-text">13</span>
+    </div>
+    <div class="day-field" onclick="selectDate(14)">
+      <span class="day-num-text">14</span>
+    </div>
+    <div class="day-field" onclick="selectDate(15)">
+      <span class="day-num-text">15</span>
+      <div class="day-events-badge">
+        <div class="mini-event-chip" style="background:#BEE1E6; color:#1D3557;">👥 เที่ยวหัวหิน</div>
+      </div>
+    </div>
+    <div class="day-field" onclick="selectDate(16)">
+      <span class="day-num-text">16</span>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Day Inspector & Inspector Drawer -->
+<div class="day-inspector">
+  <div class="inspector-header">
+    <div class="inspector-title" id="inspector-selected-date">📌 กิจกรรมวันที่ 9 สิงหาคม 2026 (วันนี้)</div>
+    <span style="font-size: 11px; color: var(--text-secondary); font-family:'Outfit';">2 รายการ</span>
+  </div>
+
+  <div class="inspector-event-list" id="inspector-events">
+    <div class="inspector-event-item" style="background: #FFD6BA; color: #592500;">
+      <span>☕ นัดทานกาแฟคุยงานวางแผน V1.0</span>
+      <span style="font-size: 11px; opacity: 0.8;">14:00 น.</span>
+    </div>
+    <div class="inspector-event-item" style="background: #D8E2DC; color: #1B4332;">
+      <span>🏃 ออกกำลังกายวิ่งสวนสาธารณะ 5 km</span>
+      <span style="font-size: 11px; opacity: 0.8;">17:30 น.</span>
+    </div>
+  </div>
+
+  <button class="btn-add-event" onclick="createNewEventForSelectedDate()">
+    <span>➕ สร้างรายการ / โพสต์อิท สำหรับวันนี้</span>
+  </button>
+</div>
+
+<script>
+  function selectDate(dayNum) {
+    document.querySelectorAll('.day-field').forEach(el => el.classList.remove('active-selected'));
+    event.currentTarget.classList.add('active-selected');
+    
+    const titleEl = document.getElementById('inspector-selected-date');
+    const listEl = document.getElementById('inspector-events');
+    
+    titleEl.innerText = `📌 กิจกรรมวันที่ ${dayNum} สิงหาคม 2026`;
+    
+    if (dayNum === 9) {
+      listEl.innerHTML = `
+        <div class="inspector-event-item" style="background: #FFD6BA; color: #592500;">
+          <span>☕ นัดทานกาแฟคุยงานวางแผน V1.0</span>
+          <span style="font-size: 11px; opacity: 0.8;">14:00 น.</span>
+        </div>
+        <div class="inspector-event-item" style="background: #D8E2DC; color: #1B4332;">
+          <span>🏃 ออกกำลังกายวิ่งสวนสาธารณะ 5 km</span>
+          <span style="font-size: 11px; opacity: 0.8;">17:30 น.</span>
+        </div>`;
+    } else if (dayNum === 8) {
+      listEl.innerHTML = `
+        <div class="inspector-event-item" style="background: #FFF3B0; color: #4A3E00;">
+          <span>📝 ทบทวนและเตรียมงานวางระบบ</span>
+          <span style="font-size: 11px; opacity: 0.8;">10:30 น.</span>
+        </div>`;
+    } else if (dayNum === 15) {
+      listEl.innerHTML = `
+        <div class="inspector-event-item" style="background: #BEE1E6; color: #1D3557;">
+          <span>👥 ทริปเที่ยวหัวหินกับแก๊งเพื่อน</span>
+          <span style="font-size: 11px; opacity: 0.8;">ทั้งวัน</span>
+        </div>`;
+    } else {
+      listEl.innerHTML = `
+        <div style="font-size: 12px; color: #8d99ae; text-align: center; padding: 10px 0;">
+          ยังไม่มีกิจกรรมในวันนี้ กดปุ่มด้านล่างเพื่อเพิ่ม
+        </div>`;
+    }
+  }
+
+  function createNewEventForSelectedDate() {
+    alert("เปิด Modal สร้างกิจกรรม / โพสต์อิท ใหม่สำหรับวันที่เลือก!");
+  }
+</script>

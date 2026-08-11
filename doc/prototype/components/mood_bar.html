@@ -1,0 +1,35 @@
+<!-- Component: Mood Tracker -->
+<style>
+  .mood-bar {
+    display: flex;
+    justify-content: space-around;
+    background: white;
+    padding: 10px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    border: 1.5px solid #cbd5e1;
+  }
+  .mood-btn {
+    font-size: 22px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+  .mood-btn:hover, .mood-btn.selected {
+    transform: scale(1.2);
+    background: #faf0ca;
+  }
+</style>
+
+<div class="section-title">
+  <span>อารมณ์วันนี้ของคุณ (Mood Tracker)</span>
+</div>
+<div class="mood-bar">
+  <span class="mood-btn selected">😊</span>
+  <span class="mood-btn">😴</span>
+  <span class="mood-btn">🥳</span>
+  <span class="mood-btn">😎</span>
+  <span class="mood-btn">☕</span>
+</div>

@@ -1,0 +1,200 @@
+/* ==========================================================================
+   📅 Master Month Calendar Grid Block Component (calendar.css)
+   Enclosed inside a cozy tactile floating card block hanging from triangular rope
+   ========================================================================== */
+
+/* 🪢 Triangular Hanging Rope Container (เชือกปานถักทรงสามเหลี่ยมห้อยจากหมุดตรงกลางหิ้งไม้) */
+.calendar-triangular-hanger {
+  margin-top: -10px;
+  margin-bottom: -12px;
+  padding: 0 16px;
+  z-index: 15;
+  position: relative;
+  pointer-events: none;
+}
+
+.master-calendar {
+  flex: 1;
+  margin: 0px 16px 8px 16px;
+  padding: 16px;
+  background: var(--surface-white);
+  border: 2.5px solid var(--cozy-brown);
+  border-radius: 24px;
+  box-shadow: 0 4px 0 var(--cozy-brown);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 0 2px;
+}
+
+.month-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.month-title {
+  font-family: 'Fredoka', 'Prompt', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cozy-brown);
+  cursor: pointer;
+}
+
+.nav-arrow {
+  background: var(--surface-white);
+  border: 2px solid var(--cozy-brown);
+  box-shadow: 0 2px 0 var(--cozy-brown);
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  color: var(--cozy-brown);
+  font-size: 12px;
+}
+.nav-arrow:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 var(--cozy-brown);
+}
+
+/* Today Button (.btn-today) */
+.btn-today {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--pastel-butter);
+  border: 2px solid var(--cozy-brown);
+  box-shadow: 0 2px 0 var(--cozy-brown);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cozy-brown);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.btn-today:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 var(--cozy-brown);
+}
+
+/* Days Header & Grid */
+.grid-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 8px;
+}
+.grid-header span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cozy-brown-light);
+}
+
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 5px;
+}
+
+.day-cell {
+  aspect-ratio: 0.88;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  cursor: pointer;
+  position: relative;
+  background: var(--surface-cream);
+  border: 1.5px solid transparent;
+  box-shadow: 0 1.5px 0 rgba(89, 74, 66, 0.08);
+  transition: all 0.15s ease;
+}
+
+.day-cell.other-month {
+  opacity: 0.3;
+  background: transparent;
+  box-shadow: none;
+}
+
+.day-cell:hover {
+  border-color: var(--pastel-coral);
+  transform: translateY(-2px);
+}
+
+.day-cell.active {
+  background: var(--pastel-butter);
+  border: 2px solid var(--cozy-brown);
+  box-shadow: var(--pop-shadow-sm);
+  transform: scale(1.05) translateY(-2px);
+  z-index: 5;
+}
+
+.day-number {
+  font-family: 'Fredoka', 'Prompt', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.day-cell.today .day-number {
+  background: var(--pastel-coral);
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cozy-brown);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 📎 Physical Event Markers (Paperclips, Pins, Nails, Post-its) */
+.markers-area {
+  flex: 1;
+  width: 100%;
+  position: relative;
+  margin-top: 1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  filter: drop-shadow(0 1.5px 0px rgba(0,0,0,0.15));
+}
+.marker svg {
+  width: 100%;
+  height: 100%;
+}
+.marker.paperclip { top: 0px; left: 3px; transform: rotate(15deg); width: 12px; }
+.marker.pin { top: 1px; right: 2px; width: 11px; }
+.marker.nail { top: -2px; left: 50%; transform: translateX(-50%); width: 10px; }
+
+.tiny-postit {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--pastel-peach);
+  border: 1px solid var(--cozy-brown);
+  border-radius: 2px;
+  box-shadow: 1px 1px 0 var(--cozy-brown);
+  transform: rotate(-8deg);
+  z-index: 3;
+}

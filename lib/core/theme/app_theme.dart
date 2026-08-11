@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'app_text_styles.dart';
+
+abstract class AppTheme {
+  static ThemeData get lightTheme {
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.bgLight,
+      colorScheme: const ColorScheme.light(
+        primary: AppColors.primary,
+        secondary: AppColors.secondary,
+        surface: AppColors.surfaceLight,
+        error: AppColors.error,
+        onPrimary: Colors.white,
+        onSurface: AppColors.textPrimary,
+      ),
+      textTheme: TextTheme(
+        displayLarge: AppTextStyles.displayLarge,
+        titleLarge: AppTextStyles.headingLarge,
+        titleMedium: AppTextStyles.headingMedium,
+        bodyLarge: AppTextStyles.bodyLarge,
+        bodyMedium: AppTextStyles.bodyMedium,
+        labelLarge: AppTextStyles.labelButton,
+        bodySmall: AppTextStyles.caption,
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: AppColors.bgDark,
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.primary,
+        secondary: AppColors.secondary,
+        surface: AppColors.surfaceDark,
+        error: AppColors.error,
+        onPrimary: Colors.white,
+        onSurface: Colors.white,
+      ),
+      textTheme: TextTheme(
+        displayLarge: AppTextStyles.displayLarge.copyWith(color: Colors.white),
+        titleLarge: AppTextStyles.headingLarge.copyWith(color: Colors.white),
+        titleMedium: AppTextStyles.headingMedium.copyWith(color: Colors.white),
+        bodyLarge: AppTextStyles.bodyLarge.copyWith(color: Colors.white),
+        bodyMedium: AppTextStyles.bodyMedium.copyWith(color: Colors.white70),
+        labelLarge: AppTextStyles.labelButton.copyWith(color: Colors.white),
+        bodySmall: AppTextStyles.caption.copyWith(color: Colors.white60),
+      ),
+    );
+  }
+}
