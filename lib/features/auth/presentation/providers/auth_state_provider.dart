@@ -1,0 +1,42 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/network/supabase_client_provider.dart';
+
+/// Stream Provider สำหรับคอยดักฟังการเปลี่ยนแปลงสถานะ Authentication ของ Supabase
+/// (เช่น ผู้ใช้กด Login, Logout หรือ Token ถูกรีเฟรชอัตโนมัติ)
+final authStateChangesProvider = StreamProvider<AuthState>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return supabase.auth.onAuthStateChange;
+});
+
+/// Provider สำหรับดึงข้อมูล User ปัจจุบันที่กำลังล็อกอินอยู่ (ถ้ายังไม่ล็อกอินจะได้ค่าเป็น null)
+final currentUserProvider = Provider<User?>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  // คอยเฝ้าดู Stream เพื่อให้อัปเดตค่า User อัตโนมัติเมื่อสถานะเปลี่ยน
+  ref.watch(authStateChangesProvider);
+  return supabase.auth.currentUser;
+});
+
+/// Provider ช่วยเช็คว่าผู้ใช้ล็อกอินอยู่หรือไม่ (คืนค่า true ถ้าล็อกอินแล้ว, false ถ้ายังไม่ล็อกอิน)
+final isAuthenticatedProvider = Provider<bool>((ref) {
+  final user = ref.watch(currentUserProvider);
+  return user != null;
+});
+
+/// ตัวเชื่อมสัญญาณ (Listenable Adapter) ระหว่าง Stream ของ Supabase กับ GoRouter
+/// เพื่อสั่งให้ GoRouter ตรวจสอบสิทธิ์การเข้าถึงหน้าจอใหม่ทันทีเมื่อสถานะ Auth เปลี่ยน
+class AuthRefreshListenable extends ChangeNotifier {
+  AuthRefreshListenable(Stream<AuthState> stream) {
+    stream.listen((_) {
+      // แจ้งเตือนผู้ฟัง (เช่น GoRouter) ให้ทำงานใหม่
+      notifyListeners();
+    });
+  }
+}
+
+/// Provider สำหรับส่งตัวเชื่อมสัญญาณ AuthRefreshListenable ให้กับ GoRouter
+final authRefreshListenableProvider = Provider<AuthRefreshListenable>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return AuthRefreshListenable(supabase.auth.onAuthStateChange);
+});

@@ -25,9 +25,5 @@ Future<void> main() async {
     );
   }
 
-  runApp(
-    const ProviderScope(
-      child: MasterActivityApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: MasterActivityApp()));
 }

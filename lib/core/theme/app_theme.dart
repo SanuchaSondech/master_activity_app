@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
+/// คลาสสร้าง ThemeData หลักของแอป (ทั้ง Light Theme และ Dark Theme)
+/// ผูกระบบสีและแบบอักษรให้เข้ากับ Material 3
 abstract class AppTheme {
+  /// ธีมสว่าง (Light Theme)
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -27,6 +30,7 @@ abstract class AppTheme {
     );
   }
 
+  /// ธีมมืด (Dark Theme)
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,

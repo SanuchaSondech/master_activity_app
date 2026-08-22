@@ -1,0 +1,22 @@
+<svg viewBox="0 0 380 24" width="100%" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Shadow Layer -->
+  <path d="M 135 20 L 190 5 L 245 20" stroke="rgba(89, 74, 66, 0.15)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Outer Outline Rope Path -->
+  <path d="M 135 18 L 190 3 L 245 18" stroke="#594A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Inner Natural Twine Core -->
+  <path d="M 135 18 L 190 3 L 245 18" stroke="#D4A373" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Hand-Braided Yarn Texture Line -->
+  <path d="M 135 18 L 190 3 L 245 18" stroke="#FFF1C5" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Central Wooden Peg/Nail under Wooden Shelf plank -->
+  <circle cx="190" cy="3" r="4" fill="#B08052" stroke="#594A42" stroke-width="1.5"/>
+  <circle cx="190" cy="3" r="1.5" fill="#FFF1C5"/>
+
+  <!-- Left Eyelet Ring on Calendar Block -->
+  <circle cx="135" cy="18" r="4.5" fill="#FFF1C5" stroke="#594A42" stroke-width="1.8"/>
+  <!-- Right Eyelet Ring on Calendar Block -->
+  <circle cx="245" cy="18" r="4.5" fill="#FFF1C5" stroke="#594A42" stroke-width="1.8"/>
+</svg>
