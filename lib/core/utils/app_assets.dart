@@ -34,4 +34,6 @@ class AppAssets {
   static const String pinSvg = 'assets/svg/markers/pin.svg';
   /// ไอคอนตะปูยึด
   static const String nailSvg = 'assets/svg/markers/nail.svg';
+  /// ป้ายหยุดจราจรน่ารักสำหรับวันหยุดนักขัตฤกษ์
+  static const String holidayStopSvg = 'assets/svg/markers/holiday_stop.svg';
 }
