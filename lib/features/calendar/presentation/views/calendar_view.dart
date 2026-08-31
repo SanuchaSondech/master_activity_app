@@ -1,63 +1,37 @@
 import 'package:flutter/material.dart';
-import '../widgets/calendar_details_section.dart';
-import '../widgets/calendar_shelf.dart';
-import '../widgets/master_calendar.dart';
+import '../../../../core/widgets/master_calendar/calendar_workspace_viewport.dart';
 
-/// 📱 หน้าจอหลักของปฏิทิน (Calendar View)
-/// โค้ดสะอาด แบ่งเป็น 3 ส่วนหลัก:
-///   1. หิ้งไม้ปฏิทิน (CalendarShelf)
-///   2. ปฏิทินหลัก Matrix 7x6 (MasterCalendar)
-///   3. รายละเอียดกิจกรรมประจำวัน & วันหยุด (CalendarDetailsSection)
-class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+/// 📱 หน้าจอหลักของปฏิทิน (Calendar View Screen)
+/// หน้าจอระดับ Presentation ที่เรียบง่าย คลีน และเรียกใช้ง่าย
+/// โดยส่งต่อการจัดการ Layout, Animations, Focus Coordination, และ States ทั้งหมดให้ Core Widgets ดูแลเบื้องหลัง
+class CalendarScreen extends StatelessWidget {
+  final DateTime? initialDate;
+  final ValueChanged<DateTime>? onDateSelected;
+  final VoidCallback? onAddEvent;
 
-  @override
-  State<CalendarScreen> createState() => _CalendarScreenState();
-}
-
-class _CalendarScreenState extends State<CalendarScreen> {
-  // 📌 State วันที่เลือกในตารางปฏิทิน (โดยค่าเริ่มต้นคือวันนี้ DateTime.now())
-  DateTime selectedDate = DateTime.now();
+  const CalendarScreen({
+    super.key,
+    this.initialDate,
+    this.onDateSelected,
+    this.onAddEvent,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFFAF6EE), // สีพื้นหลังโทนครีมอบอุ่น
       appBar: AppBar(
         title: const Text('Master Activity'),
         centerTitle: true,
+        elevation: 0,
+        backgroundColor: Colors.transparent,
       ),
-      // 📜 เลื่อนหน้าจอแนวตั้งได้ ป้องกันจอล้นบนทุกขนาดหน้าจอ
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            // ===============================================================
-            // 🪵 1. หิ้งวางปฏิทิน (CalendarShelf)
-            // ===============================================================
-            const CalendarShelf(),
-
-            const SizedBox(height: 15),
-
-            // ===============================================================
-            // 📅 2. ปฏิทินหลัก (MasterCalendar Matrix 7x6)
-            // ===============================================================
-            MasterCalendar(
-              onDateSelected: (date) {
-                setState(() {
-                  selectedDate = date;
-                });
-              },
-            ),
-
-            const SizedBox(height: 15),
-
-            // ===============================================================
-            // 📝 3. ส่วนแสดงรายละเอียดกิจกรรม & วันหยุดประจำวัน
-            // ===============================================================
-            CalendarDetailsSection(selectedDate: selectedDate),
-            
-            const SizedBox(height: 24),
-          ],
+      // 📱 Single-Screen Viewport ไร้ Scrollbar หน้าจอหลัก
+      body: SafeArea(
+        child: CalendarWorkspaceViewport(
+          initialDate: initialDate,
+          onDateSelected: onDateSelected,
+          onAddEvent: onAddEvent,
         ),
       ),
     );

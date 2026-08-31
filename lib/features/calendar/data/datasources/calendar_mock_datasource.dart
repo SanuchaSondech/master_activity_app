@@ -1,50 +1,26 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/calendar_style.dart';
+import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 
-/// 🗄️ Mock DataSource สำหรับจำลองการดึงข้อมูลปฏิทินและกิจกรรม (Clean Architecture)
+/// 🗄️ Mock DataSource สำหรับจำลองการดึงข้อมูลปฏิทินและกิจกรรม (Clean Architecture + O(1) Indexing)
 class CalendarMockDataSource {
   // Singleton instance
   static final CalendarMockDataSource instance = CalendarMockDataSource._internal();
-  CalendarMockDataSource._internal();
-
-  /// 🪵 จำลองการดึงข้อมูลรายการปฏิทินที่วางอยู่บนหิ้ง (Shelf Calendars)
-  Future<List<CalendarShelfItem>> getShelfCalendars() async {
-    await Future.delayed(const Duration(milliseconds: 50));
-
-    return const [
-      // ปฏิทินที่ 1: งาน (สีส้ม Terracotta)
-      CalendarShelfItem(
-        style: CalendarStyle.basic1,
-        title: 'งาน 💼',
-        headerColor: Color(0xFFE07A5F),
-      ),
-
-      // ปฏิทินที่ 2: ส่วนตัว (สีเขียว Sage Green)
-      CalendarShelfItem(
-        style: CalendarStyle.basic2,
-        title: 'ส่วนตัว 🏠',
-        headerColor: Color(0xFF81B29A),
-      ),
-
-      // ปฏิทินที่ 3: เที่ยว & กิจกรรม (สีฟ้าพาสเทล)
-      CalendarShelfItem(
-        style: CalendarStyle.basic1,
-        title: 'เที่ยว ✈️',
-        headerColor: Color(0xFF64B5F6),
-      ),
-    ];
+  CalendarMockDataSource._internal() {
+    _initMockData();
   }
 
-  /// 📝 จำลองการดึงกิจกรรมของวันที่ระบุ (โดยค่าเริ่มต้นมีกิจกรรมของวันนี้เตรียมไว้)
-  Future<List<CalendarEvent>> getEventsForDate(DateTime date) async {
-    await Future.delayed(const Duration(milliseconds: 50));
-    final now = DateTime.now();
+  // 🚀 O(1) Event Store Index: DateHash -> List<CalendarEvent>
+  final Map<int, List<CalendarEvent>> _eventStore = {};
 
-    // รายการกิจกรรมจำลอง
-    final List<CalendarEvent> allMockEvents = [
-      // 📌 กิจกรรมของวันนี้ (Today)
+  void _initMockData() {
+    final now = DateTime.now();
+    final todayHash = CalendarMatrixHelper.toDateHash(now);
+    final tomorrowHash = CalendarMatrixHelper.toDateHash(now.add(const Duration(days: 1)));
+
+    _eventStore[todayHash] = [
       CalendarEvent(
         id: 'evt-1',
         calendarId: 'work',
@@ -80,8 +56,9 @@ class CalendarMockDataSource {
         isAllDay: true,
         isCompleted: false,
       ),
+    ];
 
-      // 📌 กิจกรรมของวันพรุ่งนี้ (Tomorrow)
+    _eventStore[tomorrowHash] = [
       CalendarEvent(
         id: 'evt-4',
         calendarId: 'work',
@@ -95,8 +72,38 @@ class CalendarMockDataSource {
         isCompleted: false,
       ),
     ];
+  }
 
-    // กรองเฉพาะกิจกรรมที่ตรงกับวันที่ส่งเข้ามา
-    return allMockEvents.where((evt) => evt.isSameDay(date)).toList();
+  /// 🪵 จำลองการดึงข้อมูลรายการปฏิทินที่วางอยู่บนหิ้ง (Shelf Calendars)
+  Future<List<CalendarShelfItem>> getShelfCalendars() async {
+    return const [
+      CalendarShelfItem(
+        style: CalendarStyle.basic1,
+        title: 'งาน 💼',
+        headerColor: Color(0xFFE07A5F),
+      ),
+      CalendarShelfItem(
+        style: CalendarStyle.basic2,
+        title: 'ส่วนตัว 🏠',
+        headerColor: Color(0xFF81B29A),
+      ),
+      CalendarShelfItem(
+        style: CalendarStyle.basic1,
+        title: 'เที่ยว ✈️',
+        headerColor: Color(0xFF64B5F6),
+      ),
+    ];
+  }
+
+  /// 📝 ดึงกิจกรรมของวันที่ระบุ (Time Complexity: O(1))
+  Future<List<CalendarEvent>> getEventsForDate(DateTime date) async {
+    final int hash = CalendarMatrixHelper.toDateHash(date);
+    return List.from(_eventStore[hash] ?? const []);
+  }
+
+  /// 💾 บันทึกหรืออัปเดตกิจกรรมของวัน (Time Complexity: O(1))
+  void saveEventsForDate(DateTime date, List<CalendarEvent> events) {
+    final int hash = CalendarMatrixHelper.toDateHash(date);
+    _eventStore[hash] = List.from(events);
   }
 }

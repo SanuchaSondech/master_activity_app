@@ -1,15 +1,15 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/holiday_model.dart';
+import '../utils/calendar_matrix_helper.dart';
 
-/// 🌐 เซอร์วิสจัดการวันหยุดนักขัตฤกษ์ (Online API + Pre-seeded In-Memory Cache)
+/// 🌐 เซอร์วิสจัดการวันหยุดนักขัตฤกษ์ (Online API + Pre-seeded In-Memory Cache + O(1) Map Lookup)
 class HolidayService {
   // Singleton Pattern
   static final HolidayService instance = HolidayService._internal();
   HolidayService._internal();
 
   // In-Memory Cache แยกตามปี (O(1) Lookup)
-  // 💡 ฝังข้อมูลตั้งต้น (Pre-seeded Cache) สำหรับทดสอบบนเครื่องที่ไม่มีอินเทอร์เน็ต
   final Map<int, List<Holiday>> _cacheByYear = {
     2026: [
       Holiday(date: DateTime(2026, 1, 1), localName: 'วันขึ้นปีใหม่', name: "New Year's Day"),
@@ -33,14 +33,15 @@ class HolidayService {
     ],
   };
 
+  // 🚀 Fast Map Cache: DateHash -> Holiday เพื่อการค้นหาแบบ O(1) เวลาเรนเดอร์ 42 ช่อง
+  final Map<int, Map<int, Holiday>> _holidayMapByYear = {};
+
   /// 🚀 ดึงรายการวันหยุดของปีที่ระบุ (เช่น 2026) จาก Cache หรือ API
   Future<List<Holiday>> getHolidays(int year) async {
-    // 1. ถ้ามีใน Cache (หรือมีใน Pre-seeded Cache สำหรับทดสอบ) คืนค่าทันที O(1) ไม่ต้องต่อเน็ต
     if (_cacheByYear.containsKey(year) && _cacheByYear[year]!.isNotEmpty) {
       return _cacheByYear[year]!;
     }
 
-    // 2. ถ้ายังไม่มีใน Cache ให้ยิง API ไปที่ Nager.Date
     try {
       final url = Uri.parse('https://date.nager.at/api/v3/PublicHolidays/$year/TH');
       final response = await http.get(url).timeout(const Duration(seconds: 5));
@@ -49,25 +50,32 @@ class HolidayService {
         final List<dynamic> data = jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
         final holidays = data.map((item) => Holiday.fromJson(item as Map<String, dynamic>)).toList();
         
-        // บันทึกลง Cache สำหรับครั้งต่อไป
         _cacheByYear[year] = holidays;
+        _holidayMapByYear.remove(year); // invalidate map cache
         return holidays;
       } else {
         throw Exception('Server Error: ${response.statusCode}');
       }
     } catch (e) {
-      // 3. ถ้าไม่มีเน็ตและไม่มีในแคช จะส่ง Exception ให้ UI แสดง SnackBar แจ้งเตือน
       rethrow;
     }
   }
 
-  /// 🔍 ค้นหาวันหยุดของวันที่ระบุจากรายการ (ถ้าไม่มีจะคืนค่า null)
-  Holiday? getHolidayForDate(DateTime date, List<Holiday> holidays) {
-    for (final h in holidays) {
-      if (h.date.year == date.year && h.date.month == date.month && h.date.day == date.day) {
-        return h;
+  /// ⚡ ดึง `Map<int, Holiday>` สำหรับการเข้าถึง O(1)
+  Map<int, Holiday> getHolidayHashMap(int year, List<Holiday> holidays) {
+    return _holidayMapByYear.putIfAbsent(year, () {
+      final map = <int, Holiday>{};
+      for (final h in holidays) {
+        map[CalendarMatrixHelper.toDateHash(h.date)] = h;
       }
-    }
-    return null;
+      return map;
+    });
+  }
+
+  /// 🔍 ค้นหาวันหยุดของวันที่ระบุจากรายการ (O(1) หรือ fallback)
+  Holiday? getHolidayForDate(DateTime date, List<Holiday> holidays) {
+    final int hash = CalendarMatrixHelper.toDateHash(date);
+    final map = getHolidayHashMap(date.year, holidays);
+    return map[hash];
   }
 }

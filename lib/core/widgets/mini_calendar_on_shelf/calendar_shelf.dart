@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/calendar_style.dart';
 import '../../utils/app_assets.dart';
@@ -12,6 +13,7 @@ class CalendarShelfItem {
   final Color? headerColor;     // สีแถบด้านบน (ถ้าไม่ใส่จะใช้สีเริ่มต้นของสไตล์)
   final String? customStandSvg; // ขาตั้งไม้พิเศษ (ถ้าไม่ใส่จะใช้ขาตั้งเริ่มต้น)
   final VoidCallback? onTap;    // คำสั่งพิเศษเมื่อกดคลิก
+  final VoidCallback? onLongPress; // คำสั่งเมื่อแตะค้าง (Long Press)
 
   const CalendarShelfItem({
     required this.style,
@@ -19,7 +21,26 @@ class CalendarShelfItem {
     this.headerColor,
     this.customStandSvg,
     this.onTap,
+    this.onLongPress,
   });
+
+  CalendarShelfItem copyWith({
+    CalendarStyle? style,
+    String? title,
+    Color? headerColor,
+    String? customStandSvg,
+    VoidCallback? onTap,
+    VoidCallback? onLongPress,
+  }) {
+    return CalendarShelfItem(
+      style: style ?? this.style,
+      title: title ?? this.title,
+      headerColor: headerColor ?? this.headerColor,
+      customStandSvg: customStandSvg ?? this.customStandSvg,
+      onTap: onTap ?? this.onTap,
+      onLongPress: onLongPress ?? this.onLongPress,
+    );
+  }
 }
 
 /// 📦 Component รวมร่าง "ปฏิทิน + ป้ายชื่อ" ใน 1 ช่อง (พร้อม Squish & Bounce Micro-animation)
@@ -28,12 +49,14 @@ class CalendarShelfSlot extends StatefulWidget {
   final CalendarShelfItem item;
   final bool isSelected;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   const CalendarShelfSlot({
     super.key,
     required this.item,
     this.isSelected = false,
     this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -51,6 +74,10 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
       onTapUp: (_) => setState(() => _isPressed = false),
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: widget.onTap,
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        widget.onLongPress?.call();
+      },
       child: AnimatedScale(
         // จังหวะกดนิ้วลงไปจะยุบตัว 0.94 (Squish) ปล่อยนิ้วจะเด้งสปริง (Spring Bounce)
         scale: _isPressed ? 0.94 : 1.0,
@@ -92,16 +119,18 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
 
 /// 🪵 Core Component หิ้งวางปฏิทิน (รองรับ Multi-Select เลือกดูพร้อมกันหลายปฏิทินได้)
 class CoreCalendarShelf extends StatelessWidget {
-  final List<CalendarShelfItem> items;         // ลิสต์ของปฏิทินที่ต้องการวางบนหิ้ง
-  final Set<int> selectedIndices;               // เซ็ตของ index ปฏิทินที่กำลังเลือกอยู่ (เช่น {0, 1})
-  final ValueChanged<int>? onToggleIndex;       // Callback เมื่อกดคลิกที่ปฏิทิน (เพื่อเปิด/ปิดการเลือก)
-  final double spacing;                         // ระยะห่างระหว่างปฏิทินแต่ละอัน
+  final List<CalendarShelfItem> items;           // ลิสต์ของปฏิทินที่ต้องการวางบนหิ้ง
+  final Set<int> selectedIndices;                 // เซ็ตของ index ปฏิทินที่กำลังเลือกอยู่ (เช่น {0, 1})
+  final ValueChanged<int>? onToggleIndex;         // Callback เมื่อกดคลิกที่ปฏิทิน (เพื่อเปิด/ปิดการเลือก)
+  final ValueChanged<int>? onLongPressIndex;      // Callback เมื่อแตะค้างที่ปฏิทิน (เปิดโหมดแก้ไข)
+  final double spacing;                           // ระยะห่างระหว่างปฏิทินแต่ละอัน
 
   const CoreCalendarShelf({
     super.key,
     required this.items,
     required this.selectedIndices,
     this.onToggleIndex,
+    this.onLongPressIndex,
     this.spacing = 16.0,
   });
 
@@ -125,7 +154,7 @@ class CoreCalendarShelf extends StatelessWidget {
             ),
           ),
 
-          // 📅 แถวของปฏิทินจิ๋วแต่ละช่อง (รองรับ Multi-Select)
+          // 📅 แถวของปฏิทินจิ๋วแต่ละช่อง (รองรับ Multi-Select & Long Press)
           Positioned(
             bottom: 12,
             left: 0,
@@ -141,6 +170,10 @@ class CoreCalendarShelf extends StatelessWidget {
                     onTap: () {
                       items[i].onTap?.call();
                       onToggleIndex?.call(i);
+                    },
+                    onLongPress: () {
+                      items[i].onLongPress?.call();
+                      onLongPressIndex?.call(i);
                     },
                   ),
                 ],

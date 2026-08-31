@@ -8,11 +8,23 @@ import '../../../../core/widgets/master_calendar/master_calendar.dart';
 class MasterCalendar extends StatefulWidget {
   final DateTime? initialDate;
   final ValueChanged<DateTime>? onDateSelected;
+  final ValueChanged<DateTime>? onDateLongPressed;
+  final ValueChanged<bool>? onFocusModeChanged;
+  final GlobalKey<CalendarDiaryFocusViewState>? focusCanvasKey;
+  final ValueChanged<int>? onElementCountChanged;
+  final ValueChanged<String?>? onSelectionChanged;
+  final ValueChanged<bool>? onDragOverBottomZone;
 
   const MasterCalendar({
     super.key,
     this.initialDate,
     this.onDateSelected,
+    this.onDateLongPressed,
+    this.onFocusModeChanged,
+    this.focusCanvasKey,
+    this.onElementCountChanged,
+    this.onSelectionChanged,
+    this.onDragOverBottomZone,
   });
 
   @override
@@ -46,10 +58,9 @@ class _MasterCalendarState extends State<MasterCalendar> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _holidays = []; // ไม่แสดงวันหยุดถ้าโหลดไม่ได้ (ไม่ใช้ข้อมูลหลอก)
+          _holidays = [];
         });
 
-        // 🔔 แสดงป็อบอัพแจ้งเตือนเมื่อไม่มีเน็ตและไม่มีแคช
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Row(
@@ -112,13 +123,16 @@ class _MasterCalendarState extends State<MasterCalendar> {
   void _handleDateSelected(DateTime date) {
     setState(() {
       _selectedDate = date;
-      // ถ้าแตะวันของเดือนอื่น ให้สลับโฟกัสเดือนตามอัตโนมัติ
       if (date.month != _focusedMonth.month || date.year != _focusedMonth.year) {
         _focusedMonth = DateTime(date.year, date.month, 1);
         _loadHolidays(_focusedMonth.year);
       }
     });
     widget.onDateSelected?.call(_selectedDate);
+  }
+
+  void _handleDateLongPressed(DateTime date) {
+    widget.onDateLongPressed?.call(date);
   }
 
   @override
@@ -132,6 +146,12 @@ class _MasterCalendarState extends State<MasterCalendar> {
       onToday: _handleToday,
       onMonthYearSelected: _handleMonthYearSelected,
       onDateSelected: _handleDateSelected,
+      onDateLongPressed: _handleDateLongPressed,
+      onFocusModeChanged: widget.onFocusModeChanged,
+      focusCanvasKey: widget.focusCanvasKey,
+      onElementCountChanged: widget.onElementCountChanged,
+      onSelectionChanged: widget.onSelectionChanged,
+      onDragOverBottomZone: widget.onDragOverBottomZone,
     );
   }
 }

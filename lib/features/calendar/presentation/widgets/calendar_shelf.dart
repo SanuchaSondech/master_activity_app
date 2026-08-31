@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 import '../../data/datasources/calendar_mock_datasource.dart';
+import 'edit_calendar_modal.dart';
 
 /// 🪵 Widget หิ้งปฏิทินประจำฟีเจอร์ Calendar (ดึงข้อมูลจาก CalendarMockDataSource)
+/// รองรับ:
+///   - แตะ (Tap)        : Multi-select เปิด/ปิดปฏิทิน
+///   - แตะค้าง (Long Press): เปิด Modal แก้ไขชื่อและสีปฏิทิน
 class CalendarShelf extends StatefulWidget {
   const CalendarShelf({super.key});
 
@@ -35,16 +39,35 @@ class _CalendarShelfState extends State<CalendarShelf> {
     }
   }
 
+  /// 🔘 จัดการการแตะเปิด/ปิด (Multi-Select)
   void _handleToggle(int index) {
     setState(() {
       if (selectedIndices.contains(index)) {
-        // สามารถกดปิดได้ทั้งหมดอย่างอิสระ
         selectedIndices.remove(index);
       } else {
-        // เพิ่มเข้าไปในชุดที่เลือก
         selectedIndices.add(index);
       }
     });
+  }
+
+  /// 🎨 จัดการการแตะค้างเพื่อเปิดหน้าต่างแก้ไข (Long Press to Edit)
+  void _handleLongPress(int index) {
+    if (index >= 0 && index < _calendars.length) {
+      EditCalendarModal.show(
+        context,
+        item: _calendars[index],
+        index: index,
+        onSave: (newTitle, newColor, newStyle) {
+          setState(() {
+            _calendars[index] = _calendars[index].copyWith(
+              title: newTitle,
+              headerColor: newColor,
+              style: newStyle,
+            );
+          });
+        },
+      );
+    }
   }
 
   @override
@@ -57,6 +80,7 @@ class _CalendarShelfState extends State<CalendarShelf> {
       items: _calendars,
       selectedIndices: selectedIndices,
       onToggleIndex: _handleToggle,
+      onLongPressIndex: _handleLongPress,
     );
   }
 }
