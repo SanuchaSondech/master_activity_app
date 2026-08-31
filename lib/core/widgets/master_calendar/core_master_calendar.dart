@@ -1,84 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/holiday_model.dart';
-import '../../services/holiday_service.dart';
 import '../../utils/app_assets.dart';
 import '../../utils/calendar_matrix_helper.dart';
 import 'calendar_header.dart';
 
-/// 📅 Core Master Calendar (คอมโพเนนต์แกนกลางสำหรับปฏิทิน Matrix 7x6)
-class CoreMasterCalendar extends StatefulWidget {
-  final DateTime? initialDate;
-  final ValueChanged<DateTime>? onDateSelected;
+/// 📅 Core Master Calendar (แม่แบบ UI บริสุทธิ์สำหรับปฏิทิน Matrix 7x6)
+/// ทำหน้าที่แสดงผลตามข้อมูลที่ส่งเข้ามา โดยไม่ผูกติดกับ State หรือ Service ใด ๆ
+class CoreMasterCalendar extends StatelessWidget {
+  final DateTime focusedMonth;                      // เดือนที่กำลังดู
+  final DateTime selectedDate;                     // วันที่กำลังเลือก (Focus)
+  final List<Holiday> holidays;                    // รายการวันหยุด
+  final VoidCallback onPreviousMonth;              // คำสั่งเมื่อกด <
+  final VoidCallback onNextMonth;                  // คำสั่งเมื่อกด >
+  final VoidCallback onToday;                      // คำสั่งเมื่อกด Today
+  final ValueChanged<DateTime> onMonthYearSelected;// คำสั่งเมื่อเลือกจาก Modal
+  final ValueChanged<DateTime> onDateSelected;     // คำสั่งเมื่อแตะเลือกวันที่ในตาราง
 
   const CoreMasterCalendar({
     super.key,
-    this.initialDate,
-    this.onDateSelected,
+    required this.focusedMonth,
+    required this.selectedDate,
+    this.holidays = const [],
+    required this.onPreviousMonth,
+    required this.onNextMonth,
+    required this.onToday,
+    required this.onMonthYearSelected,
+    required this.onDateSelected,
   });
-
-  @override
-  State<CoreMasterCalendar> createState() => _CoreMasterCalendarState();
-}
-
-class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
-  late DateTime focusedMonth;
-  late DateTime selectedDate;
-
-  List<Holiday> holidays = [];
-  bool isLoadingHolidays = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final initial = widget.initialDate ?? DateTime.now();
-    focusedMonth = DateTime(initial.year, initial.month, 1);
-    selectedDate = DateTime(initial.year, initial.month, initial.day);
-    _loadHolidays(focusedMonth.year);
-  }
-
-  /// 🌐 ดึงวันหยุดนักขัตฤกษ์ผ่าน HolidayService (Hybrid API + Cache)
-  Future<void> _loadHolidays(int year) async {
-    setState(() => isLoadingHolidays = true);
-    final data = await HolidayService.instance.getHolidays(year);
-    if (mounted) {
-      setState(() {
-        holidays = data;
-        isLoadingHolidays = false;
-      });
-    }
-  }
-
-  void _onPreviousMonth() {
-    setState(() {
-      focusedMonth = DateTime(focusedMonth.year, focusedMonth.month - 1, 1);
-    });
-    _loadHolidays(focusedMonth.year);
-  }
-
-  void _onNextMonth() {
-    setState(() {
-      focusedMonth = DateTime(focusedMonth.year, focusedMonth.month + 1, 1);
-    });
-    _loadHolidays(focusedMonth.year);
-  }
-
-  void _onToday() {
-    final now = DateTime.now();
-    setState(() {
-      focusedMonth = DateTime(now.year, now.month, 1);
-      selectedDate = DateTime(now.year, now.month, now.day);
-    });
-    widget.onDateSelected?.call(selectedDate);
-    _loadHolidays(focusedMonth.year);
-  }
-
-  void _onMonthYearSelected(DateTime newDate) {
-    setState(() {
-      focusedMonth = DateTime(newDate.year, newDate.month, 1);
-    });
-    _loadHolidays(focusedMonth.year);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,10 +57,10 @@ class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
           // =================================================================
           CalendarHeader(
             focusedMonth: focusedMonth,
-            onPreviousMonth: _onPreviousMonth,
-            onNextMonth: _onNextMonth,
-            onToday: _onToday,
-            onMonthYearSelected: _onMonthYearSelected,
+            onPreviousMonth: onPreviousMonth,
+            onNextMonth: onNextMonth,
+            onToday: onToday,
+            onMonthYearSelected: onMonthYearSelected,
           ),
 
           const SizedBox(height: 8),
@@ -160,7 +109,7 @@ class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
 
                   final bool isToday = cell.isSameDay(today);
                   final bool isSelected = cell.isSameDay(selectedDate);
-                  final Holiday? holiday = HolidayService.instance.getHolidayForDate(cell.date, holidays);
+                  final Holiday? holiday = _findHolidayForDate(cell.date);
                   final bool isSunday = (colIndex == 0);
 
                   return Expanded(
@@ -181,6 +130,16 @@ class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
     );
   }
 
+  /// 🔍 ค้นหาวันหยุดสำหรับวันที่ระบุ
+  Holiday? _findHolidayForDate(DateTime date) {
+    for (final h in holidays) {
+      if (h.date.year == date.year && h.date.month == date.month && h.date.day == date.day) {
+        return h;
+      }
+    }
+    return null;
+  }
+
   /// 📦 สร้างแต่ละช่องวันที่ (Cell Renderer)
   Widget _buildDayCell({
     required CalendarDayCell cell,
@@ -189,58 +148,69 @@ class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
     required bool isSunday,
     Holiday? holiday,
   }) {
-    // 🎨 1. การกำหนดสีพื้นหลังและการตกแต่งช่อง (Decoration):
+    // 🎨 1. กรอบระดับ Item ทั้งช่อง (สำหรับวันที่เลือก isSelected):
+    // ถ้าเป็นวันที่เลือก -> จะมีกรอบล้อมรอบทั้ง Item ตามแบบเลข 30 ในภาพตัวอย่าง
     BoxDecoration cellDecoration;
     if (isSelected) {
-      // 🌟 [onSelect] Primary สีส้ม: ถมพื้นหลังสีส้มเต็มช่อง โดดเด่น ชัดเจน
       cellDecoration = BoxDecoration(
-        color: const Color(0xFFE07A5F), // Primary สีส้ม
+        color: const Color(0xFFFFF8F5), // พื้นหลังนวลส้มอ่อน
         borderRadius: BorderRadius.circular(10),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33E07A5F),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      );
-    } else if (isToday) {
-      // 📍 [Today] Secondary สีส้ม: พื้นหลังกระดาษอ่อน + กรอบสีส้มสีเดียวกับปุ่ม Today ด้านบน!
-      cellDecoration = BoxDecoration(
-        color: const Color(0xFFFAF6EE),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFE07A5F), width: 1.5), // กรอบสีส้มเดียวกับปุ่ม Today
+        border: Border.all(
+          color: const Color(0xFFE07A5F), // กรอบสีส้มรอบทั้ง item
+          width: 1.8,
+        ),
       );
     } else {
-      // วันปกติ: โปร่งใส
       cellDecoration = const BoxDecoration(color: Colors.transparent);
     }
 
-    // 🎨 2. การกำหนดสีตัวเลขวันที่ (Text Color):
+    // 🎨 2. กำหนดสีตัวหนังสือของวันที่ปกติ
     Color textColor;
     if (!cell.isCurrentMonth) {
       textColor = const Color(0xFFC7BEB5); // วันเดือนก่อนหน้า/ถัดไป (สีจาง)
     } else if (isSelected) {
-      textColor = Colors.white; // วันที่ถูกเลือก (onSelect): ตัวเลขสีขาว คมชัดบนพื้นส้ม Primary
-    } else if (isToday) {
-      textColor = const Color(0xFFE07A5F); // วันนี้ (Today): ตัวเลขสีส้ม สีเดียวกับปุ่ม Today ด้านบน!
+      textColor = const Color(0xFFE07A5F); // วันที่เลือก (ตัวเลขสีส้มเข้มเข้ากับกรอบ)
     } else if (holiday != null || isSunday) {
       textColor = const Color(0xFFD64545); // วันหยุด/วันอาทิตย์: สีแดง
     } else {
       textColor = const Color(0xFF3D405B); // วันธรรมดา: สีกรมท่าชาร์โคล
     }
 
+    // 🎨 3. การแสดงผลตัวเลข (สำหรับวันนี้ isToday จะใส่กรอบ/แบดจ์เฉพาะตัวเลขตามแบบเลข 31 ในภาพ):
+    Widget numberWidget;
+    if (isToday) {
+      numberWidget = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE07A5F), // แบดจ์ทึบเฉพาะรอบตัวเลข
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(
+          '${cell.date.day}',
+          style: const TextStyle(
+            fontFamily: 'Prompt',
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: Colors.white, // ตัวหนังสือสีขาวบนแบดจ์
+          ),
+        ),
+      );
+    } else {
+      numberWidget = Text(
+        '${cell.date.day}',
+        style: TextStyle(
+          fontFamily: 'Prompt',
+          fontSize: 13,
+          fontWeight: (isSelected || holiday != null)
+              ? FontWeight.bold
+              : FontWeight.w500,
+          color: textColor,
+        ),
+      );
+    }
+
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedDate = cell.date;
-          // ถ้าแตะวันของเดือนอื่น ให้สลับโฟกัสเดือนตามอัตโนมัติ
-          if (!cell.isCurrentMonth) {
-            focusedMonth = DateTime(cell.date.year, cell.date.month, 1);
-          }
-        });
-        widget.onDateSelected?.call(selectedDate);
-      },
+      onTap: () => onDateSelected(cell.date),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         height: 44,
@@ -249,18 +219,8 @@ class _CoreMasterCalendarState extends State<CoreMasterCalendar> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // 🔢 ตัวเลขวันที่
-            Text(
-              '${cell.date.day}',
-              style: TextStyle(
-                fontFamily: 'Prompt',
-                fontSize: 13,
-                fontWeight: (isToday || isSelected || holiday != null)
-                    ? FontWeight.bold
-                    : FontWeight.w500,
-                color: textColor,
-              ),
-            ),
+            // 🔢 ตัวเลขวันที่ (ถ้าเป็นวันนี้จะมีกรอบเฉพาะตัวเลข)
+            numberWidget,
 
             const SizedBox(height: 2),
 
