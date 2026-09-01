@@ -55,12 +55,11 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
 
   @override
   Widget build(BuildContext context) {
-    // 🌟 เมื่อเข้าสู่ Focus Mode (ส่วนกลาง) หรือ Details Focus (ส่วนล่าง)
-    // 1. ส่วนบน (Shelf) จะค่อย ๆ หายไป
-    // 2. ส่วนกลาง ลดความสูงลง 25% โดยคงความกว้างเต็ม 100%
-    // 3. ส่วนล่าง ขยายความสูงขึ้น
+    // 🌟 การจัดการขนาดและอนิเมชั่น:
+    // - เมื่อขยายรายละเอียดกิจกรรม (isDetailsExpanded): ส่วนกลางลดความสูง 25% เพื่อให้รายการกิจกรรมยืดขึ้น
+    // - เมื่ออยู่ในกระดาน Focus Canvas (isFocusMode): ส่วนกลางคงความสูงเต็ม 100% (1.0) เพื่อให้พื้นที่วาด/เขียนโน้ตชัดเจนเต็มตา
     final bool isTopShelfCollapsed = _isDetailsExpanded || _isFocusMode;
-    final bool isMiddleCompressed = _isDetailsExpanded || _isFocusMode;
+    final bool isMiddleCompressed = _isDetailsExpanded;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),

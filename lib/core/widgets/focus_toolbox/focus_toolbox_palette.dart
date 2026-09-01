@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// 🎨 ถาดเลือกเครื่องเขียนตามหมวดหมู่ (Post-it colors, Pins, Stickers)
+/// กำหนดความสูงคงที่ (72px) สัดส่วนสมดุล ไม่ยืดตัวผิดรูป
 class FocusToolboxPalette extends StatelessWidget {
   final int selectedCategoryIndex;
   final ValueChanged<Color> onAddPostit;
@@ -37,6 +38,15 @@ class FocusToolboxPalette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Center(
+      child: SizedBox(
+        height: 72,
+        child: _buildCategoryList(),
+      ),
+    );
+  }
+
+  Widget _buildCategoryList() {
     if (selectedCategoryIndex == 0) {
       return _buildPostitPalette();
     } else if (selectedCategoryIndex == 1) {
@@ -61,14 +71,15 @@ class FocusToolboxPalette extends StatelessWidget {
           onTap: () => onAddPostit(color),
           child: Container(
             width: 72,
-            padding: const EdgeInsets.all(6),
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(color: border, width: 1.5),
               boxShadow: [
                 BoxShadow(
-                  color: border.withValues(alpha: 0.3),
+                  color: border.withValues(alpha: 0.35),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
@@ -78,7 +89,7 @@ class FocusToolboxPalette extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.note_add_rounded, size: 22, color: Color(0xFF3D405B)),
-                const SizedBox(height: 3),
+                const SizedBox(height: 4),
                 Text(
                   item['name'] as String,
                   style: const TextStyle(
@@ -87,6 +98,8 @@ class FocusToolboxPalette extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF3D405B),
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -111,7 +124,8 @@ class FocusToolboxPalette extends StatelessWidget {
           onTap: () => onAddPin(color, emoji),
           child: Container(
             width: 64,
-            padding: const EdgeInsets.all(6),
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
               borderRadius: BorderRadius.circular(12),
@@ -121,7 +135,7 @@ class FocusToolboxPalette extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(emoji, style: const TextStyle(fontSize: 24)),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   item['name'] as String,
                   style: const TextStyle(
@@ -130,6 +144,8 @@ class FocusToolboxPalette extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF3D405B),
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -151,7 +167,8 @@ class FocusToolboxPalette extends StatelessWidget {
         return GestureDetector(
           onTap: () => onAddSticker(emoji),
           child: Container(
-            width: 52,
+            width: 54,
+            height: 72,
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
               borderRadius: BorderRadius.circular(12),
