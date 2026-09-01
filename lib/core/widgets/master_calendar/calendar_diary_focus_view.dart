@@ -225,37 +225,25 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
           children: [
             // 🪵 1. Header Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: widget.onClose,
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
-                        color: const Color(0xFF3D405B),
-                        visualDensity: VisualDensity.compact,
-                        tooltip: 'กลับไปหน้าปฏิทิน',
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'กระดานโฟกัส ($formattedDate)',
-                        style: const TextStyle(
-                          fontFamily: 'Prompt',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D405B),
-                        ),
-                      ),
-                    ],
-                  ),
                   IconButton(
                     onPressed: widget.onClose,
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    color: const Color(0xFF8D99AE),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
+                    color: const Color(0xFF3D405B),
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'ปิด Focus',
+                    tooltip: 'กลับไปหน้าปฏิทิน',
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'กระดานโฟกัส ($formattedDate)',
+                    style: const TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF3D405B),
+                    ),
                   ),
                 ],
               ),

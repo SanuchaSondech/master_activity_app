@@ -15,11 +15,10 @@ class FocusToolboxDropTray extends StatelessWidget {
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      height: 48,
-      margin: const EdgeInsets.only(top: 8),
+      width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xFFFFEEEE),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE57373), width: 1.8),
         boxShadow: const [
           BoxShadow(
@@ -33,13 +32,13 @@ class FocusToolboxDropTray extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.archive_outlined, color: Color(0xFFD64545), size: 18),
-            SizedBox(width: 6),
+            Icon(Icons.archive_outlined, color: Color(0xFFD64545), size: 20),
+            SizedBox(width: 8),
             Text(
               '📥 ปล่อยนิ้วที่นี่เพื่อเก็บคืนถาดเครื่องมือ',
               style: TextStyle(
                 fontFamily: 'Prompt',
-                fontSize: 12,
+                fontSize: 12.5,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFFD64545),
               ),

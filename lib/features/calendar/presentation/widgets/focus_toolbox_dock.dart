@@ -120,10 +120,11 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(14.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 🧰 1. Header
           FocusToolboxHeader(
             currentElementCount: widget.currentElementCount,
             maxQuota: widget.maxQuota,
@@ -132,25 +133,27 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
             onExitFocus: widget.onExitFocus,
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
+          // 📑 2. Tabs
           FocusToolboxTabs(
             selectedIndex: _selectedCategoryIndex,
             onTabSelected: (index) => setState(() => _selectedCategoryIndex = index),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
+          // 🎨 3. ถาดอุปกรณ์ หรือ โซนรับชิ้นส่วน Drag-to-Return (สลับกันใน Expanded ไม่เบียดพื้นที่)
           Expanded(
-            child: FocusToolboxPalette(
-              selectedCategoryIndex: _selectedCategoryIndex,
-              onAddPostit: _handleAddPostit,
-              onAddPin: _handleAddPin,
-              onAddSticker: _handleAddSticker,
-            ),
+            child: widget.isDropTargetActive
+                ? const FocusToolboxDropTray(isActive: true)
+                : FocusToolboxPalette(
+                    selectedCategoryIndex: _selectedCategoryIndex,
+                    onAddPostit: _handleAddPostit,
+                    onAddPin: _handleAddPin,
+                    onAddSticker: _handleAddSticker,
+                  ),
           ),
-
-          FocusToolboxDropTray(isActive: widget.isDropTargetActive),
         ],
       ),
     );

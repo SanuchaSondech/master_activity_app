@@ -55,6 +55,13 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 เมื่อเข้าสู่ Focus Mode (ส่วนกลาง) หรือ Details Focus (ส่วนล่าง)
+    // 1. ส่วนบน (Shelf) จะค่อย ๆ หายไป
+    // 2. ส่วนกลาง ลดความสูงลง 25% โดยคงความกว้างเต็ม 100%
+    // 3. ส่วนล่าง ขยายความสูงขึ้น
+    final bool isTopShelfCollapsed = _isDetailsExpanded || _isFocusMode;
+    final bool isMiddleCompressed = _isDetailsExpanded || _isFocusMode;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
       child: Column(
@@ -71,7 +78,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 ],
               ),
               secondChild: const SizedBox.shrink(),
-              crossFadeState: _isDetailsExpanded
+              crossFadeState: isTopShelfCollapsed
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,
               duration: const Duration(milliseconds: 320),
@@ -87,7 +94,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(
                   begin: 1.0,
-                  end: _isDetailsExpanded ? 0.75 : 1.0,
+                  end: isMiddleCompressed ? 0.75 : 1.0,
                 ),
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.easeInOutCubic,
