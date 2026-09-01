@@ -5,12 +5,16 @@ class CalendarDetailsHeader extends StatelessWidget {
   final String formattedDate;
   final bool isToday;
   final VoidCallback? onAddEvent;
+  final VoidCallback? onToggleExpand;
+  final bool isExpanded;
 
   const CalendarDetailsHeader({
     super.key,
     required this.formattedDate,
     required this.isToday,
     this.onAddEvent,
+    this.onToggleExpand,
+    this.isExpanded = false,
   });
 
   @override
@@ -73,23 +77,34 @@ class CalendarDetailsHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
+
+        // ⤢ ปุ่มขยาย/ย่อหน้าจอ
+        if (onToggleExpand != null) ...[
+          IconButton(
+            onPressed: onToggleExpand,
+            icon: Icon(
+              isExpanded ? Icons.close_fullscreen_rounded : Icons.open_in_full_rounded,
+              size: 16,
+            ),
+            color: const Color(0xFF8D99AE),
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFFFAF6EE),
+              padding: const EdgeInsets.all(6),
+              minimumSize: const Size(32, 32),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: const BorderSide(color: Color(0xFFE5DDD3)),
+              ),
+            ),
+            tooltip: isExpanded ? 'ย่อขนาด' : 'ขยายเต็มจอ',
+          ),
+          const SizedBox(width: 6),
+        ],
 
         // ➕ ปุ่มเพิ่มกิจกรรม
         ElevatedButton.icon(
-          onPressed: onAddEvent ?? () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
-                  'เปิดฟอร์มเพิ่มกิจกรรมใหม่ (UI Demo)',
-                  style: TextStyle(fontFamily: 'Prompt', fontSize: 13),
-                ),
-                behavior: SnackBarBehavior.floating,
-                backgroundColor: const Color(0xFFE07A5F),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            );
-          },
+          onPressed: onAddEvent,
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFFE07A5F),
             foregroundColor: Colors.white,

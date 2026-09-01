@@ -16,6 +16,9 @@ abstract class AppColors {
   /// สีพื้นผิวการ์ด/กล่องข้อความโหมดมืด
   static const Color surfaceDark = Color(0xFF2A2622);
 
+  /// สีกรอบเส้นขอบอุ่นนุ่มนวล (Muted Warm Border)
+  static const Color border = Color(0xFFE5DDD3);
+
   // --- 2. สีหลักของแบรนด์และตัวอักษร (Brand Accents & Typography) ---
   /// สีหลัก (Terracotta Warm Orange)
   static const Color primary = Color(0xFFE07A5F);

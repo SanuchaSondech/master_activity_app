@@ -44,7 +44,6 @@ class CalendarShelfItem {
 }
 
 /// 📦 Component รวมร่าง "ปฏิทิน + ป้ายชื่อ" ใน 1 ช่อง (พร้อม Squish & Bounce Micro-animation)
-/// ⚡ Performance: O(1) Time / O(1) Memory บน GPU Layer
 class CalendarShelfSlot extends StatefulWidget {
   final CalendarShelfItem item;
   final bool isSelected;
@@ -64,7 +63,6 @@ class CalendarShelfSlot extends StatefulWidget {
 }
 
 class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
-  // สถานะตรวจจับการกดแช่ชั่วพริบตา (Tactile Press Feel)
   bool _isPressed = false;
 
   @override
@@ -79,7 +77,6 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
         widget.onLongPress?.call();
       },
       child: AnimatedScale(
-        // จังหวะกดนิ้วลงไปจะยุบตัว 0.94 (Squish) ปล่อยนิ้วจะเด้งสปริง (Spring Bounce)
         scale: _isPressed ? 0.94 : 1.0,
         duration: const Duration(milliseconds: 120),
         curve: Curves.easeInOut,
@@ -90,7 +87,7 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
           child: Stack(
             alignment: Alignment.bottomCenter,
             children: [
-              // 📅 1. ตัวปฏิทินจิ๋ว + ขาตั้งไม้ (ลอยอยู่ด้านบน)
+              // 📅 1. ตัวปฏิทินจิ๋ว + ขาตั้งไม้
               Positioned(
                 top: 5,
                 child: MiniCalendarItem(
@@ -117,12 +114,80 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
   }
 }
 
-/// 🪵 Core Component หิ้งวางปฏิทิน (รองรับ Multi-Select เลือกดูพร้อมกันหลายปฏิทินได้)
+/// ➕ Component ปุ่มไอคอนเล็ก ๆ รูปบวกสำหรับเพิ่มปฏิทินบนหิ้ง (Subtle Add Icon)
+class AddCalendarShelfSlot extends StatefulWidget {
+  final VoidCallback? onTap;
+
+  const AddCalendarShelfSlot({
+    super.key,
+    this.onTap,
+  });
+
+  @override
+  State<AddCalendarShelfSlot> createState() => _AddCalendarShelfSlotState();
+}
+
+class _AddCalendarShelfSlotState extends State<AddCalendarShelfSlot> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: () {
+        HapticFeedback.lightImpact();
+        widget.onTap?.call();
+      },
+      child: AnimatedScale(
+        scale: _isPressed ? 0.90 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: 44,
+          height: 108,
+          child: Center(
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFDF7),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: const Color(0xFFE5DDD3),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 20,
+                  color: Color(0xFFE07A5F),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 🪵 Core Component หิ้งวางปฏิทิน (จัดกึ่งกลางตามเล่มปฏิทินจริง + ปุ่ม [+] ต่อท้ายด้านขวา)
 class CoreCalendarShelf extends StatelessWidget {
   final List<CalendarShelfItem> items;           // ลิสต์ของปฏิทินที่ต้องการวางบนหิ้ง
-  final Set<int> selectedIndices;                 // เซ็ตของ index ปฏิทินที่กำลังเลือกอยู่ (เช่น {0, 1})
-  final ValueChanged<int>? onToggleIndex;         // Callback เมื่อกดคลิกที่ปฏิทิน (เพื่อเปิด/ปิดการเลือก)
-  final ValueChanged<int>? onLongPressIndex;      // Callback เมื่อแตะค้างที่ปฏิทิน (เปิดโหมดแก้ไข)
+  final Set<int> selectedIndices;                 // เซ็ตของ index ปฏิทินที่กำลังเลือกอยู่
+  final ValueChanged<int>? onToggleIndex;         // Callback เมื่อกดคลิกที่ปฏิทิน
+  final ValueChanged<int>? onLongPressIndex;      // Callback เมื่อแตะค้างที่ปฏิทิน
+  final VoidCallback? onAddCalendar;              // Callback เมื่อกดปุ่ม [+] เพิ่มปฏิทิน
   final double spacing;                           // ระยะห่างระหว่างปฏิทินแต่ละอัน
 
   const CoreCalendarShelf({
@@ -131,7 +196,8 @@ class CoreCalendarShelf extends StatelessWidget {
     required this.selectedIndices,
     this.onToggleIndex,
     this.onLongPressIndex,
-    this.spacing = 16.0,
+    this.onAddCalendar,
+    this.spacing = 14.0,
   });
 
   @override
@@ -154,30 +220,59 @@ class CoreCalendarShelf extends StatelessWidget {
             ),
           ),
 
-          // 📅 แถวของปฏิทินจิ๋วแต่ละช่อง (รองรับ Multi-Select & Long Press)
+          // 📅 แถวของปฏิทินจิ๋ว (จัดกึ่งกลางตามรายการปฏิทิน 3 เล่มหลัก) + ปุ่ม [+] ต่อท้ายด้านขวา
           Positioned(
             bottom: 12,
             left: 0,
             right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (int i = 0; i < items.length; i++) ...[
-                  if (i > 0) SizedBox(width: spacing),
-                  CalendarShelfSlot(
-                    item: items[i],
-                    isSelected: selectedIndices.contains(i),
-                    onTap: () {
-                      items[i].onTap?.call();
-                      onToggleIndex?.call(i);
-                    },
-                    onLongPress: () {
-                      items[i].onLongPress?.call();
-                      onLongPressIndex?.call(i);
-                    },
-                  ),
-                ],
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // ⚖️ ตัวถ่วงสมดุลซ้าย (Invisible Balancer) เพื่อให้ปฏิทินทั้ง 3 เล่มจัดกึ่งกลางหิ้งพอดี
+                    if (onAddCalendar != null)
+                      Visibility(
+                        visible: false,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const AddCalendarShelfSlot(),
+                            SizedBox(width: spacing),
+                          ],
+                        ),
+                      ),
+
+                    for (int i = 0; i < items.length; i++) ...[
+                      if (i > 0) SizedBox(width: spacing),
+                      CalendarShelfSlot(
+                        item: items[i],
+                        isSelected: selectedIndices.contains(i),
+                        onTap: () {
+                          items[i].onTap?.call();
+                          onToggleIndex?.call(i);
+                        },
+                        onLongPress: () {
+                          items[i].onLongPress?.call();
+                          onLongPressIndex?.call(i);
+                        },
+                      ),
+                    ],
+
+                    // ➕ ปุ่มไอคอนเล็ก ๆ [+] เพิ่มปฏิทินบนหิ้ง (ต่อท้ายด้านขวา)
+                    if (onAddCalendar != null) ...[
+                      SizedBox(width: spacing),
+                      AddCalendarShelfSlot(onTap: onAddCalendar),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
         ],

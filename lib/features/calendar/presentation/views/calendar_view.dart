@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/master_calendar/calendar_workspace_viewport.dart';
 
 /// 📱 หน้าจอหลักของปฏิทิน (Calendar View Screen)
@@ -19,12 +20,21 @@ class CalendarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6EE), // สีพื้นหลังโทนครีมอบอุ่น
+      backgroundColor: AppColors.bgLight, // สีพื้นหลังโทนครีมอบอุ่น (#FFFDF7)
       appBar: AppBar(
-        title: const Text('Master Activity'),
+        title: const Text(
+          'Master Activity',
+          style: TextStyle(
+            fontFamily: 'Prompt',
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+            fontSize: 18,
+          ),
+        ),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.bgLight,
+        surfaceTintColor: Colors.transparent,
       ),
       // 📱 Single-Screen Viewport ไร้ Scrollbar หน้าจอหลัก
       body: SafeArea(

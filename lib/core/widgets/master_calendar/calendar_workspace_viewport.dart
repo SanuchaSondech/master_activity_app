@@ -36,8 +36,12 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
   int _focusElementCount = 1;
   String? _selectedFocusElementId;
 
-  // 📥 State กำลังลากชิ้นส่วนลงมายังโซนถาดด้านล่าง
+  // 📥 State กำลังลากชิ้นส่วน และสถานะ Hover เหนือโซนถาด
+  bool _isDraggingElement = false;
   bool _isDropTargetActive = false;
+
+  // 🪵 State ปฏิทินที่เปิดใช้งานอยู่บนหิ้ง (Shelf Filter)
+  Set<String> _activeCalendarTitles = {};
 
   final GlobalKey<CalendarDiaryFocusViewState> _focusCanvasKey = GlobalKey();
 
@@ -55,12 +59,6 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
 
   @override
   Widget build(BuildContext context) {
-    // 🌟 การจัดการขนาดและอนิเมชั่น:
-    // - เมื่อขยายรายละเอียดกิจกรรม (isDetailsExpanded): ส่วนกลางลดความสูง 25% เพื่อให้รายการกิจกรรมยืดขึ้น
-    // - เมื่ออยู่ในกระดาน Focus Canvas (isFocusMode): ส่วนกลางคงความสูงเต็ม 100% (1.0) เพื่อให้พื้นที่วาด/เขียนโน้ตชัดเจนเต็มตา
-    final bool isTopShelfCollapsed = _isDetailsExpanded || _isFocusMode;
-    final bool isMiddleCompressed = _isDetailsExpanded;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
       child: Column(
@@ -70,14 +68,20 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
           // =============================================================
           RepaintBoundary(
             child: AnimatedCrossFade(
-              firstChild: const Column(
+              firstChild: Column(
                 children: [
-                  CalendarShelf(),
-                  SizedBox(height: 8),
+                  CalendarShelf(
+                    onActiveCalendarsChanged: (titles) {
+                      setState(() {
+                        _activeCalendarTitles = titles;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 8),
                 ],
               ),
               secondChild: const SizedBox.shrink(),
-              crossFadeState: isTopShelfCollapsed
+              crossFadeState: _isDetailsExpanded
                   ? CrossFadeState.showSecond
                   : CrossFadeState.showFirst,
               duration: const Duration(milliseconds: 320),
@@ -93,7 +97,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
               child: TweenAnimationBuilder<double>(
                 tween: Tween<double>(
                   begin: 1.0,
-                  end: isMiddleCompressed ? 0.75 : 1.0,
+                  end: _isDetailsExpanded ? 0.75 : 1.0,
                 ),
                 duration: const Duration(milliseconds: 320),
                 curve: Curves.easeInOutCubic,
@@ -141,6 +145,16 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                       });
                     }
                   },
+                  onDraggingChanged: (isDragging) {
+                    if (_isDraggingElement != isDragging) {
+                      setState(() {
+                        _isDraggingElement = isDragging;
+                        if (!isDragging) {
+                          _isDropTargetActive = false;
+                        }
+                      });
+                    }
+                  },
                 ),
               ),
             ),
@@ -175,18 +189,20 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                     ],
                   );
                 },
-                // 📋 1. โหมดปกติ: รายการกิจกรรมประจำวัน
+                // 📋 1. โหมดปกติ: รายการกิจกรรมประจำวัน (พร้อม Shelf Filter)
                 firstChild: CalendarDetailsSection(
                   selectedDate: _selectedDate,
                   isExpanded: _isDetailsExpanded,
                   onToggleExpand: _toggleDetailsExpanded,
                   onAddEvent: widget.onAddEvent,
+                  activeCalendarTitles: _activeCalendarTitles,
                 ),
                 // 🧰 2. โหมด Focus: ถาดเครื่องมือของส่วนกลาง
                 secondChild: FocusToolboxDock(
                   currentElementCount: _focusElementCount,
                   maxQuota: 3,
                   hasSelection: _selectedFocusElementId != null,
+                  isDragging: _isDraggingElement,
                   isDropTargetActive: _isDropTargetActive,
                   onAddElement: (element) {
                     if (element.type == FocusElementType.postit && element.color != null) {
@@ -201,6 +217,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                   onExitFocus: () {
                     setState(() {
                       _isFocusMode = false;
+                      _isDraggingElement = false;
                       _isDropTargetActive = false;
                     });
                   },

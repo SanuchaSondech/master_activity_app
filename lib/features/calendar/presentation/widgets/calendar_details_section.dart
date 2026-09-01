@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/calendar_details/calendar_details.dart';
-import '../../data/datasources/calendar_mock_datasource.dart';
+import '../../../../core/widgets/common/cozy_loading_shimmer.dart';
+import '../providers/calendar_providers.dart';
+import 'create_todo_modal.dart';
 
 /// 📝 คอมโพเนนต์แสดงรายละเอียดกิจกรรมประจำวัน (Daily Event Details Section)
-/// ประกอบจากชิ้นส่วนย่อยใน `core/widgets/calendar_details/`
-class CalendarDetailsSection extends StatefulWidget {
+/// ประกอบจากชิ้นส่วนย่อยใน `core/widgets/calendar_details/` และเชื่อมต่อ Riverpod Architecture
+/// รองรับ:
+///   - 🪵 การกรองกิจกรรมตามปฏิทินที่เลือกบนหิ้ง (Shelf Filter)
+///   - 🗑️ การลบกิจกรรม (Delete Event ผ่าน Repository)
+///   - ➕ การสร้างกิจกรรมใหม่ (Create Todo Modal ผ่าน Repository)
+class CalendarDetailsSection extends ConsumerStatefulWidget {
   final DateTime selectedDate;
   final bool isExpanded;
   final VoidCallback? onToggleExpand;
   final VoidCallback? onAddEvent;
+  final Set<String>? activeCalendarTitles;
 
   const CalendarDetailsSection({
     super.key,
@@ -20,66 +29,114 @@ class CalendarDetailsSection extends StatefulWidget {
     this.isExpanded = false,
     this.onToggleExpand,
     this.onAddEvent,
+    this.activeCalendarTitles,
   });
 
   @override
-  State<CalendarDetailsSection> createState() => _CalendarDetailsSectionState();
+  ConsumerState<CalendarDetailsSection> createState() => _CalendarDetailsSectionState();
 }
 
-class _CalendarDetailsSectionState extends State<CalendarDetailsSection> {
-  List<CalendarEvent> _events = [];
+class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection> {
   Holiday? _holiday;
-  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadDataForDate(widget.selectedDate);
+    _loadHoliday(widget.selectedDate);
   }
 
   @override
   void didUpdateWidget(covariant CalendarDetailsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedDate.year != widget.selectedDate.year ||
+    if (oldWidget.selectedDate.day != widget.selectedDate.day ||
         oldWidget.selectedDate.month != widget.selectedDate.month ||
-        oldWidget.selectedDate.day != widget.selectedDate.day) {
-      _loadDataForDate(widget.selectedDate);
+        oldWidget.selectedDate.year != widget.selectedDate.year) {
+      _loadHoliday(widget.selectedDate);
     }
   }
 
-  Future<void> _loadDataForDate(DateTime date) async {
-    setState(() => _isLoading = true);
-
-    final events = await CalendarMockDataSource.instance.getEventsForDate(date);
-
-    Holiday? holiday;
+  Future<void> _loadHoliday(DateTime date) async {
+    Holiday? holiday = HolidayService.instance.getHolidayForDate(date);
     try {
-      final holidayList = await HolidayService.instance.getHolidays(date.year);
-      holiday = HolidayService.instance.getHolidayForDate(date, holidayList);
-    } catch (_) {
-      holiday = null;
-    }
+      final list = await HolidayService.instance.getHolidays(date.year);
+      holiday = HolidayService.instance.getHolidayForDate(date, list) ?? holiday;
+    } catch (_) {}
+    if (mounted) setState(() => _holiday = holiday);
+  }
 
+  /// 🪵 กรองรายการกิจกรรมตามปฏิทินที่เปิดอยู่บนหิ้ง (Shelf Filter)
+  List<CalendarEvent> _applyShelfFilter(List<CalendarEvent> events) {
+    if (widget.activeCalendarTitles == null || widget.activeCalendarTitles!.isEmpty) {
+      return events;
+    }
+    return events.where((e) {
+      return widget.activeCalendarTitles!.any((active) =>
+          e.calendarName.trim() == active.trim() ||
+          active.contains(e.calendarId) ||
+          e.calendarName.contains(active));
+    }).toList();
+  }
+
+  Future<void> _toggleEventCompletion(CalendarEvent event) async {
+    await ref
+        .read(calendarRepositoryProvider)
+        .updateEvent(event.copyWith(isCompleted: !event.isCompleted));
+    ref.read(eventStoreRevisionProvider.notifier).state++;
+  }
+
+  Future<void> _updateEvent(CalendarEvent updated) async {
+    await ref.read(calendarRepositoryProvider).updateEvent(updated);
+    ref.read(eventStoreRevisionProvider.notifier).state++;
+  }
+
+  Future<void> _deleteEvent(CalendarEvent event) async {
+    await ref.read(calendarRepositoryProvider).deleteEvent(event);
+    ref.read(eventStoreRevisionProvider.notifier).state++;
     if (mounted) {
-      setState(() {
-        _events = events;
-        _holiday = holiday;
-        _isLoading = false;
-      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'ลบกิจกรรม "${event.title}" เรียบร้อย 🗑️',
+            style: const TextStyle(fontFamily: 'Prompt', fontSize: 13),
+          ),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
     }
   }
 
-  void _toggleEventCompletion(int index) {
-    setState(() {
-      final event = _events[index];
-      _events[index] = event.copyWith(isCompleted: !event.isCompleted);
-    });
-  }
+  Future<void> _handleOpenCreateTodo() async {
+    if (widget.onAddEvent != null) {
+      widget.onAddEvent!();
+      return;
+    }
 
-  void _updateEvent(int index, CalendarEvent updated) {
-    setState(() {
-      _events[index] = updated;
-    });
+    CreateTodoModal.show(
+      context,
+      initialDate: widget.selectedDate,
+      onCreated: (newEvent) async {
+        await ref.read(calendarRepositoryProvider).addEvent(newEvent);
+        ref.read(eventStoreRevisionProvider.notifier).state++;
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'สร้างกิจกรรม "${newEvent.title}" สำเร็จ ✨',
+                style: const TextStyle(fontFamily: 'Prompt', fontSize: 13),
+              ),
+              backgroundColor: newEvent.color,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      },
+    );
   }
 
   @override
@@ -94,67 +151,91 @@ class _CalendarDetailsSectionState extends State<CalendarDetailsSection> {
     final int thaiYear = widget.selectedDate.year + 543;
     final String formattedDate = 'วัน$thaiDayNameที่ ${widget.selectedDate.day} $thaiMonth $thaiYear';
 
-    return GestureDetector(
-      onTap: () => widget.onToggleExpand?.call(),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFDF7),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE5DDD3), width: 1.5),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0A000000),
-              blurRadius: 10,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(14.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.max,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CalendarDetailsHeader(
-              formattedDate: formattedDate,
-              isToday: isToday,
-              onAddEvent: widget.onAddEvent,
-            ),
+    final eventsAsync = ref.watch(calendarEventsProvider(widget.selectedDate));
 
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgLight,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border, width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0, bottom: 14.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.max,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ⎯ แถบดึงขยาย (Pull Handle) สำหรับขยายการ์ดอย่างตั้งใจ
+          Center(
+            child: GestureDetector(
+              onTap: () => widget.onToggleExpand?.call(),
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+
+          CalendarDetailsHeader(
+            formattedDate: formattedDate,
+            isToday: isToday,
+            onAddEvent: _handleOpenCreateTodo,
+            onToggleExpand: widget.onToggleExpand,
+            isExpanded: widget.isExpanded,
+          ),
+
+          const SizedBox(height: 8),
+          const Divider(height: 1, color: Color(0xFFF0ECE3)),
+          const SizedBox(height: 8),
+
+          if (_holiday != null) ...[
+            CalendarHolidayBanner(holiday: _holiday!),
             const SizedBox(height: 8),
-            const Divider(height: 1, color: Color(0xFFF0ECE3)),
-            const SizedBox(height: 8),
-
-            if (_holiday != null) ...[
-              CalendarHolidayBanner(holiday: _holiday!),
-              const SizedBox(height: 8),
-            ],
-
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFE07A5F)),
-                      ),
-                    )
-                  : _events.isEmpty
-                      ? const CalendarEventEmptyState()
-                      : ListView.separated(
-                          padding: EdgeInsets.zero,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: _events.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 8),
-                          itemBuilder: (context, index) => CalendarEventCard(
-                            event: _events[index],
-                            index: index,
-                            onToggleCompletion: () => _toggleEventCompletion(index),
-                            onUpdateEvent: (updated) => _updateEvent(index, updated),
-                          ),
-                        ),
-            ),
           ],
-        ),
+
+          Expanded(
+            child: eventsAsync.when(
+              loading: () => const SingleChildScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                child: CozyEventListSkeleton(count: 3),
+              ),
+              error: (err, stack) => CalendarEventEmptyState(onAddEvent: _handleOpenCreateTodo),
+              data: (events) {
+                final displayed = _applyShelfFilter(events);
+                if (displayed.isEmpty) {
+                  return CalendarEventEmptyState(onAddEvent: _handleOpenCreateTodo);
+                }
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: displayed.length,
+                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final event = displayed[index];
+                    return CalendarEventCard(
+                      event: event,
+                      index: index,
+                      onToggleCompletion: () => _toggleEventCompletion(event),
+                      onUpdateEvent: _updateEvent,
+                      onDeleteEvent: () => _deleteEvent(event),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

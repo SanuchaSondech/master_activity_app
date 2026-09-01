@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 /// 🎨 ถาดเลือกเครื่องเขียนตามหมวดหมู่ (Post-it colors, Pins, Stickers)
-/// กำหนดความสูงคงที่ (72px) สัดส่วนสมดุล ไม่ยืดตัวผิดรูป
 class FocusToolboxPalette extends StatelessWidget {
   final int selectedCategoryIndex;
   final ValueChanged<Color> onAddPostit;
@@ -38,15 +37,6 @@ class FocusToolboxPalette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SizedBox(
-        height: 72,
-        child: _buildCategoryList(),
-      ),
-    );
-  }
-
-  Widget _buildCategoryList() {
     if (selectedCategoryIndex == 0) {
       return _buildPostitPalette();
     } else if (selectedCategoryIndex == 1) {
@@ -61,7 +51,7 @@ class FocusToolboxPalette extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       itemCount: postitColors.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 10),
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
         final item = postitColors[index];
         final color = item['color'] as Color;
@@ -70,31 +60,31 @@ class FocusToolboxPalette extends StatelessWidget {
         return GestureDetector(
           onTap: () => onAddPostit(color),
           child: Container(
-            width: 72,
-            height: 72,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            width: 66,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: border, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: border, width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: border.withValues(alpha: 0.35),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
+                  color: border.withValues(alpha: 0.25),
+                  blurRadius: 3,
+                  offset: const Offset(0, 1),
                 ),
               ],
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.note_add_rounded, size: 22, color: Color(0xFF3D405B)),
-                const SizedBox(height: 4),
+                const Icon(Icons.note_add_rounded, size: 18, color: Color(0xFF3D405B)),
+                const SizedBox(height: 2),
                 Text(
                   item['name'] as String,
                   style: const TextStyle(
                     fontFamily: 'Prompt',
-                    fontSize: 10,
+                    fontSize: 9,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF3D405B),
                   ),
@@ -114,7 +104,7 @@ class FocusToolboxPalette extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       itemCount: pins.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 12),
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
         final item = pins[index];
         final color = item['color'] as Color;
@@ -123,24 +113,24 @@ class FocusToolboxPalette extends StatelessWidget {
         return GestureDetector(
           onTap: () => onAddPin(color, emoji),
           child: Container(
-            width: 64,
-            height: 72,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            width: 58,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5DDD3), width: 1.2),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 24)),
-                const SizedBox(height: 4),
+                Text(emoji, style: const TextStyle(fontSize: 18)),
+                const SizedBox(height: 1),
                 Text(
                   item['name'] as String,
                   style: const TextStyle(
                     fontFamily: 'Prompt',
-                    fontSize: 9.5,
+                    fontSize: 8.5,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF3D405B),
                   ),
@@ -160,22 +150,21 @@ class FocusToolboxPalette extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       itemCount: stickers.length,
-      separatorBuilder: (_, _) => const SizedBox(width: 10),
+      separatorBuilder: (_, _) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
         final emoji = stickers[index];
 
         return GestureDetector(
           onTap: () => onAddSticker(emoji),
           child: Container(
-            width: 54,
-            height: 72,
+            width: 44,
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5DDD3), width: 1.2),
             ),
             child: Center(
-              child: Text(emoji, style: const TextStyle(fontSize: 26)),
+              child: Text(emoji, style: const TextStyle(fontSize: 20)),
             ),
           ),
         );

@@ -18,6 +18,7 @@ class CalendarDiaryFocusView extends StatefulWidget {
   final ValueChanged<int>? onElementCountChanged;
   final ValueChanged<String?>? onSelectionChanged;
   final ValueChanged<bool>? onDragOverBottomZone;
+  final ValueChanged<bool>? onDraggingChanged;
 
   const CalendarDiaryFocusView({
     super.key,
@@ -27,6 +28,7 @@ class CalendarDiaryFocusView extends StatefulWidget {
     this.onElementCountChanged,
     this.onSelectionChanged,
     this.onDragOverBottomZone,
+    this.onDraggingChanged,
   });
 
   @override
@@ -139,6 +141,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
       _dragStartElementCenter = Offset(element.centerX, element.centerY);
     });
     widget.onSelectionChanged?.call(element.id);
+    widget.onDraggingChanged?.call(true);
   }
 
   void _handleDragUpdate(FocusCanvasElement element, LongPressMoveUpdateDetails details) {
@@ -170,6 +173,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
 
   void _handleDragEnd() {
     if (_draggingElementId != null) {
+      widget.onDraggingChanged?.call(false);
       if (_isHoveringDropZone) {
         final removedId = _draggingElementId;
         setState(() {
@@ -225,25 +229,37 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
           children: [
             // 🪵 1. Header Bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: widget.onClose,
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
+                        color: const Color(0xFF3D405B),
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'กลับไปหน้าปฏิทิน',
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'กระดานโฟกัส ($formattedDate)',
+                        style: const TextStyle(
+                          fontFamily: 'Prompt',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF3D405B),
+                        ),
+                      ),
+                    ],
+                  ),
                   IconButton(
                     onPressed: widget.onClose,
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
-                    color: const Color(0xFF3D405B),
+                    icon: const Icon(Icons.calendar_month_rounded, size: 22),
+                    color: const Color(0xFFE07A5F),
                     visualDensity: VisualDensity.compact,
                     tooltip: 'กลับไปหน้าปฏิทิน',
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    'กระดานโฟกัส ($formattedDate)',
-                    style: const TextStyle(
-                      fontFamily: 'Prompt',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF3D405B),
-                    ),
                   ),
                 ],
               ),

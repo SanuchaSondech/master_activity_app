@@ -107,31 +107,6 @@ class CalendarHeader extends StatelessWidget {
                   ),
                 ),
               ),
-
-              const SizedBox(width: 6),
-
-              // 🎡 ปุ่มไอคอน "Select More" (เปิด Modal สองวงล้อ)
-              IconButton(
-                onPressed: () {
-                  MonthYearPickerModal.show(
-                    context,
-                    initialDate: focusedMonth,
-                    onSelected: onMonthYearSelected,
-                  );
-                },
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                color: const Color(0xFF3D405B),
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFFAF6EE),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(color: Color(0xFFE5DDD3), width: 1),
-                  ),
-                  padding: const EdgeInsets.all(4),
-                  minimumSize: const Size(28, 28),
-                ),
-                tooltip: 'เลือกเดือนและปี',
-              ),
             ],
           ),
         ],

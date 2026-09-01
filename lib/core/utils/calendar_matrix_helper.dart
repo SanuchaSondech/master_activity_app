@@ -76,6 +76,12 @@ class CalendarMatrixHelper {
     'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
   ];
 
+  /// 🇹🇭 ตัวย่อเดือนภาษาไทย
+  static const List<String> thaiMonthsShort = [
+    'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+  ];
+
   /// 🇹🇭 ตัวย่อวันในสัปดาห์ (อา - ส)
   static const List<String> thaiWeekdaysShort = [
     'อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส',
@@ -86,6 +92,13 @@ class CalendarMatrixHelper {
     final String monthName = thaiMonths[date.month - 1];
     final int thaiYear = date.year + 543;
     return '$monthName $thaiYear';
+  }
+
+  /// 🇹🇭 จัดรูปแบบแสดงผลวันและเดือนย่อ พ.ศ. (เช่น "1 ก.ย. 2569")
+  static String formatThaiShortDate(DateTime date) {
+    final String monthShort = thaiMonthsShort[date.month - 1];
+    final int thaiYear = date.year + 543;
+    return '${date.day} $monthShort $thaiYear';
   }
 
   /// 🚀 Helper สร้าง Integer Date Hash (YYYYMMDD) สำหรับเปรียบเทียบวันใน O(1)

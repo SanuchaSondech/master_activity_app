@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/focus_toolbox/focus_toolbox.dart';
 
 /// 🧰 คอมโพเนนต์ถาดเครื่องมือโฟกัสส่วนล่าง (Contextual Toolbox Dock)
 /// ประกอบจากชิ้นส่วนย่อยใน `core/widgets/focus_toolbox/`
+/// รองรับการแปลงเป็นแท็บถังขยะอัตโนมัติเมื่อกดค้างลากชิ้นส่วน (Drag-to-Trash)
 class FocusToolboxDock extends StatefulWidget {
   final int currentElementCount;
   final int maxQuota;
   final ValueChanged<FocusCanvasElement> onAddElement;
   final VoidCallback onDeleteSelected;
   final bool hasSelection;
+  final bool isDragging;
   final bool isDropTargetActive;
   final VoidCallback onExitFocus;
 
@@ -20,6 +23,7 @@ class FocusToolboxDock extends StatefulWidget {
     required this.onAddElement,
     required this.onDeleteSelected,
     this.hasSelection = false,
+    this.isDragging = false,
     this.isDropTargetActive = false,
     required this.onExitFocus,
   });
@@ -90,7 +94,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
             style: const TextStyle(fontFamily: 'Prompt', fontSize: 12),
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFFE07A5F),
+          backgroundColor: AppColors.primary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 2),
         ),
@@ -102,59 +106,69 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
 
   @override
   Widget build(BuildContext context) {
+    final bool showTrashMode = widget.isDragging || widget.isDropTargetActive;
+
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFDF7),
+        color: AppColors.bgLight,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: widget.isDropTargetActive ? const Color(0xFFE57373) : const Color(0xFFE5DDD3),
-          width: widget.isDropTargetActive ? 2.0 : 1.5,
+          color: showTrashMode
+              ? (widget.isDropTargetActive ? AppColors.error : const Color(0xFFE57373))
+              : AppColors.border,
+          width: showTrashMode ? 2.0 : 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: widget.isDropTargetActive
-                ? const Color(0x22E57373)
+            color: showTrashMode
+                ? (widget.isDropTargetActive ? const Color(0x33E53935) : const Color(0x18E57373))
                 : const Color(0x0A000000),
-            blurRadius: 10,
+            blurRadius: showTrashMode ? 14 : 10,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 🧰 1. Header
-          FocusToolboxHeader(
-            currentElementCount: widget.currentElementCount,
-            maxQuota: widget.maxQuota,
-            hasSelection: widget.hasSelection,
-            onDeleteSelected: widget.onDeleteSelected,
-            onExitFocus: widget.onExitFocus,
-          ),
-
-          const SizedBox(height: 8),
-
-          // 📑 2. Tabs
-          FocusToolboxTabs(
-            selectedIndex: _selectedCategoryIndex,
-            onTabSelected: (index) => setState(() => _selectedCategoryIndex = index),
-          ),
-
-          const SizedBox(height: 8),
-
-          // 🎨 3. ถาดอุปกรณ์ หรือ โซนรับชิ้นส่วน Drag-to-Return (สลับกันใน Expanded ไม่เบียดพื้นที่)
-          Expanded(
-            child: widget.isDropTargetActive
-                ? const FocusToolboxDropTray(isActive: true)
-                : FocusToolboxPalette(
-                    selectedCategoryIndex: _selectedCategoryIndex,
-                    onAddPostit: _handleAddPostit,
-                    onAddPin: _handleAddPin,
-                    onAddSticker: _handleAddSticker,
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: showTrashMode
+            ? FocusToolboxDropTray(
+                key: const ValueKey('trash_mode'),
+                isHovered: widget.isDropTargetActive,
+              )
+            : Column(
+                key: const ValueKey('normal_toolbox_mode'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  FocusToolboxHeader(
+                    currentElementCount: widget.currentElementCount,
+                    maxQuota: widget.maxQuota,
+                    hasSelection: widget.hasSelection,
+                    onDeleteSelected: widget.onDeleteSelected,
+                    onExitFocus: widget.onExitFocus,
                   ),
-          ),
-        ],
+
+                  const SizedBox(height: 5),
+
+                  FocusToolboxTabs(
+                    selectedIndex: _selectedCategoryIndex,
+                    onTabSelected: (index) => setState(() => _selectedCategoryIndex = index),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  Expanded(
+                    child: FocusToolboxPalette(
+                      selectedCategoryIndex: _selectedCategoryIndex,
+                      onAddPostit: _handleAddPostit,
+                      onAddPin: _handleAddPin,
+                      onAddSticker: _handleAddSticker,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

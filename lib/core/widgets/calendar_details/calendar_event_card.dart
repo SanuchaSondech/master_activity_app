@@ -9,6 +9,7 @@ class CalendarEventCard extends StatelessWidget {
   final int index;
   final VoidCallback onToggleCompletion;
   final ValueChanged<CalendarEvent> onUpdateEvent;
+  final VoidCallback? onDeleteEvent;
 
   const CalendarEventCard({
     super.key,
@@ -16,6 +17,7 @@ class CalendarEventCard extends StatelessWidget {
     required this.index,
     required this.onToggleCompletion,
     required this.onUpdateEvent,
+    this.onDeleteEvent,
   });
 
   @override
@@ -26,7 +28,9 @@ class CalendarEventCard extends StatelessWidget {
         EventDetailCardModal.show(
           context,
           event: event,
-          onSave: onUpdateEvent,
+          onToggleComplete: onUpdateEvent,
+          onUpdateEvent: onUpdateEvent,
+          onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
         );
       },
       onLongPress: () {
@@ -34,7 +38,9 @@ class CalendarEventCard extends StatelessWidget {
         EventDetailCardModal.show(
           context,
           event: event,
-          onSave: onUpdateEvent,
+          onToggleComplete: onUpdateEvent,
+          onUpdateEvent: onUpdateEvent,
+          onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
         );
       },
       child: AnimatedContainer(
@@ -86,9 +92,12 @@ class CalendarEventCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 5,
+                    runSpacing: 2,
                     children: [
-                      // 🏷️ ป้ายหมวดหมู่ปฏิทิน
+                      // 📖 ป้ายเล่มปฏิทิน (หน่วยใหญ่บนหิ้ง)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                         decoration: BoxDecoration(
@@ -105,7 +114,26 @@ class CalendarEventCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+
+                      // 📁 ป้ายหมวดหมู่ย่อย (Sub-Category Tag)
+                      if (event.category != null && event.category!.isNotEmpty && event.category != 'ทั่วไป')
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFAF6EE),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFFE5DDD3), width: 0.8),
+                          ),
+                          child: Text(
+                            '#${event.category}',
+                            style: const TextStyle(
+                              fontFamily: 'Prompt',
+                              fontSize: 9,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF8D99AE),
+                            ),
+                          ),
+                        ),
 
                       // ⏰ เวลา
                       Text(
@@ -114,7 +142,7 @@ class CalendarEventCard extends StatelessWidget {
                             : '${event.startTime ?? ''} - ${event.endTime ?? ''}',
                         style: TextStyle(
                           fontFamily: 'Prompt',
-                          fontSize: 10.5,
+                          fontSize: 10,
                           color: const Color(0xFF8D99AE),
                           decoration: event.isCompleted ? TextDecoration.lineThrough : null,
                         ),
@@ -125,7 +153,7 @@ class CalendarEventCard extends StatelessWidget {
 
                   // 📌 หัวข้อกิจกรรม
                   Text(
-                    event.title,
+                    '${event.icon != null && event.icon!.isNotEmpty ? '${event.icon} ' : ''}${event.title}',
                     style: TextStyle(
                       fontFamily: 'Prompt',
                       fontSize: 12.5,

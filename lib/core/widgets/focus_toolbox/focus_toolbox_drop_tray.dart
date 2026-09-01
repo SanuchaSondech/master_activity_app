@@ -1,46 +1,58 @@
 import 'package:flutter/material.dart';
 
-/// 📥 ถาดเรืองแสงรับชิ้นส่วนสำหรับ Drag-to-Return (ลากลงมาลบ/เก็บคืนถาด)
+/// 🗑️ แถบถังขยะ / ถาดเรืองแสงสำหรับลบและเก็บคืนชิ้นส่วน (Trash Drop Bar)
+/// แสดงผลเต็มพื้นที่ของถาดเครื่องมือทันทีที่มีการกดค้างลากชิ้นส่วน (Drag to Delete)
 class FocusToolboxDropTray extends StatelessWidget {
-  final bool isActive;
+  final bool isHovered;
 
   const FocusToolboxDropTray({
     super.key,
-    required this.isActive,
+    required this.isHovered,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (!isActive) return const SizedBox.shrink();
-
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFEEEE),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE57373), width: 1.8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x33E57373),
-            blurRadius: 10,
-            spreadRadius: 1,
-          ),
+        color: isHovered ? const Color(0xFFFFDADA) : const Color(0xFFFFF0F0),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isHovered ? const Color(0xFFE53935) : const Color(0xFFE57373),
+          width: isHovered ? 2.2 : 1.5,
+        ),
+        boxShadow: [
+          if (isHovered)
+            const BoxShadow(
+              color: Color(0x33E53935),
+              blurRadius: 12,
+              spreadRadius: 2,
+            ),
         ],
       ),
-      child: const Center(
-        child: Row(
+      child: Center(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.archive_outlined, color: Color(0xFFD64545), size: 20),
-            SizedBox(width: 8),
+            AnimatedScale(
+              scale: isHovered ? 1.25 : 1.0,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutBack,
+              child: Icon(
+                isHovered ? Icons.delete_forever_rounded : Icons.delete_outline_rounded,
+                size: 38,
+                color: isHovered ? const Color(0xFFD32F2F) : const Color(0xFFE57373),
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
-              '📥 ปล่อยนิ้วที่นี่เพื่อเก็บคืนถาดเครื่องมือ',
+              isHovered ? 'ปล่อยนิ้วเพื่อลบชิ้นส่วนนี้ 🗑️' : 'ลากลงมาที่นี่เพื่อลบ / เก็บคืนถาด 📥',
               style: TextStyle(
                 fontFamily: 'Prompt',
-                fontSize: 12.5,
+                fontSize: isHovered ? 14 : 13,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFFD64545),
+                color: isHovered ? const Color(0xFFD32F2F) : const Color(0xFFE57373),
               ),
             ),
           ],

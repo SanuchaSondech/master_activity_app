@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
 import '../../../../core/widgets/master_calendar/master_calendar.dart';
+import '../../data/datasources/calendar_mock_datasource.dart';
 
 /// 📅 Feature Widget สำหรับปฏิทินหลัก (MasterCalendar)
-/// ทำหน้าที่เป็น Smart Component จัดการ State ของวันที่ และเรียกข้อมูลจาก HolidayService
+/// ทำหน้าที่เป็น Smart Component จัดการ State ของวันที่ และส่งข้อมูลให้ CoreMasterCalendar
 class MasterCalendar extends StatefulWidget {
   final DateTime? initialDate;
   final ValueChanged<DateTime>? onDateSelected;
@@ -14,6 +15,7 @@ class MasterCalendar extends StatefulWidget {
   final ValueChanged<int>? onElementCountChanged;
   final ValueChanged<String?>? onSelectionChanged;
   final ValueChanged<bool>? onDragOverBottomZone;
+  final ValueChanged<bool>? onDraggingChanged;
 
   const MasterCalendar({
     super.key,
@@ -25,6 +27,7 @@ class MasterCalendar extends StatefulWidget {
     this.onElementCountChanged,
     this.onSelectionChanged,
     this.onDragOverBottomZone,
+    this.onDraggingChanged,
   });
 
   @override
@@ -34,57 +37,32 @@ class MasterCalendar extends StatefulWidget {
 class _MasterCalendarState extends State<MasterCalendar> {
   late DateTime _focusedMonth;
   late DateTime _selectedDate;
-
   List<Holiday> _holidays = [];
 
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialDate ?? DateTime.now();
-    _focusedMonth = DateTime(initial.year, initial.month, 1);
-    _selectedDate = DateTime(initial.year, initial.month, initial.day);
+    final now = widget.initialDate ?? DateTime.now();
+    _selectedDate = now;
+    _focusedMonth = DateTime(now.year, now.month, 1);
     _loadHolidays(_focusedMonth.year);
   }
 
-  /// 🌐 ดึงวันหยุดนักขัตฤกษ์ผ่าน HolidayService (Online API + Cache)
   Future<void> _loadHolidays(int year) async {
     try {
-      final data = await HolidayService.instance.getHolidays(year);
+      final holidayList = await HolidayService.instance.getHolidays(year);
       if (mounted) {
         setState(() {
-          _holidays = data;
+          _holidays = holidayList;
         });
       }
     } catch (e) {
       if (mounted) {
+        // ใช้ข้อมูลวันหยุดจาก Cache ในเครื่องโดยอัตโนมัติ
+        final cached = HolidayService.instance.getHolidayHashMap(year).values.toList();
         setState(() {
-          _holidays = [];
+          _holidays = cached;
         });
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Row(
-              children: [
-                Icon(Icons.wifi_off_rounded, color: Color(0xFFFAF6EE), size: 18),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'ไม่สามารถโหลดวันหยุดนักขัตฤกษ์ได้ (เนื่องจากไม่มีการเชื่อมต่ออินเทอร์เน็ต)',
-                    style: TextStyle(
-                      fontFamily: 'Prompt',
-                      fontSize: 12,
-                      color: Color(0xFFFAF6EE),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-            backgroundColor: const Color(0xFF3D405B),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-        );
       }
     }
   }
@@ -106,11 +84,11 @@ class _MasterCalendarState extends State<MasterCalendar> {
   void _handleToday() {
     final now = DateTime.now();
     setState(() {
+      _selectedDate = now;
       _focusedMonth = DateTime(now.year, now.month, 1);
-      _selectedDate = DateTime(now.year, now.month, now.day);
     });
-    widget.onDateSelected?.call(_selectedDate);
     _loadHolidays(_focusedMonth.year);
+    widget.onDateSelected?.call(_selectedDate);
   }
 
   void _handleMonthYearSelected(DateTime newDate) {
@@ -152,6 +130,9 @@ class _MasterCalendarState extends State<MasterCalendar> {
       onElementCountChanged: widget.onElementCountChanged,
       onSelectionChanged: widget.onSelectionChanged,
       onDragOverBottomZone: widget.onDragOverBottomZone,
+      onDraggingChanged: widget.onDraggingChanged,
+      getEventsForDate: CalendarMockDataSource.instance.getEventsForDateSync,
+      eventStoreRevision: CalendarMockDataSource.instance.eventStoreRevision,
     );
   }
 }
