@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 /// 📝 โมเดลข้อมูลกิจกรรมประจำวัน (Calendar Event Model)
@@ -77,4 +78,88 @@ class CalendarEvent {
         date.month == targetDate.month &&
         date.day == targetDate.day;
   }
+
+  /// แปลงเป็น Map (JSON Map สำหรับ Supabase Database & SQLite)
+  /// ใช้ key 'event_date' ตามมาตรฐาน Database Schema
+  Map<String, dynamic> toMap({String? userId}) {
+    final dateStr =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    return {
+      'id': id,
+      'user_id': ?userId,
+      'calendar_id': calendarId,
+      'title': title,
+      'description': description,
+      'event_date': dateStr,
+      'start_time': startTime,
+      'end_time': endTime,
+      'is_all_day': isAllDay,
+      'is_completed': isCompleted,
+      'category': category,
+      'icon': icon,
+      'color': '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}',
+    };
+  }
+
+  /// สร้าง CalendarEvent จาก Map (รองรับทั้ง SQLite, Supabase REST API และการ JOIN ตาราง)
+  factory CalendarEvent.fromMap(Map<String, dynamic> map, {String? defaultCalendarName}) {
+    Color parseColor(dynamic val) {
+      if (val is int) return Color(val);
+      if (val is String) {
+        String clean = val.replaceFirst('#', '');
+        if (clean.length == 6) clean = 'FF$clean';
+        final int? parsed = int.tryParse(clean, radix: 16);
+        if (parsed != null) return Color(parsed);
+      }
+      return const Color(0xFFE07A5F);
+    }
+
+    DateTime parseDate(dynamic val) {
+      if (val is DateTime) return val;
+      if (val is String) {
+        final parsed = DateTime.tryParse(val);
+        if (parsed != null) return parsed;
+      }
+      return DateTime.now();
+    }
+
+    // แก้ปัญหาตาราง calendar_events ไม่มีคอลัมน์ calendar_name
+    // โดยดึงจาก Map ที่ JOIN ตาราง calendars หรือใช้ค่า Fallback
+    String resolveCalendarName() {
+      if (defaultCalendarName != null && defaultCalendarName.isNotEmpty) {
+        return defaultCalendarName;
+      }
+      if (map['calendars'] is Map && (map['calendars'] as Map)['title'] != null) {
+        return (map['calendars']['title']).toString();
+      }
+      return (map['calendar_name'] ?? map['calendarName'] ?? 'ปฏิทินทั่วไป 📅').toString();
+    }
+
+    bool parseBool(dynamic val) {
+      if (val is bool) return val;
+      if (val is int) return val == 1;
+      return false;
+    }
+
+    return CalendarEvent(
+      id: (map['id'] ?? '').toString(),
+      calendarId: (map['calendar_id'] ?? map['calendarId'] ?? 'general').toString(),
+      calendarName: resolveCalendarName(),
+      category: map['category'] as String?,
+      icon: map['icon'] as String?,
+      color: parseColor(map['color']),
+      title: (map['title'] ?? '').toString(),
+      description: map['description'] as String?,
+      date: parseDate(map['event_date'] ?? map['date']),
+      startTime: (map['start_time'] ?? map['startTime']) as String?,
+      endTime: (map['end_time'] ?? map['endTime']) as String?,
+      isAllDay: parseBool(map['is_all_day'] ?? map['isAllDay']),
+      isCompleted: parseBool(map['is_completed'] ?? map['isCompleted']),
+    );
+  }
+
+  String toJson() => json.encode(toMap());
+
+  factory CalendarEvent.fromJson(String source) =>
+      CalendarEvent.fromMap(json.decode(source) as Map<String, dynamic>);
 }

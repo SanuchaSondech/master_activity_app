@@ -1,12 +1,44 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
+import '../../../../core/network/network_info.dart';
+import '../../../../core/network/supabase_client_provider.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../data/datasources/local/calendar_local_datasource.dart';
+import '../../data/datasources/remote/calendar_remote_datasource.dart';
 import '../../data/repositories/calendar_repository_impl.dart';
 import '../../domain/repositories/calendar_repository.dart';
 
-/// Repository Provider — swap impl ตรงนี้เมื่อเปลี่ยนเป็น Supabase
+/// 🌐 Network Info Provider สำหรับตรวจสถานะอินเทอร์เน็ต
+final networkInfoProvider = Provider<NetworkInfo>((ref) {
+  return const NetworkInfoImpl();
+});
+
+/// 📱 [1. LOCAL LAYER Provider]
+final calendarLocalDataSourceProvider = Provider<CalendarLocalDataSource>((ref) {
+  return CalendarLocalDataSource();
+});
+
+/// ☁️ [2. SERVER LAYER Provider]
+final calendarRemoteDataSourceProvider = Provider<CalendarRemoteDataSource>((ref) {
+  try {
+    final client = ref.watch(supabaseClientProvider);
+    return CalendarRemoteDataSource(supabase: client);
+  } catch (_) {
+    return CalendarRemoteDataSource();
+  }
+});
+
+/// 🚀 Calendar Repository Provider (ประสานงาน Local First + Server Sync)
 final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
-  return CalendarRepositoryImpl();
+  final localDs = ref.watch(calendarLocalDataSourceProvider);
+  final remoteDs = ref.watch(calendarRemoteDataSourceProvider);
+  final networkInfo = ref.watch(networkInfoProvider);
+
+  return CalendarRepositoryImpl(
+    localDataSource: localDs,
+    remoteDataSource: remoteDs,
+    networkInfo: networkInfo,
+  );
 });
 
 /// Revision counter — increment เพื่อบอกให้ Provider โหลดข้อมูลใหม่

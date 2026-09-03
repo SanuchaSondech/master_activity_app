@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/holiday_model.dart';
@@ -20,6 +21,7 @@ class CalendarDetailsSection extends ConsumerStatefulWidget {
   final DateTime selectedDate;
   final bool isExpanded;
   final VoidCallback? onToggleExpand;
+  final ValueChanged<bool>? onExpandChanged;
   final VoidCallback? onAddEvent;
   final Set<String>? activeCalendarTitles;
 
@@ -28,6 +30,7 @@ class CalendarDetailsSection extends ConsumerStatefulWidget {
     required this.selectedDate,
     this.isExpanded = false,
     this.onToggleExpand,
+    this.onExpandChanged,
     this.onAddEvent,
     this.activeCalendarTitles,
   });
@@ -38,6 +41,7 @@ class CalendarDetailsSection extends ConsumerStatefulWidget {
 
 class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection> {
   Holiday? _holiday;
+  double _dragAccumulated = 0.0;
 
   @override
   void initState() {
@@ -171,21 +175,53 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ⎯ แถบดึงขยาย (Pull Handle) สำหรับขยายการ์ดอย่างตั้งใจ
+          // ⎯ แถบดึงขยาย (Interactive Pull Handle) รองรับทั้งการแตะ (Tap) และลากขึ้น-ลง (Drag/Swipe)
           Center(
             child: GestureDetector(
-              onTap: () => widget.onToggleExpand?.call(),
-              child: Container(
-                width: 36,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.lightImpact();
+                widget.onToggleExpand?.call();
+              },
+              onVerticalDragStart: (_) => _dragAccumulated = 0.0,
+              onVerticalDragUpdate: (details) {
+                _dragAccumulated += details.primaryDelta ?? 0.0;
+              },
+              onVerticalDragEnd: (details) {
+                final double velocity = details.primaryVelocity ?? 0.0;
+                // ลากขึ้น (Swipe/Drag Up) -> ขยาย
+                if (velocity < -120 || _dragAccumulated < -20) {
+                  HapticFeedback.mediumImpact();
+                  if (widget.onExpandChanged != null) {
+                    widget.onExpandChanged!(true);
+                  } else if (!widget.isExpanded) {
+                    widget.onToggleExpand?.call();
+                  }
+                }
+                // ลากลง (Swipe/Drag Down) -> หดกลับ
+                else if (velocity > 120 || _dragAccumulated > 20) {
+                  HapticFeedback.lightImpact();
+                  if (widget.onExpandChanged != null) {
+                    widget.onExpandChanged!(false);
+                  } else if (widget.isExpanded) {
+                    widget.onToggleExpand?.call();
+                  }
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+                child: Container(
+                  width: 38,
+                  height: 4.5,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
                 ),
               ),
             ),
           ),
+          const SizedBox(height: 4),
 
           CalendarDetailsHeader(
             formattedDate: formattedDate,

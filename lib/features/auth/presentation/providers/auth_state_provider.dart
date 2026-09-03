@@ -7,6 +7,7 @@ import '../../../../core/network/supabase_client_provider.dart';
 /// (เช่น ผู้ใช้กด Login, Logout หรือ Token ถูกรีเฟรชอัตโนมัติ)
 final authStateChangesProvider = StreamProvider<AuthState>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
+  if (supabase == null) return const Stream.empty();
   return supabase.auth.onAuthStateChange;
 });
 
@@ -15,7 +16,7 @@ final currentUserProvider = Provider<User?>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
   // คอยเฝ้าดู Stream เพื่อให้อัปเดตค่า User อัตโนมัติเมื่อสถานะเปลี่ยน
   ref.watch(authStateChangesProvider);
-  return supabase.auth.currentUser;
+  return supabase?.auth.currentUser;
 });
 
 /// Provider ช่วยเช็คว่าผู้ใช้ล็อกอินอยู่หรือไม่ (คืนค่า true ถ้าล็อกอินแล้ว, false ถ้ายังไม่ล็อกอิน)
@@ -38,5 +39,6 @@ class AuthRefreshListenable extends ChangeNotifier {
 /// Provider สำหรับส่งตัวเชื่อมสัญญาณ AuthRefreshListenable ให้กับ GoRouter
 final authRefreshListenableProvider = Provider<AuthRefreshListenable>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
-  return AuthRefreshListenable(supabase.auth.onAuthStateChange);
+  final stream = supabase?.auth.onAuthStateChange ?? const Stream.empty();
+  return AuthRefreshListenable(stream);
 });

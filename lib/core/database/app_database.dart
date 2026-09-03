@@ -1,0 +1,168 @@
+import 'dart:async';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
+
+/// 💾 จัดการฐานข้อมูล SQLite ประจำเครื่อง (Local Persistent Database)
+/// รองรับสถาปัตยกรรม Offline-First (Local-First) ตามมาตรฐาน DDL `supabase/sqlite_local_schema.sql`
+class AppDatabase {
+  static final AppDatabase instance = AppDatabase._internal();
+  static Database? _database;
+
+  AppDatabase._internal();
+
+  /// ดึง Instance ของ SQLite Database พร้อมเปิดใช้งานอัตโนมัติ
+  Future<Database> get database async {
+    if (_database != null) return _database!;
+    _database = await _initDatabase();
+    return _database!;
+  }
+
+  Future<Database> _initDatabase() async {
+    final String dbPath = await getDatabasesPath();
+    final String path = p.join(dbPath, 'master_activity_app.db');
+
+    return await openDatabase(
+      path,
+      version: 1,
+      onConfigure: (db) async {
+        await db.execute('PRAGMA foreign_keys = ON');
+      },
+      onCreate: (db, version) async {
+        await _createTables(db);
+      },
+    );
+  }
+
+  /// สร้างตารางทั้งหมดตามสเปก `sqlite_local_schema.sql`
+  Future<void> _createTables(Database db) async {
+    // 1. ตาราง local_pending_changes (Outbox Queue สำหรับ Sync)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS local_pending_changes (
+        id TEXT PRIMARY KEY,
+        table_name TEXT NOT NULL,
+        record_id TEXT NOT NULL,
+        action TEXT NOT NULL CHECK (action IN ('INSERT', 'UPDATE', 'DELETE')),
+        payload_json TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_local_pending_created ON local_pending_changes(created_at);',
+    );
+
+    // 2. ตาราง profiles
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS profiles (
+        id TEXT PRIMARY KEY,
+        display_name TEXT,
+        avatar_url TEXT,
+        timezone TEXT NOT NULL DEFAULT 'Asia/Bangkok',
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_profiles_sync ON profiles(updated_at);',
+    );
+
+    // 3. ตาราง calendars (หิ้งปฏิทิน)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS calendars (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        style TEXT NOT NULL DEFAULT 'basic1',
+        header_color TEXT NOT NULL DEFAULT '#E07A5F',
+        custom_stand_svg TEXT,
+        order_index INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_calendars_user_id ON calendars(user_id);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_calendars_order ON calendars(user_id, order_index);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_calendars_sync ON calendars(updated_at);',
+    );
+
+    // 4. ตาราง calendar_events (กิจกรรมประจำวัน)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS calendar_events (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        calendar_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        description TEXT,
+        event_date TEXT NOT NULL,
+        start_time TEXT,
+        end_time TEXT,
+        is_all_day INTEGER NOT NULL DEFAULT 0,
+        is_completed INTEGER NOT NULL DEFAULT 0,
+        category TEXT,
+        icon TEXT,
+        color TEXT NOT NULL DEFAULT '#E07A5F',
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_events_user_date ON calendar_events(user_id, event_date);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_events_cal_date ON calendar_events(calendar_id, event_date);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_events_sync ON calendar_events(updated_at);',
+    );
+
+    // 5. ตาราง focus_elements (กระดานไดอารี่ประจำวัน)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS focus_elements (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        element_type TEXT NOT NULL,
+        target_date TEXT NOT NULL,
+        center_x REAL NOT NULL DEFAULT 160.0,
+        center_y REAL NOT NULL DEFAULT 140.0,
+        width REAL NOT NULL DEFAULT 150.0,
+        content TEXT,
+        color TEXT,
+        icon_or_asset TEXT,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_focus_user_date ON focus_elements(user_id, target_date);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_focus_sync ON focus_elements(updated_at);',
+    );
+
+    // เตรียมปฏิทินเริ่มต้น "ปฏิทินทั่วไป 📅" หากยังไม่มีในระบบ
+    final defaultCalId = const Uuid().v4();
+    await db.insert('calendars', {
+      'id': defaultCalId,
+      'user_id': 'local_user',
+      'title': 'ปฏิทินทั่วไป 📅',
+      'style': 'basic1',
+      'header_color': '#E07A5F',
+      'order_index': 0,
+    }, conflictAlgorithm: ConflictAlgorithm.ignore);
+  }
+
+  /// ล้างข้อมูลทั้งหมดในเครื่อง (สำหรับทดสอบหรือ Logout)
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('local_pending_changes');
+    await db.delete('calendar_events');
+    await db.delete('calendars');
+    await db.delete('focus_elements');
+    await db.delete('profiles');
+  }
+}

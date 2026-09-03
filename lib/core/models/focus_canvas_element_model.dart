@@ -58,6 +58,65 @@ class FocusCanvasElement {
       iconOrAsset: iconOrAsset ?? this.iconOrAsset,
     );
   }
+
+  /// แปลงเป็น Map (JSON Map สำหรับ Supabase Database & SQLite)
+  Map<String, dynamic> toMap({required String userId}) {
+    final dateStr =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    return {
+      'id': id,
+      'user_id': userId,
+      'element_type': type.name,
+      'target_date': dateStr,
+      'center_x': centerX,
+      'center_y': centerY,
+      'width': width,
+      'content': ?content,
+      'color': color != null
+          ? '#${color!.toARGB32().toRadixString(16).padLeft(8, '0')}'
+          : null,
+      'icon_or_asset': ?iconOrAsset,
+    };
+  }
+
+  /// สร้าง FocusCanvasElement จาก Map (รองรับ snake_case จาก Supabase / SQLite)
+  factory FocusCanvasElement.fromMap(Map<String, dynamic> map) {
+    FocusElementType parseType(dynamic val) {
+      if (val is String) {
+        for (final t in FocusElementType.values) {
+          if (t.name == val) return t;
+        }
+      }
+      return FocusElementType.postit;
+    }
+
+    Color? parseColor(dynamic val) {
+      if (val == null) return null;
+      if (val is int) return Color(val);
+      if (val is String) {
+        String clean = val.replaceFirst('#', '');
+        if (clean.length == 6) clean = 'FF$clean';
+        final int? parsed = int.tryParse(clean, radix: 16);
+        if (parsed != null) return Color(parsed);
+      }
+      return null;
+    }
+
+    final dateStr = map['target_date']?.toString() ?? '';
+    final parsedDate = DateTime.tryParse(dateStr) ?? DateTime.now();
+
+    return FocusCanvasElement(
+      id: (map['id'] ?? '').toString(),
+      type: parseType(map['element_type']),
+      date: parsedDate,
+      centerX: (map['center_x'] as num?)?.toDouble() ?? 160.0,
+      centerY: (map['center_y'] as num?)?.toDouble() ?? 140.0,
+      width: (map['width'] as num?)?.toDouble() ?? 150.0,
+      content: map['content'] as String?,
+      color: parseColor(map['color']),
+      iconOrAsset: map['icon_or_asset'] as String?,
+    );
+  }
 }
 
 /// 💾 In-Memory Repository สำหรับจำองค์ประกอบในแต่ละวัน (O(1) Integer Map)

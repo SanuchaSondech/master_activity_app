@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
 import '../../../../core/widgets/master_calendar/master_calendar.dart';
-import '../../data/datasources/calendar_mock_datasource.dart';
+import '../providers/calendar_providers.dart';
 
 /// 📅 Feature Widget สำหรับปฏิทินหลัก (MasterCalendar)
-/// ทำหน้าที่เป็น Smart Component จัดการ State ของวันที่ และส่งข้อมูลให้ CoreMasterCalendar
-class MasterCalendar extends StatefulWidget {
+/// ทำหน้าที่เป็น Smart Component จัดการ State ของวันที่ และเชื่อมต่อ Riverpod Architecture
+class MasterCalendar extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final ValueChanged<DateTime>? onDateSelected;
   final ValueChanged<DateTime>? onDateLongPressed;
@@ -31,13 +32,14 @@ class MasterCalendar extends StatefulWidget {
   });
 
   @override
-  State<MasterCalendar> createState() => _MasterCalendarState();
+  ConsumerState<MasterCalendar> createState() => _MasterCalendarState();
 }
 
-class _MasterCalendarState extends State<MasterCalendar> {
+class _MasterCalendarState extends ConsumerState<MasterCalendar> {
   late DateTime _focusedMonth;
   late DateTime _selectedDate;
   List<Holiday> _holidays = [];
+  final ValueNotifier<int> _revisionNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -46,6 +48,12 @@ class _MasterCalendarState extends State<MasterCalendar> {
     _selectedDate = now;
     _focusedMonth = DateTime(now.year, now.month, 1);
     _loadHolidays(_focusedMonth.year);
+  }
+
+  @override
+  void dispose() {
+    _revisionNotifier.dispose();
+    super.dispose();
   }
 
   Future<void> _loadHolidays(int year) async {
@@ -115,6 +123,10 @@ class _MasterCalendarState extends State<MasterCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    final repo = ref.watch(calendarRepositoryProvider);
+    final revision = ref.watch(eventStoreRevisionProvider);
+    _revisionNotifier.value = revision;
+
     return CoreMasterCalendar(
       focusedMonth: _focusedMonth,
       selectedDate: _selectedDate,
@@ -131,8 +143,8 @@ class _MasterCalendarState extends State<MasterCalendar> {
       onSelectionChanged: widget.onSelectionChanged,
       onDragOverBottomZone: widget.onDragOverBottomZone,
       onDraggingChanged: widget.onDraggingChanged,
-      getEventsForDate: CalendarMockDataSource.instance.getEventsForDateSync,
-      eventStoreRevision: CalendarMockDataSource.instance.eventStoreRevision,
+      getEventsForDate: repo.getEventsForDateSync,
+      eventStoreRevision: _revisionNotifier,
     );
   }
 }

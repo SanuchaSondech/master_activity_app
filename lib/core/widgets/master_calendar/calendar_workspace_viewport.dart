@@ -57,6 +57,14 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
     });
   }
 
+  void _setDetailsExpanded(bool expanded) {
+    if (_isDetailsExpanded != expanded) {
+      setState(() {
+        _isDetailsExpanded = expanded;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -194,6 +202,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                   selectedDate: _selectedDate,
                   isExpanded: _isDetailsExpanded,
                   onToggleExpand: _toggleDetailsExpanded,
+                  onExpandChanged: _setDetailsExpanded,
                   onAddEvent: widget.onAddEvent,
                   activeCalendarTitles: _activeCalendarTitles,
                 ),

@@ -8,6 +8,7 @@ import 'shelf_nameplate.dart';
 
 /// 📌 คลาสเก็บข้อมูลของปฏิทินแต่ละอันบนหิ้ง (Core Data Model)
 class CalendarShelfItem {
+  final String? id;             // รหัสเล่มปฏิทิน (UUID จาก Database)
   final CalendarStyle style;    // สไตล์ของปฏิทิน (เช่น basic1, basic2)
   final String title;           // ข้อความบนป้ายชื่อ
   final Color? headerColor;     // สีแถบด้านบน (ถ้าไม่ใส่จะใช้สีเริ่มต้นของสไตล์)
@@ -16,6 +17,7 @@ class CalendarShelfItem {
   final VoidCallback? onLongPress; // คำสั่งเมื่อแตะค้าง (Long Press)
 
   const CalendarShelfItem({
+    this.id,
     required this.style,
     required this.title,
     this.headerColor,
@@ -25,6 +27,7 @@ class CalendarShelfItem {
   });
 
   CalendarShelfItem copyWith({
+    String? id,
     CalendarStyle? style,
     String? title,
     Color? headerColor,
@@ -33,12 +36,60 @@ class CalendarShelfItem {
     VoidCallback? onLongPress,
   }) {
     return CalendarShelfItem(
+      id: id ?? this.id,
       style: style ?? this.style,
       title: title ?? this.title,
       headerColor: headerColor ?? this.headerColor,
       customStandSvg: customStandSvg ?? this.customStandSvg,
       onTap: onTap ?? this.onTap,
       onLongPress: onLongPress ?? this.onLongPress,
+    );
+  }
+
+  /// แปลงเป็น Map (JSON Map สำหรับ Supabase Database & SQLite)
+  Map<String, dynamic> toMap({String? userId, int? orderIndex}) {
+    return {
+      'id': ?id,
+      'user_id': ?userId,
+      'title': title,
+      'style': style == CalendarStyle.basic2 ? 'basic2' : 'basic1',
+      'header_color': headerColor != null
+          ? '#${headerColor!.toARGB32().toRadixString(16).padLeft(8, '0')}'
+          : '#E07A5F',
+      'custom_stand_svg': customStandSvg,
+      'order_index': ?orderIndex,
+    };
+  }
+
+  /// สร้าง CalendarShelfItem จาก Map (รองรับ snake_case และ camelCase จาก Supabase)
+  factory CalendarShelfItem.fromMap(Map<String, dynamic> map) {
+    Color? parseColor(dynamic val) {
+      if (val == null) return null;
+      if (val is int) return Color(val);
+      if (val is String) {
+        String clean = val.replaceFirst('#', '');
+        if (clean.length == 6) clean = 'FF$clean';
+        final int? parsed = int.tryParse(clean, radix: 16);
+        if (parsed != null) return Color(parsed);
+      }
+      return null;
+    }
+
+    CalendarStyle parseStyle(dynamic val) {
+      if (val is String) {
+        if (val == 'basic2' || val == 'basic_2' || val == 'แขวนผนัง') {
+          return CalendarStyle.basic2;
+        }
+      }
+      return CalendarStyle.basic1;
+    }
+
+    return CalendarShelfItem(
+      id: map['id']?.toString(),
+      style: parseStyle(map['style']),
+      title: (map['title'] ?? '').toString(),
+      headerColor: parseColor(map['header_color'] ?? map['headerColor']),
+      customStandSvg: (map['custom_stand_svg'] ?? map['customStandSvg']) as String?,
     );
   }
 }
