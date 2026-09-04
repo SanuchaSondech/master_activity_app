@@ -1,0 +1,721 @@
+/* ==========================================================================
+   🏰 STORYBOOK CASTLE AUTH VIEW SPECIFICATION (castle_login.css)
+   Cats & Soup Inspired Fairy-Tale Architecture V12.4
+   Strict Auth-Gated | 0% Emojis | Dual-Atmosphere Color Harmony
+   ========================================================================== */
+
+:root {
+  /* Architectural Timber Tokens */
+  --wood-dark: #4A3E37;
+  --wood-frame: #7D5333;
+  --wood-warm: #B88554;
+  --wall-paper: #FFFDF8;
+  --brass-gold: #F4A261;
+  --lantern-glow: #FFF9E6;
+  --pop-shadow: 0 4px 0 var(--wood-dark);
+
+  /* 🎨 THEME MODE 1: LOGIN (Sunset Terracotta Warmth)
+     ทฤษฎีคู่สี: Warm Analogous (ส้มคอรัลดินเผา + ครีมงาช้าง + ไม้ฮันนี่) อบอุ่น คุ้นเคย กลับบ้าน */
+  --mode-primary: #E07A5F;
+  --mode-primary-dark: #B3583F;
+  --mode-glow: rgba(224, 122, 95, 0.28);
+  --mode-bg-canvas: #FAF6EE;
+  --door-gradient: linear-gradient(180deg, #EB886E 0%, #E07A5F 52%, #C8634A 100%);
+  --body-bg-color: #E8DCCB;
+  --body-grad: linear-gradient(180deg, #EFE4D6 0%, #DFCEBC 100%);
+}
+
+/* 🎨 THEME MODE 2: SIGN-UP (Morning Meadow Sage Green)
+   ทฤษฎีคู่สี: Muted Complementary (เขียวเซจมิ้นท์ + ไม้โอ๊ค) สดชื่น ต้อนรับสมาชิกใหม่ สู่เช้าวันใหม่ */
+body.mode-signup {
+  --mode-primary: #6E9A82;
+  --mode-primary-dark: #4F7561;
+  --mode-glow: rgba(110, 154, 130, 0.28);
+  --mode-bg-canvas: #EDF4F0;
+  --door-gradient: linear-gradient(180deg, #8FC0A7 0%, #6E9A82 52%, #4F7561 100%);
+  --body-bg-color: #DDE7E1;
+  --body-grad: linear-gradient(180deg, #E7F0EB 0%, #D2E0D8 100%);
+}
+
+
+/* Reset & Defaults */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body {
+  font-family: 'Prompt', sans-serif;
+  background-color: var(--body-bg-color);
+  background-image: 
+    radial-gradient(#C5B5A3 1.5px, transparent 1.5px),
+    var(--body-grad);
+  background-size: 20px 20px, 100% 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 14px;
+  transition: background-color 0.5s ease;
+}
+
+/* 📱 Phone Shell Frame (Zero-Scroll Viewport Pattern) */
+.phone-container {
+  width: 100%;
+  max-width: 414px;
+  background: var(--mode-bg-canvas);
+  border-radius: 46px;
+  border: 4px solid var(--wood-dark);
+  box-shadow: 0 20px 40px rgba(74, 62, 55, 0.22), 0 8px 0 var(--wood-dark);
+  padding: 20px 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  transition: background-color 0.5s ease;
+}
+
+/* 🏰 The Storybook Cottage Architecture */
+.cottage-container {
+  width: 100%;
+  max-width: 334px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  margin-top: 4px;
+}
+
+/* ========================================================
+   🏡 1. GABLE ROOF, CHIMNEY & VECTOR SMOKE
+   ======================================================== */
+.roof-section {
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+.roof-svg {
+  width: 100%;
+  max-width: 326px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 3.5px 0px var(--wood-dark));
+}
+
+/* 💨 Pure Vector Smoke Puffs (Centered over Chimney Flue) */
+.smoke-container {
+  position: absolute;
+  top: -16px;
+  right: 58px;
+  width: 30px;
+  height: 40px;
+  pointer-events: none;
+}
+.smoke-puff-vector {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid var(--wood-dark);
+  border-radius: 50%;
+  animation: floatSmokePuff 3s ease-out infinite;
+}
+.puff-1 {
+  width: 13px;
+  height: 13px;
+  bottom: 0;
+  right: 6px;
+  animation-delay: 0s;
+}
+.puff-2 {
+  width: 17px;
+  height: 17px;
+  bottom: 4px;
+  right: 2px;
+  animation-delay: 1.2s;
+}
+
+@keyframes floatSmokePuff {
+  0% { opacity: 0; transform: translateY(0px) scale(0.5); }
+  30% { opacity: 0.9; transform: translateY(-12px) scale(0.9); }
+  80% { opacity: 0.4; transform: translateY(-30px) scale(1.3); }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.6); }
+}
+
+/* ========================================================
+   🏰 2. TIMBER COTTAGE WALLS WITH CLIMBING VINES
+   ======================================================== */
+.cottage-body {
+  width: 304px;
+  background: var(--wall-paper);
+  border-left: 3.5px solid var(--wood-dark);
+  border-right: 3.5px solid var(--wood-dark);
+  border-bottom: 4px solid var(--wood-dark);
+  box-shadow: 0 6px 0 var(--wood-dark);
+  padding: 14px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  margin-top: -6px;
+  z-index: 5;
+}
+
+/* Vertical Corner Timber Beams */
+.cottage-body::before, .cottage-body::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  background: repeating-linear-gradient(
+    180deg,
+    #A8794E,
+    #A8794E 16px,
+    #8E633D 16px,
+    #8E633D 32px
+  );
+}
+.cottage-body::before { left: 0; border-right: 2px solid var(--wood-dark); }
+.cottage-body::after { right: 0; border-left: 2px solid var(--wood-dark); }
+
+/* 🌿 Botanical Ivy Vines */
+.ivy-vines {
+  position: absolute;
+  top: 10px;
+  left: 1px;
+  width: 14px;
+  height: 90px;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* 🏮 Hanging Brass Lantern */
+.hanging-lantern {
+  position: absolute;
+  top: 30px;
+  right: 12px;
+  width: 20px;
+  height: 38px;
+  z-index: 8;
+  pointer-events: none;
+  animation: swayLantern 4s ease-in-out infinite alternate;
+  transform-origin: top center;
+}
+@keyframes swayLantern {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+
+/* 🏷️ Header Brand Group */
+.brand-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+.brand-header h1 {
+  font-family: 'Fredoka', 'Prompt', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: var(--wood-dark);
+  letter-spacing: 0.3px;
+  line-height: 1.1;
+}
+.brand-header p {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #8C7767;
+  margin-top: 2px;
+}
+
+/* ========================================================
+   🎛️ 3. STORYBOOK JELLY SWITCHER (สวิชเยลลี่ดึ๋งๆ นุ่มๆ คลีน สบายตา ไม่รก)
+   ======================================================== */
+.switcher-section {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+/* Track Pill */
+.mode-nav {
+  position: relative;
+  display: flex;
+  height: 44px;
+  background: #EFE4D6;
+  border: 2px solid var(--wood-dark);
+  border-radius: 16px;
+  padding: 3px;
+  box-shadow: 
+    inset 0 2px 4px rgba(74, 62, 55, 0.08),
+    0 2px 0 rgba(74, 62, 55, 0.15);
+  z-index: 5;
+}
+
+/* 🫧 JELLY SLIDER PILL (สวิชเยลลี่ดึ๋งๆ นุ่มนวล เด้งสปริง) */
+.jelly-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  background: #FFFFFF;
+  border: 1.8px solid var(--wood-dark);
+  border-radius: 12px;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2.5px 0 rgba(74, 62, 55, 0.18);
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+
+/* เมื่อสลับไปโหมดสมัครสมาชิก สวิชเยลลี่จะพุ่งไปทางขวาด้วยแรงสปริงยืดหยุ่น */
+body.mode-signup .jelly-pill {
+  transform: translateX(100%);
+}
+
+/* Nav Item Labels */
+.nav-item {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #9C8573;
+  cursor: pointer;
+  z-index: 3;
+  border-radius: 12px;
+  position: relative;
+  transition: color 0.25s ease;
+}
+.nav-item span {
+  position: relative;
+  z-index: 4;
+  transition: transform 0.15s ease;
+}
+.nav-item:active span {
+  transform: scale(0.95);
+}
+.nav-item.active {
+  color: var(--wood-dark);
+  font-weight: 800;
+}
+
+/* 🛡️ Brass Google Button */
+.google-btn {
+  width: 100%;
+  height: 44px;
+  background: #FFFFFF;
+  border: 2px solid var(--wood-dark);
+  border-radius: 13px;
+  box-shadow: 0 2.5px 0 var(--wood-dark);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wood-dark);
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.google-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--wood-dark);
+}
+.google-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Divider */
+.clean-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.clean-divider span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #A38F80;
+  white-space: nowrap;
+}
+.clean-divider::before, .clean-divider::after {
+  content: '';
+  flex: 1;
+  height: 1.5px;
+  background: #E5D8CA;
+}
+
+/* ========================================================
+   🪟 4. INLAID FORM INPUTS & ERGONOMIC AFFORDANCES
+   ======================================================== */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+.input-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--wood-dark);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.input-box {
+  background: #FFFFFF;
+  border: 2px solid var(--wood-dark);
+  border-radius: 12px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  transition: all 0.2s ease;
+  box-shadow: inset 0 1.5px 2px rgba(74, 62, 55, 0.05);
+}
+.input-box:focus-within {
+  background: var(--lantern-glow);
+  border-color: var(--mode-primary);
+  box-shadow: 0 0 0 2.5px var(--mode-glow);
+}
+.input-box i {
+  color: #9C8573;
+  font-size: 13.5px;
+  margin-right: 8px;
+}
+.input-box:focus-within i {
+  color: var(--mode-primary);
+}
+.text-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: 'Prompt', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--wood-dark);
+}
+.text-input::placeholder {
+  color: #B5A89B;
+  font-weight: 400;
+}
+.toggle-eye-btn {
+  background: transparent;
+  border: none;
+  color: #9C8573;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+.toggle-eye-btn:hover {
+  color: var(--wood-dark);
+}
+
+/* 🏷️ Input Header Row (Label + Forgot Password Link) */
+.input-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.forgot-pass-btn {
+  font-size: 11px;
+  font-weight: 600;
+  color: #9C8573;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.forgot-pass-btn:hover {
+  color: var(--mode-primary-dark);
+  text-decoration: underline;
+}
+body.mode-signup .forgot-pass-btn {
+  display: none; /* โหมดสมัครสมาชิก ไม่ต้องแสดงปุ่มลืมรหัสผ่าน */
+}
+
+/* 🧼 Quick Clear Button */
+.clear-input-btn {
+  background: transparent;
+  border: none;
+  color: #C2B4A7;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  transition: color 0.15s ease;
+}
+.clear-input-btn:hover {
+  color: var(--wood-dark);
+}
+
+
+/* 🐱 Interactive Attic Mascot: Peekaboo & Emotion states */
+#cat-paw-l, #cat-paw-r {
+  transform-box: fill-box;
+  transform-origin: center center;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* When typing password: Cat hides eyes with paws! */
+body.cat-hide-eyes #cat-paw-l {
+  transform: translate(4px, -15px);
+}
+body.cat-hide-eyes #cat-paw-r {
+  transform: translate(-4px, -15px);
+}
+/* When user clicks eye button to show password: Cat peeks with left eye! */
+body.cat-peek-eyes #cat-paw-l {
+  transform: translate(2px, -6px) rotate(5deg);
+}
+body.cat-peek-eyes #cat-paw-r {
+  transform: translate(-3px, -15px) rotate(-15deg);
+}
+/* When email focused: Cat looks down curiously */
+body.cat-look-down #window-cat {
+  transform: translateY(2px);
+  transition: transform 0.3s ease;
+}
+
+/* ========================================================
+   🏡 5. DYNAMIC ROOF THEME STYLING
+   ======================================================== */
+.dynamic-roof-base {
+  fill: var(--mode-primary);
+  transition: fill 0.5s ease;
+}
+.dynamic-roof-rafter, .dynamic-roof-shingle {
+  stroke: var(--mode-primary-dark);
+  transition: stroke 0.5s ease;
+}
+
+/* ========================================================
+   🚪 6. THE GRAND ARCHED CASTLE PORTAL & HARMONIZED DOOR
+   ======================================================== */
+.portal-frame {
+  width: 100%;
+  background: var(--wood-warm); /* #B88554 - โทนไม้ฮันนี่อบอุ่นเดียวกับชายคาบ้าน */
+  border: 2.5px solid var(--wood-dark);
+  border-radius: 36px 36px 8px 8px;
+  padding: 5px 5px 0 5px;
+  margin-top: 10px;
+  box-shadow: 0 4px 0 var(--wood-dark);
+  position: relative;
+  transition: background 0.5s ease;
+}
+
+/* Keystone atop the arch */
+.portal-keystone {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 10px;
+  background: var(--wood-frame); /* #7D5333 - ไม้คานเดียวกับโคมไฟ */
+  border: 2px solid var(--wood-dark);
+  border-radius: 3px;
+  z-index: 6;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  transition: background 0.5s ease;
+}
+
+/* 🚪 THE DOOR - Taller authentic arched portal with tactile depression */
+.grand-door-btn {
+  width: 100%;
+  height: 80px;
+  background: var(--door-gradient);
+  border: 2px solid var(--wood-dark);
+  border-bottom: none;
+  border-radius: 32px 32px 4px 4px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.1s ease, filter 0.15s ease, background 0.5s ease, box-shadow 0.1s ease;
+  overflow: hidden;
+}
+.grand-door-btn:hover {
+  filter: brightness(1.03);
+}
+.grand-door-btn:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Vertical Wood Plank Panels (บานไม้โอ๊คคู่ ลายเส้นละมุน) */
+.door-planks-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 31px,
+    rgba(74, 62, 55, 0.14) 31px,
+    rgba(74, 62, 55, 0.14) 33px
+  );
+}
+
+/* Center Seam Dividing Left & Right Leaves */
+.door-center-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.5px;
+  background: var(--wood-dark);
+  z-index: 2;
+}
+
+/* Medieval Forged Iron Strap Hinges */
+.iron-strap {
+  position: absolute;
+  height: 6px;
+  width: 20px;
+  background: var(--wood-dark);
+  border-radius: 2px;
+  z-index: 2;
+}
+.strap-tl { top: 16px; left: 4px; }
+.strap-bl { bottom: 12px; left: 4px; }
+.strap-tr { top: 16px; right: 4px; }
+.strap-br { bottom: 12px; right: 4px; }
+
+/* 🏷️ INLAID PUSH-PLATE (แผ่นป้ายสีขาวงาช้าง คลีน เข้ากับปุ่ม Google และ Inputs) */
+.brass-push-plate {
+  position: relative;
+  z-index: 5;
+  background: #FFFFFF;
+  border: 2px solid var(--wood-dark);
+  border-radius: 12px;
+  padding: 7px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2.5px 0 var(--wood-dark);
+  transition: all 0.15s ease;
+}
+.portal-frame.style-wood .brass-push-plate {
+  background: linear-gradient(180deg, #FFFDF8 0%, #FFF1C5 100%);
+}
+
+.grand-door-btn:active .brass-push-plate {
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 0 var(--wood-dark);
+}
+
+/* Brass Plate Corner Rivets (หมุดทองเหลือง 4 มุม) */
+.plate-rivet {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--brass-gold);
+  border: 1px solid var(--wood-dark);
+  border-radius: 50%;
+}
+.rivet-tl { top: 3.5px; left: 4px; }
+.rivet-tr { top: 3.5px; right: 4px; }
+.rivet-bl { bottom: 3.5px; left: 4px; }
+.rivet-br { bottom: 3.5px; right: 4px; }
+
+.door-content {
+  font-family: 'Prompt', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--wood-dark);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.door-content i {
+  font-size: 14px;
+  color: var(--mode-primary);
+  transition: color 0.5s ease;
+}
+
+/* 🪨 Foundation Cobblestone */
+.cottage-foundation {
+  width: 316px;
+  height: 14px;
+  background: #8E7C6C;
+  border-left: 3.5px solid var(--wood-dark);
+  border-right: 3.5px solid var(--wood-dark);
+  border-bottom: 3.5px solid var(--wood-dark);
+  border-radius: 0 0 14px 14px;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+.stone-cut {
+  width: 44px;
+  height: 6px;
+  background: #6E5E50;
+  border-radius: 2px;
+}
+
+/* 📜 Terms of Service & Privacy Policy Legal Links */
+.legal-footer {
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #8C7767;
+  text-align: center;
+  line-height: 1.5;
+  max-width: 310px;
+}
+.legal-footer a {
+  color: var(--mode-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.5s ease;
+}
+.legal-footer a:hover {
+  color: var(--wood-dark);
+}
+
+
+/* 🍞 Cozy Toast */
+.cozy-toast {
+  position: absolute;
+  top: 18px;
+  background: #FFF1C5;
+  border: 2px solid var(--wood-dark);
+  border-radius: 14px;
+  box-shadow: var(--pop-shadow);
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--wood-dark);
+  z-index: 50;
+  transform: translateY(-80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.cozy-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}

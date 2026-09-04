@@ -3,163 +3,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Master Activity - Cozy Login & Google Sign-In V9.0</title>
-
-  <!-- 🧩 Modular CSS Assembly -->
-  <link rel="stylesheet" href="css/styles.css">
-  
-  <!-- FontAwesome Icons -->
+  <title>Master Activity - Prototype Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #E8DCCB;
+      background-image: radial-gradient(#C5B5A3 1.5px, transparent 1.5px), linear-gradient(180deg, #EFE4D6 0%, #DFCEBC 100%);
+      background-size: 20px 20px, 100% 100%;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .hub-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFDF8;
+      border: 3.5px solid #4A3E37;
+      border-radius: 32px;
+      box-shadow: 0 16px 32px rgba(74, 62, 55, 0.18), 0 6px 0 #4A3E37;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .hub-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF1C5;
+      border: 1.8px solid #4A3E37;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4A3E37;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #4A3E37;
+      margin-bottom: 6px;
+    }
+    p.subtitle {
+      font-size: 12.5px;
+      color: #8C7767;
+      margin-bottom: 24px;
+    }
+    .proto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .proto-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FAF6EE;
+      border: 2px solid #4A3E37;
+      border-radius: 18px;
+      padding: 16px;
+      text-decoration: none;
+      color: #4A3E37;
+      box-shadow: 0 3px 0 #4A3E37;
+      transition: all 0.15s ease;
+    }
+    .proto-item:hover {
+      background: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 0 #4A3E37;
+    }
+    .proto-item:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #4A3E37;
+    }
+    .proto-info {
+      text-align: left;
+    }
+    .proto-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .proto-desc {
+      font-size: 11px;
+      color: #8C7767;
+      margin-top: 2px;
+    }
+    .proto-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1.2px solid #4A3E37;
+    }
+    .tag-active {
+      background: #E07A5F;
+      color: #FFFFFF;
+    }
+    .proto-arrow {
+      font-size: 16px;
+      color: #B88554;
+    }
+  </style>
 </head>
 <body>
 
-  <div class="app-container">
-    
-    <!-- ☕ Toast Notification -->
-    <div class="cozy-toast" id="app-toast"></div>
-
-    <!-- 🔑 Login Screen View (Cats & Soup Aesthetic) -->
-    <div class="login-screen" id="login-screen">
-      
-      <!-- 🐱 Hero Badge & Logo -->
-      <div class="login-hero">
-        <div class="login-cat-avatar">🐱</div>
-        <h1 class="login-title">Master Activity</h1>
-        <p class="login-subtitle">บันทึกกิจกรรม อบอุ่น เรียบง่ายสไตล์ Cats & Soup ในทุกวัน 🍵</p>
-      </div>
-
-      <!-- 🌸 Decorative Badges -->
-      <div class="login-decorations">
-        <div class="decor-badge">📅 ปฏิทินหลายรูปแบบ</div>
-        <div class="decor-badge">📌 หมุดพิน & โพสต์อิท</div>
-      </div>
-
-      <!-- 🔴 Actions (Google Sign-In & Guest) -->
-      <div class="login-actions">
-        <!-- Google Sign-In Button -->
-        <button class="btn-google" onclick="loginWithGoogle()">
-          <svg class="google-icon-svg" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          เข้าสู่ระบบด้วย Google
-        </button>
-
-        <!-- Guest Mode Button -->
-        <button class="btn-guest" onclick="loginAsGuest()">
-          <i class="fa-solid fa-paw"></i>
-          ทดลองใช้งานแบบ Guest
-        </button>
-
-        <!-- Footer Note -->
-        <div class="login-footer-note">
-          <i class="fa-solid fa-shield-halved"></i>
-          ข้อมูลของคุณปลอดภัยและได้รับการปกป้อง 🔒
-        </div>
-      </div>
-
+  <div class="hub-card">
+    <div class="hub-badge">
+      <i class="fa-solid fa-compass"></i> Master Activity Prototype Hub
     </div>
+    <h1>สารบัญต้นแบบระบบ</h1>
+    <p class="subtitle">เลือกหน้าจอต้นแบบเพื่อทดสอบปฏิสัมพันธ์ (Interactive UI/UX)</p>
 
-    <!-- 🟢 Header Component (css/header.css) -->
-    <header class="header">
-      <div class="app-logo">
-        <div class="app-logo-icon">🐱</div>
-        Master
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" onclick="logout()" title="ออกจากระบบ / กลับหน้า Login">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i>
-        </button>
-        <button class="icon-btn"><i class="fa-solid fa-bars-staggered"></i></button>
-      </div>
-    </header>
-
-    <!-- 📚 Wooden Shelf Component (css/shelf.css) -->
-    <section class="shelf-section">
-      <div class="shelf-line-container">
-        <img src="assets/svg/shelf.svg" alt="Wooden Shelf" style="width: 100%; display: block;" />
-      </div>
-      
-      <div class="calendars-on-shelf" id="shelf-calendars-container">
-        <!-- Dynamically rendered via js/app.js -->
-      </div>
-    </section>
-
-    <!-- 🪢 Triangular Hanging Cord SVG -->
-    <div class="calendar-triangular-hanger">
-      <svg viewBox="0 0 380 24" width="100%" height="24" class="triangular-rope-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M 135 20 L 190 5 L 245 20" stroke="rgba(89, 74, 66, 0.15)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 135 18 L 190 3 L 245 18" stroke="#594A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 135 18 L 190 3 L 245 18" stroke="#D4A373" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 135 18 L 190 3 L 245 18" stroke="#FFF1C5" stroke-width="1.2" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="190" cy="3" r="4" fill="#B08052" stroke="#594A42" stroke-width="1.5"/>
-        <circle cx="190" cy="3" r="1.5" fill="#FFF1C5"/>
-        <circle cx="135" cy="18" r="4.5" fill="#FFF1C5" stroke="#594A42" stroke-width="1.8"/>
-        <circle cx="245" cy="18" r="4.5" fill="#FFF1C5" stroke="#594A42" stroke-width="1.8"/>
-      </svg>
+    <div class="proto-list">
+      <!-- 🏰 Storybook Castle Auth (Production Candidate) -->
+      <a href="castle_login.html" class="proto-item">
+        <div class="proto-info">
+          <div class="proto-title">
+            <i class="fa-solid fa-dungeon" style="color: #E07A5F;"></i>
+            ปราสาทล็อกอิน & สมัครสมาชิก
+            <span class="proto-tag tag-active">V12.4 ล่าสุด</span>
+          </div>
+          <div class="proto-desc">สวิชเยลลี่ดึ๋งๆ, แมวพีคกะบูแอบดูรหัส, ทฤษฎีคู่สี 2 บรรยากาศ</div>
+        </div>
+        <i class="fa-solid fa-chevron-right proto-arrow"></i>
+      </a>
     </div>
-
-    <!-- 📅 Master Calendar Block Component (css/calendar.css) -->
-    <section class="master-calendar">
-      <div class="cal-header">
-        <div class="month-selector">
-          <span class="month-title">August 2026</span>
-          <i class="fa-solid fa-chevron-down" style="font-size: 12px; color: var(--cozy-brown-light); cursor: pointer;"></i>
-        </div>
-        <div style="display: flex; gap: 6px;">
-          <button class="nav-arrow"><i class="fa-solid fa-chevron-left"></i></button>
-          <button class="nav-arrow"><i class="fa-solid fa-chevron-right"></i></button>
-          <button class="btn-today">วันนี้</button>
-        </div>
-      </div>
-
-      <div class="grid-header">
-        <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
-      </div>
-
-      <div class="days-grid" id="calendar-grid">
-        <!-- Dynamically rendered via js/app.js -->
-      </div>
-    </section>
-
-    <!-- 🐱 Bottom Dynamic Sheet Component (css/bottom-area.css) -->
-    <section class="bottom-area">
-      <button class="fab-add" onclick="addNewCalendarPrompt()">
-        <i class="fa-solid fa-plus"></i>
-      </button>
-
-      <!-- View 1: Default Greeting -->
-      <div class="bottom-view active" id="view-greeting">
-        <div class="greeting-content">
-          <div class="greeting-text">
-            <h2>Good<br>Afternoon ☀️</h2>
-            <p>พักจิบชา แล้วลุยงานกันต่อนะ~</p>
-          </div>
-          <div class="greeting-cat-badge">
-            🍵
-          </div>
-        </div>
-      </div>
-
-      <!-- View 2: Inspector (Selected Date) -->
-      <div class="bottom-view" id="view-inspector">
-        <div class="inspector-header">
-          <h3 class="inspector-title" id="inspector-date-title">📌 วันที่ 9 สิงหาคม 2026</h3>
-          <p class="inspector-subtitle" id="inspector-event-count">มี 2 รายการ</p>
-        </div>
-        
-        <div class="event-list" id="inspector-event-list">
-          <!-- Dynamically rendered via js/app.js -->
-        </div>
-      </div>
-    </section>
-
   </div>
 
-  <!-- 🧩 Modular JavaScript Components -->
-  <script src="js/calendar_svg_factory.js"></script>
-  <script src="js/app.js"></script>
 </body>
 </html>

@@ -192,8 +192,25 @@
 - `spacingXs`: 4px, `spacingSm`: 8px, `spacingMd`: 16px, `spacingLg`: 24px, `spacingXl`: 32px
 
 ### 📱 Screen Specs (Sprint 1)
-- **Login View**: Warm Cream bg + Floating Post-it background decoration + Glassmorphic Login Box + Google Sign-In Button + Guest preview link
-- **Home View**: Header greeting + Master Calendar Segment Grid + Today's Post-it Horizontal Reel + Terracotta Coral FAB (+)
+- **Login View (Strict Auth-Gated)**:
+  - **Core Rule**: บังคับเข้าสู่ระบบก่อนเข้าใช้งานแอป (ไม่มีโหมด Guest) เพื่อความปลอดภัยและการเชื่อมโยงข้อมูลส่วนตัว 100%
+  - **Authentication Logic ที่ดีไซเนอร์ต้องรองรับ**:
+    1. **Sign-In with Google (Primary CTA)**:
+       - กดเพื่อยืนยันตัวตนผ่าน Google OAuth
+       - Auto-provisioning: ดึง `email`, `display_name`, `avatar_url` สร้างลงตาราง `profiles` อัตโนมัติ
+       - เข้าสู่ระบบสำเร็จ ➔ ปลดล็อค Auth Guard นำทางไปยัง `/calendar`
+    2. **Sign-In with Email & Password**:
+       - Input Email: ตรวจสอบ Regex RFC 5322 (มี `@` และ domain)
+       - Input Password: ความยาว $\ge 6$ ตัวอักษร พร้อมปุ่มเปิด/ปิดตาดูรหัสผ่าน
+       - กรณีกรอกผิด: แสดง Error State ชัดเจน (เช่น "อีเมลหรือรหัสผ่านไม่ถูกต้อง")
+    3. **Sign-Up with Email (โหมดสมัครสมาชิก)**:
+       - Input Email & Password
+       - เมื่อสำเร็จ: Cloud Trigger จะสร้างโปรไฟล์ใน `profiles` และระบบแจกเล่มปฏิทินเริ่มต้น "ปฏิทินทั่วไป 📅" ให้อัตโนมัติ
+    4. **Component States ที่ต้องเตรียม**:
+       - `Normal State`: ฟอร์มว่างพร้อมกรอก
+       - `Loading State`: ขณะกำลังยิง Auth Request ➔ ปุ่มเปลี่ยนเป็นสถานะโหลด และ Disable ป้องกันการกดย้ำ
+       - `Error State`: กรอบช่องกรอกสีแดงอ่อนพร้อมข้อความเตือนด้านล่าง
+       - `Offline State`: เตือนเมื่อไม่มีสัญญาณอินเทอร์เน็ต (การล็อกอินจำเป็นต้องใช้อินเทอร์เน็ต)
 
 ---
 

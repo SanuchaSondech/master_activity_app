@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../features/auth/presentation/views/login_view.dart';
 import '../features/calendar/presentation/views/calendar_view.dart';
 
 // =========================================================================
@@ -92,6 +93,12 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/calendar', // หน้าเริ่มต้น (default route)
     routes: [
+      // Route 0: หน้า Login / Sign-Up
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginView(),
+      ),
       // Route 1: หน้าแรก '/'
       GoRoute(
         path: '/',
