@@ -114,7 +114,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: showTrashMode
-              ? (widget.isDropTargetActive ? AppColors.error : const Color(0xFFE57373))
+              ? (widget.isDropTargetActive ? AppColors.error : AppColors.errorLight)
               : AppColors.border,
           width: showTrashMode ? 2.0 : 1.5,
         ),

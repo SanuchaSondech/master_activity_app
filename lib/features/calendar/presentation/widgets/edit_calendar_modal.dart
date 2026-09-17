@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_style.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 
@@ -52,7 +53,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.item.title);
-    _selectedColor = widget.item.headerColor ?? const Color(0xFFE07A5F);
+    _selectedColor = widget.item.headerColor ?? AppColors.primary;
     _selectedStyle = widget.item.style;
   }
 
@@ -74,14 +75,14 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: const Color(0xFFFFFDF7),
+        backgroundColor: AppColors.bgLight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFFE5DDD3)),
+          side: const BorderSide(color: AppColors.border),
         ),
         title: const Row(
           children: [
-            Icon(Icons.delete_outline_rounded, color: Color(0xFFD64545), size: 22),
+            Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 22),
             SizedBox(width: 8),
             Text(
               'ลบปฏิทินเล่มนี้?',
@@ -89,19 +90,19 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 fontFamily: 'Prompt',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF3D405B),
+                color: AppColors.textPrimary,
               ),
             ),
           ],
         ),
         content: Text(
           'คุณต้องการลบ "${widget.item.title}" ออกจากหิ้งใช่หรือไม่? กิจกรรมที่ผูกอยู่จะยังคงอยู่ในระบบ',
-          style: const TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: Color(0xFF8D99AE)),
+          style: const TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: AppColors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('ยกเลิก', style: TextStyle(fontFamily: 'Prompt', color: Color(0xFF8D99AE))),
+            child: const Text('ยกเลิก', style: TextStyle(fontFamily: 'Prompt', color: AppColors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -110,7 +111,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
               widget.onDelete?.call();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD64545),
+              backgroundColor: AppColors.error,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -129,7 +130,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
       ),
       child: Container(
         decoration: const BoxDecoration(
-          color: Color(0xFFFFFDF7),
+          color: AppColors.bgLight,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
@@ -151,7 +152,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 onSave: _handleSave,
               ),
 
-              const Divider(height: 1, color: Color(0xFFE5DDD3)),
+              const Divider(height: 1, color: AppColors.border),
               const SizedBox(height: 14),
 
               // 🖼️ 2. Live Preview ปฏิทินจิ๋ว
@@ -170,7 +171,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                   fontFamily: 'Prompt',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF3D405B),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -179,21 +180,21 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'เช่น งาน 💼, ส่วนตัว 🏠, สุขภาพ 💪',
-                  hintStyle: const TextStyle(fontFamily: 'Prompt', color: Color(0xFFB0A8A0)),
+                  hintStyle: const TextStyle(fontFamily: 'Prompt', color: AppColors.textHint),
                   filled: true,
-                  fillColor: const Color(0xFFFAF6EE),
+                  fillColor: AppColors.surfaceLight,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD3), width: 1),
+                    borderSide: const BorderSide(color: AppColors.border, width: 1),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE5DDD3), width: 1),
+                    borderSide: const BorderSide(color: AppColors.border, width: 1),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Color(0xFFE07A5F), width: 1.5),
+                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
                   ),
                 ),
               ),
@@ -217,19 +218,19 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
               // 🗑️ 6. ปุ่มลบปฏิทิน (ถ้ามี onDelete callback)
               if (widget.onDelete != null) ...[
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: Color(0xFFE5DDD3)),
+                const Divider(height: 1, color: AppColors.border),
                 const SizedBox(height: 12),
                 Center(
                   child: TextButton.icon(
                     onPressed: _handleDelete,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFD64545)),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
                     label: const Text(
                       'ลบปฏิทินเล่มนี้ออกจากหิ้ง',
                       style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFD64545),
+                        color: AppColors.error,
                       ),
                     ),
                     style: TextButton.styleFrom(

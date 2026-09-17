@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 
@@ -32,7 +33,7 @@ class DiaryPostitModal extends StatelessWidget {
     return Container(
       height: MediaQuery.of(context).size.height * 0.78,
       decoration: const BoxDecoration(
-        color: Color(0xFFFFFDF7),
+        color: AppColors.bgLight,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
@@ -61,7 +62,7 @@ class DiaryPostitModal extends StatelessWidget {
                             fontFamily: 'Prompt',
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF3D405B),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         SizedBox(width: 6),
@@ -73,7 +74,7 @@ class DiaryPostitModal extends StatelessWidget {
                       style: const TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 12,
-                        color: Color(0xFF8D99AE),
+                        color: AppColors.textSecondary,
                       ),
                     ),
                   ],
@@ -81,13 +82,13 @@ class DiaryPostitModal extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded, size: 24),
-                  color: const Color(0xFF8D99AE),
+                  color: AppColors.textSecondary,
                 ),
               ],
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFFE5DDD3)),
+          const Divider(height: 1, color: AppColors.border),
 
           // 📜 เนื้อหาภายใน (โพสต์อิท + ไดอารี่)
           Expanded(
@@ -108,7 +109,7 @@ class DiaryPostitModal extends StatelessWidget {
                           fontFamily: 'Prompt',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D405B),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       TextButton.icon(
@@ -116,7 +117,7 @@ class DiaryPostitModal extends StatelessWidget {
                         icon: const Icon(Icons.add_rounded, size: 16),
                         label: const Text('แปะโน้ต', style: TextStyle(fontFamily: 'Prompt', fontSize: 12)),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFFE07A5F),
+                          foregroundColor: AppColors.primary,
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -133,7 +134,7 @@ class DiaryPostitModal extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF9C3), // สีเหลืองโพสต์อิท
+                          color: AppColors.postitYellow, // สีเหลืองโพสต์อิท
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: const [
                             BoxShadow(
@@ -142,7 +143,7 @@ class DiaryPostitModal extends StatelessWidget {
                               offset: Offset(2, 4),
                             ),
                           ],
-                          border: Border.all(color: const Color(0xFFFDE047), width: 1),
+                          border: Border.all(color: AppColors.postitYellowBorder, width: 1),
                         ),
                         child: const Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,7 +154,7 @@ class DiaryPostitModal extends StatelessWidget {
                                 fontFamily: 'Prompt',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF713F12),
+                                color: AppColors.postitYellowText,
                               ),
                             ),
                             SizedBox(height: 6),
@@ -162,7 +163,7 @@ class DiaryPostitModal extends StatelessWidget {
                               style: TextStyle(
                                 fontFamily: 'Prompt',
                                 fontSize: 12,
-                                color: Color(0xFF854D0E),
+                                color: AppColors.postitYellowText,
                                 height: 1.4,
                               ),
                             ),
@@ -197,13 +198,13 @@ class DiaryPostitModal extends StatelessWidget {
                           fontFamily: 'Prompt',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D405B),
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF81B29A).withValues(alpha: 0.15),
+                          color: AppColors.secondary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Row(
@@ -224,16 +225,16 @@ class DiaryPostitModal extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF6EE),
+                      color: AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE5DDD3), width: 1.2),
+                      border: Border.all(color: AppColors.border, width: 1.2),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.auto_stories_rounded, size: 18, color: Color(0xFFD4A373)),
+                            Icon(Icons.auto_stories_rounded, size: 18, color: AppColors.brassGold),
                             SizedBox(width: 6),
                             Text(
                               'เรื่องราววันนี้...',
@@ -241,7 +242,7 @@ class DiaryPostitModal extends StatelessWidget {
                                 fontFamily: 'Prompt',
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF3D405B),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -252,7 +253,7 @@ class DiaryPostitModal extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: 'Prompt',
                             fontSize: 12.5,
-                            color: Color(0xFF4A4E69),
+                            color: AppColors.textMuted,
                             height: 1.6,
                           ),
                         ),
@@ -264,7 +265,7 @@ class DiaryPostitModal extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Prompt',
                               fontSize: 10,
-                              color: const Color(0xFF8D99AE).withValues(alpha: 0.8),
+                              color: AppColors.textSecondary.withValues(alpha: 0.8),
                             ),
                           ),
                         ),

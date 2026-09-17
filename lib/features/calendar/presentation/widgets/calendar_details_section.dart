@@ -232,7 +232,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
           ),
 
           const SizedBox(height: 8),
-          const Divider(height: 1, color: Color(0xFFF0ECE3)),
+          const Divider(height: 1, color: AppColors.divider),
           const SizedBox(height: 8),
 
           if (_holiday != null) ...[

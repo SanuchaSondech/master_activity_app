@@ -1,120 +1,55 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/views/login_view.dart';
 import '../features/calendar/presentation/views/calendar_view.dart';
 
-// =========================================================================
-// 📄 1. หน้าแรก (Home Screen) - เปรียบเหมือนหน้า index.js / page.jsx ใน Web
-// =========================================================================
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    // Scaffold = โครงสร้างพื้นฐานของหน้าจอ (มี Header, Body, Background)
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('หน้าแรก (Home Screen)'),
-        centerTitle: true,
-      ),
-      // Center = คล้าย display: flex; justify-content: center; align-items: center;
-      body: Center(
-        // Column = คล้าย display: flex; flex-direction: column;
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'ยินดีต้อนรับสู่ Flutter!',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(
-              height: 16,
-            ), // เว้นระยะห่างแนวตั้ง (คล้าย margin-bottom: 16px)
-            const Text(
-              'สำหรับคนมาจากสาย JavaScript/React',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 32),
-            // ปุ่มกดเพื่อเปลี่ยนหน้า (คล้าย <button onClick={() => router.push('/details')}>)
-            ElevatedButton.icon(
-              onPressed: () {
-                // คำสั่งเปลี่ยนหน้าด้วย GoRouter
-                context.push('/details');
-              },
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text('ไปหน้าถัดไป (Details Screen)'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// =========================================================================
-// 📄 2. หน้าที่สอง (Details Screen)
-// =========================================================================
-class DetailScreen extends StatelessWidget {
-  const DetailScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('หน้ารายละเอียด (Details)')),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'นี่คือหน้า Details!',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 24),
-            // ปุ่มกดย้อนกลับ (คล้าย <button onClick={() => router.back()}>)
-            OutlinedButton.icon(
-              onPressed: () {
-                context.pop(); // ย้อนกลับหน้าก่อนหน้า
-              },
-              icon: const Icon(Icons.arrow_back),
-              label: const Text('ย้อนกลับหน้าแรก (Back)'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// =========================================================================
-// 🚦 3. ระบบ Routing (คล้าย React Router / Next.js Routing)
-// =========================================================================
+/// 🚦 Production Router Configuration (Auth-Gated Application)
+/// ควบคุมการนำทางและรักษาความปลอดภัยด้วย GoRouter + Riverpod:
+/// - หากยังไม่ล็อกอิน (`!isAuthenticated`) จะถูกบังคับส่งไปหน้า `/login` เสมอ
+/// - หากล็อกอินสำเร็จ (`isAuthenticated`) จะส่งตรงไปยัง `/calendar` อัตโนมัติ
 final routerProvider = Provider<GoRouter>((ref) {
+  final authRefresh = ref.watch(authRefreshListenableProvider);
+  final isAuthenticated = ref.watch(isAuthenticatedProvider);
+
   return GoRouter(
-    initialLocation: '/calendar', // หน้าเริ่มต้น (default route)
+    initialLocation: '/calendar',
+    refreshListenable: authRefresh,
+    redirect: (context, state) {
+      final isLoggingIn = state.matchedLocation == '/login';
+
+      // 1. ยังไม่ได้ล็อกอิน และไม่ได้อยู่ที่หน้า /login ➔ ดีดไปหน้า /login
+      if (!isAuthenticated && !isLoggingIn) {
+        return '/login';
+      }
+
+      // 2. ล็อกอินแล้ว แต่ยังอยู่ที่หน้า /login ➔ ส่งเข้าสู่หน้าปฏิทิน /calendar
+      if (isAuthenticated && isLoggingIn) {
+        return '/calendar';
+      }
+
+      return null; // อยู่ในหน้าที่ถูกต้องแล้ว ไม่ต้อง redirect
+    },
     routes: [
-      // Route 0: หน้า Login / Sign-Up
+      // 🚪 หน้าเข้าสู่ระบบและสมัครสมาชิก
       GoRoute(
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginView(),
       ),
-      // Route 1: หน้าแรก '/'
-      GoRoute(
-        path: '/',
-        name: 'home',
-        builder: (context, state) => const HomeScreen(),
-      ),
-      // Route 2: หน้ารายละเอียด '/details'
-      GoRoute(
-        path: '/details',
-        name: 'details',
-        builder: (context, state) => const DetailScreen(),
-      ),
+
+      // 📅 หน้าปฏิทินและพื้นที่กิจกรรมหลัก (Workspace)
       GoRoute(
         path: '/calendar',
         name: 'calendar',
         builder: (context, state) => const CalendarScreen(),
+      ),
+
+      // หน้าแรก '/' ส่งต่อไปยัง /calendar
+      GoRoute(
+        path: '/',
+        name: 'home',
+        redirect: (context, state) => '/calendar',
       ),
     ],
   );
