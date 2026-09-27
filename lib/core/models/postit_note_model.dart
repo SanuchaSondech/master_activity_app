@@ -49,24 +49,10 @@ class PostitRepository {
 
   static String _key(DateTime date) => '${date.year}-${date.month}-${date.day}';
 
-  /// 🔍 ดึงรายการโพสต์อิททั้งหมดของวันที่ระบุ (ถ้ายังไม่มีจะสร้างแผ่นแรกให้อยู่กึ่งกลาง)
+  /// 🔍 ดึงรายการโพสต์อิททั้งหมดของวันที่ระบุ
   static List<PostitNote> getPostits(DateTime date, {required double canvasWidth, required double canvasHeight}) {
     final key = _key(date);
-    if (_store.containsKey(key) && _store[key]!.isNotEmpty) {
-      return _store[key]!;
-    }
-
-    final newNote = PostitNote(
-      id: 'postit_${date.millisecondsSinceEpoch}_1',
-      date: date,
-      centerX: canvasWidth > 0 ? canvasWidth / 2 : 160.0,
-      centerY: canvasHeight > 0 ? canvasHeight / 2 : 140.0,
-      width: 155.0,
-      content: '• รดน้ำต้นไม้ & ให้อาหารแมวตอนเช้า 🌿🐱\n• สรุปงาน Master Activity App\n• นัดคุยทีมบ่าย 2',
-      color: const Color(0xFFFEF9C3),
-    );
-    _store[key] = [newNote];
-    return _store[key]!;
+    return _store[key] ?? const [];
   }
 
   /// 💾 บันทึกรายการโพสต์อิททั้งหมดของวันนั้น

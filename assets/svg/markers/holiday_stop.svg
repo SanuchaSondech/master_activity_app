@@ -1,8 +1,8 @@
 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Cute Red Octagon Stop Sign -->
-  <path d="M4.5 1H9.5L13 4.5V9.5L9.5 13H4.5L1 9.5V4.5L4.5 1Z" fill="#E0574F" stroke="#4A2818" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Soft Warm Grey Octagon Holiday Marker -->
+  <path d="M4.5 1H9.5L13 4.5V9.5L9.5 13H4.5L1 9.5V4.5L4.5 1Z" fill="#8A817C" stroke="#4A3E37" stroke-width="1" stroke-linejoin="round"/>
   <!-- Inner White Line -->
   <path d="M4.8 2H9.2L12 4.8V9.2L9.2 12H4.8L2 9.2V4.8L4.8 2Z" stroke="#FFFDF7" stroke-width="0.7" stroke-linejoin="round"/>
-  <!-- STOP text in cute bold sans -->
-  <text x="7" y="7.5" font-family="sans-serif" font-weight="900" font-size="3.6" fill="#FFFDF7" text-anchor="middle" dominant-baseline="central">STOP</text>
+  <!-- OFF text in cute bold sans -->
+  <text x="7" y="7.5" font-family="sans-serif" font-weight="900" font-size="3.2" fill="#FFFDF7" text-anchor="middle" dominant-baseline="central">OFF</text>
 </svg>

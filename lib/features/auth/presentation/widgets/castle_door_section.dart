@@ -95,7 +95,7 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                   alignment: Alignment.center,
                   children: [
                     // Vertical Wood Planks Seams
-                    Positioned.fill(
+                    const Positioned.fill(
                       child: CustomPaint(
                         painter: DoorPlanksPainter(),
                       ),

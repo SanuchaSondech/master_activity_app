@@ -17,9 +17,9 @@ class CalendarHolidayBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF0F0),
+        color: const Color(0xFFF7F5F0),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFFD6D6), width: 1),
+        border: Border.all(color: const Color(0xFFE5DDD3), width: 1),
       ),
       child: Row(
         children: [
@@ -39,7 +39,7 @@ class CalendarHolidayBanner extends StatelessWidget {
                     fontFamily: 'Prompt',
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFFD64545),
+                    color: Color(0xFF5E5955),
                   ),
                 ),
                 Text(
@@ -47,7 +47,7 @@ class CalendarHolidayBanner extends StatelessWidget {
                   style: const TextStyle(
                     fontFamily: 'Prompt',
                     fontSize: 10,
-                    color: Color(0xFFE57373),
+                    color: Color(0xFF8A817C),
                   ),
                 ),
               ],

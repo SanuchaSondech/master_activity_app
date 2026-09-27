@@ -93,4 +93,58 @@ class LocalFocusDataSource {
       }
     });
   }
+
+  /// 🔄 ซิงค์ Focus Elements ที่ดึงมาจาก Supabase ลง SQLite
+  /// ลบรายการที่ไม่อยู่บน Server (เคารพ Outbox) และบันทึกข้อมูลจาก Server โดยไม่ใส่คิว Outbox
+  Future<void> syncFromServer(
+    List<FocusCanvasElement> serverElements, {
+    required String userId,
+    required DateTime forDate,
+  }) async {
+    final db = await _dbHelper.database;
+    final dateStr = _formatDate(forDate);
+    final pendingChanges = await _outbox.getPendingChanges();
+    final pendingFocusChanges =
+        pendingChanges.where((c) => c['table_name'] == 'focus_elements').toList();
+    final pendingDeletedIds = pendingFocusChanges
+        .where((c) => c['action'] == 'DELETE')
+        .map((c) => c['record_id'] as String)
+        .toSet();
+    final pendingInsertedIds = pendingFocusChanges
+        .where((c) => c['action'] == 'INSERT')
+        .map((c) => c['record_id'] as String)
+        .toSet();
+
+    await db.transaction((txn) async {
+      final serverIds = serverElements.map((e) => e.id).toSet();
+      final keepIds = {...serverIds, ...pendingInsertedIds}.toList();
+
+      if (keepIds.isNotEmpty) {
+        final placeholders = List.filled(keepIds.length, '?').join(',');
+        await txn.delete(
+          'focus_elements',
+          where: 'user_id = ? AND target_date = ? AND id NOT IN ($placeholders)',
+          whereArgs: [userId, dateStr, ...keepIds],
+        );
+      } else {
+        await txn.delete(
+          'focus_elements',
+          where: 'user_id = ? AND target_date = ?',
+          whereArgs: [userId, dateStr],
+        );
+      }
+
+      for (final el in serverElements) {
+        if (pendingDeletedIds.contains(el.id)) {
+          continue;
+        }
+        final map = el.toMap(userId: userId);
+        await txn.insert(
+          'focus_elements',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+  }
 }

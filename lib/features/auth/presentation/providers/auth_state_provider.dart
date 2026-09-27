@@ -2,6 +2,20 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/network/supabase_client_provider.dart';
+import '../../data/datasources/auth_remote_datasource.dart';
+import '../../domain/repositories/auth_repository.dart';
+
+/// Remote Data Source Provider สำหรับ Supabase Auth
+final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>((ref) {
+  final supabase = ref.watch(supabaseClientProvider);
+  return SupabaseAuthRemoteDataSource(supabase);
+});
+
+/// Repository Provider สำหรับจัดการ Business Logic ของการ Authentication
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  final dataSource = ref.watch(authRemoteDataSourceProvider);
+  return AuthRepositoryImpl(dataSource);
+});
 
 /// Stream Provider สำหรับคอยดักฟังการเปลี่ยนแปลงสถานะ Authentication ของ Supabase
 /// (เช่น ผู้ใช้กด Login, Logout หรือ Token ถูกรีเฟรชอัตโนมัติ)
@@ -25,11 +39,17 @@ final isAuthenticatedProvider = Provider<bool>((ref) {
   return user != null;
 });
 
+/// StateProvider บันทึกสถานะว่ากำลังอยู่ในโหมดตั้งรหัสผ่านใหม่ (Password Recovery) หรือไม่
+final isPasswordRecoveryFlowProvider = StateProvider<bool>((ref) => false);
+
 /// ตัวเชื่อมสัญญาณ (Listenable Adapter) ระหว่าง Stream ของ Supabase กับ GoRouter
 /// เพื่อสั่งให้ GoRouter ตรวจสอบสิทธิ์การเข้าถึงหน้าจอใหม่ทันทีเมื่อสถานะ Auth เปลี่ยน
 class AuthRefreshListenable extends ChangeNotifier {
-  AuthRefreshListenable(Stream<AuthState> stream) {
-    stream.listen((_) {
+  AuthRefreshListenable(Stream<AuthState> stream, Ref ref) {
+    stream.listen((data) {
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        ref.read(isPasswordRecoveryFlowProvider.notifier).state = true;
+      }
       // แจ้งเตือนผู้ฟัง (เช่น GoRouter) ให้ทำงานใหม่
       notifyListeners();
     });
@@ -40,5 +60,5 @@ class AuthRefreshListenable extends ChangeNotifier {
 final authRefreshListenableProvider = Provider<AuthRefreshListenable>((ref) {
   final supabase = ref.watch(supabaseClientProvider);
   final stream = supabase?.auth.onAuthStateChange ?? const Stream.empty();
-  return AuthRefreshListenable(stream);
+  return AuthRefreshListenable(stream, ref);
 });

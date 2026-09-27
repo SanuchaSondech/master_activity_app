@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/models/calendar_event_model.dart';
+import '../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../core/network/network_info.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 import '../../domain/repositories/calendar_repository.dart';
@@ -89,12 +90,10 @@ class CalendarRepositoryImpl implements CalendarRepository {
     if (hasInternet) {
       try {
         final serverEvents = await _remote.events.getEventsForDate(date, userId: uid);
-        _eventsMemoryCache[key] = serverEvents;
-
-        for (final ev in serverEvents) {
-          await _local.events.insertEvent(ev, userId: uid);
-        }
-        return serverEvents;
+        await _local.events.syncFromServer(serverEvents, userId: uid, forDate: date);
+        final reloaded = await _local.events.getEventsForDate(date, userId: uid);
+        _eventsMemoryCache[key] = reloaded;
+        return reloaded;
       } catch (e) {
         debugPrint('⚠️ ดึงกิจกรรมจาก Server ไม่สำเร็จ: $e');
       }
@@ -178,28 +177,39 @@ class CalendarRepositoryImpl implements CalendarRepository {
       return _shelfMemoryCache;
     }
 
-    // 1. [LOCAL FIRST]
+    // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องก่อน
     final localCalendars = await _local.shelf.getCalendars(userId: uid);
-    _shelfMemoryCache = localCalendars;
+    if (localCalendars.isNotEmpty) {
+      _shelfMemoryCache = localCalendars;
+    }
 
-    // 2. [SERVER SYNC]
+    // 2. ระบาย Outbox Queue ก่อนเพื่อไม่ให้ข้อมูลเก่าค้าง
+    await _flushPendingSyncQueue();
+
+    // 3. [SERVER SYNC] ดึงข้อมูลจาก Supabase Cloud เฉพาะเมื่อมีเน็ต
     final hasInternet = await _networkInfo.isConnected;
     if (hasInternet) {
       try {
         final serverCalendars = await _remote.shelf.getCalendars(userId: uid);
-        if (serverCalendars.isNotEmpty) {
-          _shelfMemoryCache = serverCalendars;
-          for (final cal in serverCalendars) {
-            await _local.shelf.insertCalendar(cal, userId: uid);
-          }
-          return serverCalendars;
+        await _local.shelf.syncFromServer(serverCalendars, userId: uid);
+        final reloaded = await _local.shelf.getCalendars(userId: uid);
+        _shelfMemoryCache = reloaded;
+
+        // หาก server ว่างเปล่า (เช่น ผู้ใช้ล้างข้อมูลใน Supabase DB จนหมด)
+        if (serverCalendars.isEmpty) {
+          _eventsMemoryCache.clear();
+          FocusCanvasRepository.clearAll();
+          // ให้ sync default item ที่สร้างขึ้นใหม่ขึ้น server ทันที
+          await _flushPendingSyncQueue();
         }
+
+        return reloaded;
       } catch (e) {
         debugPrint('⚠️ ดึงปฏิทินจาก Server ไม่สำเร็จ: $e');
       }
     }
 
-    return localCalendars;
+    return _shelfMemoryCache.isNotEmpty ? _shelfMemoryCache : localCalendars;
   }
 
   @override
@@ -207,48 +217,159 @@ class CalendarRepositoryImpl implements CalendarRepository {
     final uid = _currentUserId;
     if (uid == null) return;
 
-    final String calId = item.id ?? _uuid.v4();
-    final safeItem = item.copyWith(id: calId);
+    final String calId = (item.id != null && item.id!.isNotEmpty) ? item.id! : _uuid.v4();
+    final safeItem = item.copyWith(
+      id: calId,
+      orderIndex: item.orderIndex != 0 ? item.orderIndex : _shelfMemoryCache.length,
+    );
 
     // 1. [LOCAL LAYER]
-    _shelfMemoryCache = [..._shelfMemoryCache, safeItem];
+    _shelfMemoryCache = [..._shelfMemoryCache.where((c) => c.id != calId), safeItem];
     await _local.shelf.insertCalendar(safeItem, userId: uid);
 
-    // 2. [SERVER LAYER]
-    _flushPendingSyncQueue();
+    // 2. [SERVER LAYER] ระบายคิวขึ้น Server ทันที
+    await _flushPendingSyncQueue();
   }
 
   @override
-  Future<void> updateShelfCalendar(int index, CalendarShelfItem item) async {
+  Future<void> updateShelfCalendar(int index, CalendarShelfItem item, {String? calendarId}) async {
     final uid = _currentUserId;
-    if (uid == null || index < 0 || index >= _shelfMemoryCache.length) return;
+    if (uid == null) return;
 
-    final safeItem = item.id != null ? item : item.copyWith(id: _shelfMemoryCache[index].id);
+    String? targetId = calendarId ?? item.id;
+    if (targetId == null && index >= 0 && index < _shelfMemoryCache.length) {
+      targetId = _shelfMemoryCache[index].id;
+    }
 
-    // 1. [LOCAL LAYER]
+    final safeItem = (targetId != null) ? item.copyWith(id: targetId) : item;
+
+    // 1. [LOCAL LAYER] อัปเดตใน Memory Cache
     final updatedList = List<CalendarShelfItem>.from(_shelfMemoryCache);
-    updatedList[index] = safeItem;
+    final existingIdx = (targetId != null)
+        ? updatedList.indexWhere((c) => c.id == targetId)
+        : index;
+
+    if (existingIdx != -1 && existingIdx < updatedList.length) {
+      updatedList[existingIdx] = safeItem;
+    } else {
+      updatedList.add(safeItem);
+    }
     _shelfMemoryCache = updatedList;
 
     await _local.shelf.updateCalendar(safeItem, userId: uid);
 
-    // 2. [SERVER LAYER]
+    // 2. [SERVER LAYER] ระบายคิวขึ้น Server ทันที
+    await _flushPendingSyncQueue();
+  }
+
+  @override
+  Future<void> deleteShelfCalendar(int index, {String? calendarId}) async {
+    final uid = _currentUserId;
+    if (uid == null) return;
+
+    String? targetId = calendarId;
+    if (targetId == null && index >= 0 && index < _shelfMemoryCache.length) {
+      targetId = _shelfMemoryCache[index].id;
+    }
+
+    // 1. [LOCAL LAYER] ลบออกจาก Memory Cache ทันที
+    final updatedList = List<CalendarShelfItem>.from(_shelfMemoryCache);
+    if (targetId != null) {
+      updatedList.removeWhere((c) => c.id == targetId);
+    } else if (index >= 0 && index < updatedList.length) {
+      updatedList.removeAt(index);
+    }
+    _shelfMemoryCache = updatedList;
+
+    // ล้าง Event ของปฏิทินที่ลบออกจาก Memory Cache
+    if (targetId != null) {
+      for (final dateKey in _eventsMemoryCache.keys) {
+        _eventsMemoryCache[dateKey]?.removeWhere((e) => e.calendarId == targetId);
+      }
+      await _local.shelf.deleteCalendar(targetId);
+    }
+
+    // 2. [SERVER LAYER] ระบายคิวลบขึ้น Server ทันที
+    await _flushPendingSyncQueue();
+  }
+
+  @override
+  Future<void> reorderShelfCalendars(int oldIndex, int newIndex) async {
+    final uid = _currentUserId;
+    if (uid == null) return;
+    if (oldIndex < 0 || oldIndex >= _shelfMemoryCache.length) return;
+    if (newIndex < 0 || newIndex >= _shelfMemoryCache.length) return;
+    if (oldIndex == newIndex) return;
+
+    final list = List<CalendarShelfItem>.from(_shelfMemoryCache);
+    final moved = list.removeAt(oldIndex);
+    list.insert(newIndex, moved);
+
+    final updatedList = <CalendarShelfItem>[];
+    for (int i = 0; i < list.length; i++) {
+      updatedList.add(list[i].copyWith(orderIndex: i));
+    }
+    _shelfMemoryCache = updatedList;
+
+    await _local.shelf.updateCalendarsOrder(updatedList, userId: uid);
+    await _flushPendingSyncQueue();
+  }
+
+  // ===========================================================================
+  // ✨ 3. Focus Elements CRUD (ผ่าน local.focus และ remote.focus)
+  // ===========================================================================
+
+  @override
+  Future<List<FocusCanvasElement>> getFocusElements(DateTime date) async {
+    final uid = _currentUserId;
+    if (uid == null) {
+      return FocusCanvasRepository.getElements(date);
+    }
+
+    // 1. [LOCAL FIRST]
+    final localList = await _local.focus.getElementsByDate(date, userId: uid);
+    if (localList.isNotEmpty) {
+      FocusCanvasRepository.saveElements(date, localList);
+    }
+
+    // 2. [SERVER SYNC]
+    final hasInternet = await _networkInfo.isConnected;
+    if (hasInternet) {
+      try {
+        final serverList = await _remote.focus.getElementsByDate(date, userId: uid);
+        await _local.focus.syncFromServer(serverList, userId: uid, forDate: date);
+        FocusCanvasRepository.saveElements(date, serverList);
+        return serverList;
+      } catch (e) {
+        debugPrint('⚠️ ดึง Focus Elements จาก Server ไม่สำเร็จ: $e');
+      }
+    }
+
+    return localList.isNotEmpty ? localList : FocusCanvasRepository.getElements(date);
+  }
+
+  @override
+  Future<void> saveFocusElements(DateTime date, List<FocusCanvasElement> elements) async {
+    // 1. In-memory
+    FocusCanvasRepository.saveElements(date, elements);
+
+    final uid = _currentUserId;
+    if (uid == null) return;
+
+    // 2. [LOCAL LAYER]
+    await _local.focus.saveAllElementsForDate(date, elements, userId: uid);
+
+    // 3. [SERVER LAYER]
     _flushPendingSyncQueue();
   }
 
   @override
-  Future<void> deleteShelfCalendar(int index) async {
-    if (index < 0 || index >= _shelfMemoryCache.length) return;
-    final item = _shelfMemoryCache[index];
+  Future<void> deleteFocusElement(String elementId) async {
+    final uid = _currentUserId;
+    if (uid == null) return;
 
     // 1. [LOCAL LAYER]
-    final updatedList = List<CalendarShelfItem>.from(_shelfMemoryCache);
-    updatedList.removeAt(index);
-    _shelfMemoryCache = updatedList;
-
-    if (item.id != null) {
-      await _local.shelf.deleteCalendar(item.id!);
-    }
+    await _local.focus.deleteElement(elementId);
 
     // 2. [SERVER LAYER]
     _flushPendingSyncQueue();

@@ -143,6 +143,9 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       onSelectionChanged: widget.onSelectionChanged,
       onDragOverBottomZone: widget.onDragOverBottomZone,
       onDraggingChanged: widget.onDraggingChanged,
+      onLoadFocusElements: repo.getFocusElements,
+      onSaveFocusElements: repo.saveFocusElements,
+      onDeleteFocusElement: repo.deleteFocusElement,
       getEventsForDate: repo.getEventsForDateSync,
       eventStoreRevision: _revisionNotifier,
     );

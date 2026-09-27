@@ -133,28 +133,16 @@ class FocusCanvasRepository {
     double canvasHeight = 280.0,
   }) {
     final int key = _key(date);
-    final existing = _store[key];
-    if (existing != null && existing.isNotEmpty) {
-      return existing;
-    }
-
-    // ค่าเริ่มต้น: โพสต์อิท 1 แผ่นตรงกลาง
-    final defaultNote = FocusCanvasElement(
-      id: 'postit_${date.millisecondsSinceEpoch}_1',
-      type: FocusElementType.postit,
-      date: date,
-      centerX: canvasWidth > 0 ? canvasWidth / 2 : 160.0,
-      centerY: canvasHeight > 0 ? canvasHeight / 2 : 140.0,
-      width: 155.0,
-      color: const Color(0xFFFEF9C3),
-      content: '• รดน้ำต้นไม้ & ให้อาหารแมว 🌿🐱\n• สรุปงาน Master Activity',
-    );
-    _store[key] = [defaultNote];
-    return _store[key]!;
+    return _store[key] ?? const [];
   }
 
   /// 💾 บันทึกองค์ประกอบของวันนั้น (O(1))
   static void saveElements(DateTime date, List<FocusCanvasElement> elements) {
     _store[_key(date)] = elements;
+  }
+
+  /// 🧹 ล้างข้อมูลแคชทั้งหมดในหน่วยความจำ
+  static void clearAll() {
+    _store.clear();
   }
 }

@@ -4,28 +4,34 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 
-/// 🎨 Modal สำหรับแก้ไขชื่อ เลือกสี เลือกรูปแบบดีไซน์ และลบปฏิทินบนหิ้ง (Edit/Delete Calendar Modal)
+/// 🎨 Modal สำหรับแก้ไขชื่อ เลือกสี เลือกรูปแบบดีไซน์ จัดลำดับ และลบปฏิทินบนหิ้ง (Edit/Delete Calendar Modal)
 class EditCalendarModal extends StatefulWidget {
   final CalendarShelfItem item;
   final int index;
+  final int totalCount;
   final Function(String newTitle, Color newColor, CalendarStyle newStyle) onSave;
   final VoidCallback? onDelete;
+  final Future<void> Function(int oldIndex, int newIndex)? onReorder;
 
   const EditCalendarModal({
     super.key,
     required this.item,
     required this.index,
+    this.totalCount = 1,
     required this.onSave,
     this.onDelete,
+    this.onReorder,
   });
 
-  /// ฟังก์ชันเปิด Modal แก้ไข
+  /// ฟังก์ชันเปิด Modal แก้ไข/สร้าง
   static Future<void> show(
     BuildContext context, {
     required CalendarShelfItem item,
     required int index,
+    int totalCount = 1,
     required Function(String newTitle, Color newColor, CalendarStyle newStyle) onSave,
     VoidCallback? onDelete,
+    Future<void> Function(int oldIndex, int newIndex)? onReorder,
   }) {
     return showModalBottomSheet(
       context: context,
@@ -34,8 +40,10 @@ class EditCalendarModal extends StatefulWidget {
       builder: (context) => EditCalendarModal(
         item: item,
         index: index,
+        totalCount: totalCount,
         onSave: onSave,
         onDelete: onDelete,
+        onReorder: onReorder,
       ),
     );
   }
@@ -48,11 +56,15 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
   late TextEditingController _titleController;
   late Color _selectedColor;
   late CalendarStyle _selectedStyle;
+  late int _currentIndex;
 
   @override
   void initState() {
     super.initState();
-    _titleController = TextEditingController(text: widget.item.title);
+    _currentIndex = widget.index;
+    // 💡 เริ่มต้นเป็นช่องว่างโล่งๆ สำหรับปฏิทินใหม่ เพื่อ UX ที่ดี ไม่ต้องลบก่อนพิมพ์
+    final isNewCalendar = widget.onDelete == null || widget.item.title == 'ปฏิทินใหม่ 📖';
+    _titleController = TextEditingController(text: isNewCalendar ? '' : widget.item.title);
     _selectedColor = widget.item.headerColor ?? AppColors.primary;
     _selectedStyle = widget.item.style;
   }
@@ -65,10 +77,32 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
 
   void _handleSave() {
     final trimmed = _titleController.text.trim();
-    if (trimmed.isNotEmpty) {
-      widget.onSave(trimmed, _selectedColor, _selectedStyle);
-    }
+    // ถ้าผู้ใช้ไม่ได้ระบุชื่อ ให้ใช้ชื่อเริ่มต้น
+    final finalTitle = trimmed.isNotEmpty ? trimmed : 'ปฏิทินของฉัน 📅';
+    widget.onSave(finalTitle, _selectedColor, _selectedStyle);
     Navigator.pop(context);
+  }
+
+  void _handleMoveLeft() async {
+    if (_currentIndex > 0) {
+      final oldIdx = _currentIndex;
+      final newIdx = _currentIndex - 1;
+      setState(() {
+        _currentIndex = newIdx;
+      });
+      await widget.onReorder?.call(oldIdx, newIdx);
+    }
+  }
+
+  void _handleMoveRight() async {
+    if (_currentIndex < widget.totalCount - 1) {
+      final oldIdx = _currentIndex;
+      final newIdx = _currentIndex + 1;
+      setState(() {
+        _currentIndex = newIdx;
+      });
+      await widget.onReorder?.call(oldIdx, newIdx);
+    }
   }
 
   void _handleDelete() {
@@ -96,7 +130,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
           ],
         ),
         content: Text(
-          'คุณต้องการลบ "${widget.item.title}" ออกจากหิ้งใช่หรือไม่? กิจกรรมที่ผูกอยู่จะยังคงอยู่ในระบบ',
+          'คุณต้องการลบ "${widget.item.title}" ออกจากหิ้งใช่หรือไม่? กิจกรรมที่ผูกอยู่กับปฏิทินเล่มนี้จะถูกลบไปด้วย',
           style: const TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: AppColors.textSecondary),
         ),
         actions: [
@@ -124,6 +158,8 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isEditMode = widget.onDelete != null;
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -146,20 +182,28 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 🪵 1. Header Bar (ยกเลิก / ปรับแต่งปฏิทิน / บันทึก)
+              // 🪵 1. Header Bar (X ปิด / Title / ถังขยะลบในโหมดแก้ไข)
               EditCalendarHeader(
-                onCancel: () => Navigator.pop(context),
-                onSave: _handleSave,
+                title: isEditMode ? 'ปรับแต่งปฏิทิน' : 'สร้างปฏิทินใหม่',
+                onClose: () => Navigator.pop(context),
+                onDelete: isEditMode ? _handleDelete : null,
               ),
 
               const Divider(height: 1, color: AppColors.border),
               const SizedBox(height: 14),
 
-              // 🖼️ 2. Live Preview ปฏิทินจิ๋ว
+              // 🖼️ 2. Live Preview ปฏิทินจิ๋ว พร้อมปุ่ม < > สลับลำดับในโหมดแก้ไข
               EditCalendarPreview(
                 style: _selectedStyle,
                 headerColor: _selectedColor,
                 title: _titleController.text,
+                showOrderControls: isEditMode && widget.totalCount > 1,
+                canMoveLeft: _currentIndex > 0,
+                canMoveRight: _currentIndex < widget.totalCount - 1,
+                currentIndex: _currentIndex,
+                totalCount: widget.totalCount,
+                onMoveLeft: _handleMoveLeft,
+                onMoveRight: _handleMoveRight,
               ),
 
               const SizedBox(height: 16),
@@ -177,13 +221,14 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
               const SizedBox(height: 6),
               TextField(
                 controller: _titleController,
+                autofocus: widget.item.title.isEmpty || widget.onDelete == null,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'เช่น งาน 💼, ส่วนตัว 🏠, สุขภาพ 💪',
-                  hintStyle: const TextStyle(fontFamily: 'Prompt', color: AppColors.textHint),
+                  hintText: 'กรุณาใส่ชื่อปฏิทินของคุณ',
+                  hintStyle: const TextStyle(fontFamily: 'Prompt', color: AppColors.textHint, fontSize: 13),
                   filled: true,
                   fillColor: AppColors.surfaceLight,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(color: AppColors.border, width: 1),
@@ -215,33 +260,32 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 onColorSelected: (color) => setState(() => _selectedColor = color),
               ),
 
-              // 🗑️ 6. ปุ่มลบปฏิทิน (ถ้ามี onDelete callback)
-              if (widget.onDelete != null) ...[
-                const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.border),
-                const SizedBox(height: 12),
-                Center(
-                  child: TextButton.icon(
-                    onPressed: _handleDelete,
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.error),
-                    label: const Text(
-                      'ลบปฏิทินเล่มนี้ออกจากหิ้ง',
-                      style: TextStyle(
-                        fontFamily: 'Prompt',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.error,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              const SizedBox(height: 22),
+
+              // 💾 6. ปุ่มบันทึกด้านล่างสุดตามลำดับ UX
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: _handleSave,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text(
+                    'บันทึก',
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-              ],
+              ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
             ],
           ),
         ),

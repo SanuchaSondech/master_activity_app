@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/calendar_event_model.dart';
+import '../../models/focus_canvas_element_model.dart';
 import '../../models/holiday_model.dart';
 import '../../services/holiday_service.dart';
 import '../../utils/app_assets.dart';
@@ -29,6 +30,9 @@ class CoreMasterCalendar extends StatefulWidget {
   final ValueChanged<String?>? onSelectionChanged;
   final ValueChanged<bool>? onDragOverBottomZone;
   final ValueChanged<bool>? onDraggingChanged;
+  final Future<List<FocusCanvasElement>> Function(DateTime date)? onLoadFocusElements;
+  final void Function(DateTime date, List<FocusCanvasElement> elements)? onSaveFocusElements;
+  final void Function(String elementId)? onDeleteFocusElement;
   final List<CalendarEvent> Function(DateTime date) getEventsForDate;
   final ValueNotifier<int> eventStoreRevision;
 
@@ -49,6 +53,9 @@ class CoreMasterCalendar extends StatefulWidget {
     this.onSelectionChanged,
     this.onDragOverBottomZone,
     this.onDraggingChanged,
+    this.onLoadFocusElements,
+    this.onSaveFocusElements,
+    this.onDeleteFocusElement,
     required this.getEventsForDate,
     required this.eventStoreRevision,
   });
@@ -243,6 +250,9 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
                       onSelectionChanged: widget.onSelectionChanged,
                       onDragOverBottomZone: widget.onDragOverBottomZone,
                       onDraggingChanged: widget.onDraggingChanged,
+                      onLoadFocusElements: widget.onLoadFocusElements,
+                      onSaveFocusElements: widget.onSaveFocusElements,
+                      onDeleteFocusElement: widget.onDeleteFocusElement,
                     ),
                   ),
                 ),
@@ -282,7 +292,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
               final isSunday = (index == 0);
               final isSaturday = (index == 6);
               final textColor = isSunday
-                  ? const Color(0xFFD64545)
+                  ? const Color(0xFF8A817C)
                   : isSaturday
                       ? const Color(0xFFE07A5F)
                       : const Color(0xFF8D99AE);
@@ -415,7 +425,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
     } else if (isSelected) {
       textColor = const Color(0xFFE07A5F);
     } else if (holiday != null || isSunday) {
-      textColor = const Color(0xFFD64545);
+      textColor = const Color(0xFF8A817C);
     } else {
       textColor = const Color(0xFF3D405B);
     }

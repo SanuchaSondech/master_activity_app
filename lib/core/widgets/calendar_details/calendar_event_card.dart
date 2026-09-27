@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import '../../models/calendar_event_model.dart';
 import '../../../features/calendar/presentation/widgets/event_detail_card_modal.dart';
 
+import '../mini_calendar_on_shelf/calendar_shelf.dart';
+
 /// 🗂️ การ์ดแสดงกิจกรรมแต่ละรายการ (Event Card Item)
 class CalendarEventCard extends StatelessWidget {
   final CalendarEvent event;
@@ -10,6 +12,7 @@ class CalendarEventCard extends StatelessWidget {
   final VoidCallback onToggleCompletion;
   final ValueChanged<CalendarEvent> onUpdateEvent;
   final VoidCallback? onDeleteEvent;
+  final List<CalendarShelfItem>? availableCalendars;
 
   const CalendarEventCard({
     super.key,
@@ -18,6 +21,7 @@ class CalendarEventCard extends StatelessWidget {
     required this.onToggleCompletion,
     required this.onUpdateEvent,
     this.onDeleteEvent,
+    this.availableCalendars,
   });
 
   @override
@@ -31,6 +35,7 @@ class CalendarEventCard extends StatelessWidget {
           onToggleComplete: onUpdateEvent,
           onUpdateEvent: onUpdateEvent,
           onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
+          availableCalendars: availableCalendars,
         );
       },
       onLongPress: () {
@@ -41,6 +46,7 @@ class CalendarEventCard extends StatelessWidget {
           onToggleComplete: onUpdateEvent,
           onUpdateEvent: onUpdateEvent,
           onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
+          availableCalendars: availableCalendars,
         );
       },
       child: AnimatedContainer(

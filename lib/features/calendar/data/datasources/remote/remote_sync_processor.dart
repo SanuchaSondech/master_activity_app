@@ -31,6 +31,17 @@ class RemoteSyncProcessor {
           jsonDecode(payloadJson) as Map<String, dynamic>;
       payload['user_id'] = userId;
 
+      // 🛡️ ปรับ Type ให้ตรงกับ Postgres Schema ก่อนส่ง (SQLite ใช้ 0/1 แทน boolean)
+      if (tableName == 'calendar_events') {
+        if (payload.containsKey('is_all_day')) {
+          payload['is_all_day'] = payload['is_all_day'] == 1 || payload['is_all_day'] == true;
+        }
+        if (payload.containsKey('is_completed')) {
+          payload['is_completed'] = payload['is_completed'] == 1 || payload['is_completed'] == true;
+        }
+        payload.remove('calendar_name');
+      }
+
       if (action == 'INSERT') {
         await client.from(tableName).upsert(payload);
       } else if (action == 'UPDATE') {

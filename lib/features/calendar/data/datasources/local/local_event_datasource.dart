@@ -104,4 +104,86 @@ class LocalEventDataSource {
 
     await _outbox.recordPendingChange('calendar_events', eventId, 'DELETE', null);
   }
+
+  /// 🔄 ซิงค์กิจกรรมที่ดึงมาจาก Supabase ลง SQLite
+  /// ลบรายการใน SQLite ที่ไม่อยู่บน Server (เคารพ Outbox ที่ยังค้างส่ง) และบันทึกข้อมูลจาก Server โดยไม่ใส่คิว Outbox
+  Future<void> syncFromServer(
+    List<CalendarEvent> serverEvents, {
+    required String userId,
+    DateTime? forDate,
+    DateTime? forMonth,
+  }) async {
+    final db = await _dbHelper.database;
+    final pendingChanges = await _outbox.getPendingChanges();
+    final pendingEventChanges =
+        pendingChanges.where((c) => c['table_name'] == 'calendar_events').toList();
+    final pendingDeletedIds = pendingEventChanges
+        .where((c) => c['action'] == 'DELETE')
+        .map((c) => c['record_id'] as String)
+        .toSet();
+    final pendingInsertedIds = pendingEventChanges
+        .where((c) => c['action'] == 'INSERT')
+        .map((c) => c['record_id'] as String)
+        .toSet();
+
+    await db.transaction((txn) async {
+      final serverIds = serverEvents.map((e) => e.id).toSet();
+      final keepIds = {...serverIds, ...pendingInsertedIds}.toList();
+
+      if (forDate != null) {
+        final dateStr =
+            '${forDate.year.toString().padLeft(4, '0')}-${forDate.month.toString().padLeft(2, '0')}-${forDate.day.toString().padLeft(2, '0')}';
+        if (keepIds.isNotEmpty) {
+          final placeholders = List.filled(keepIds.length, '?').join(',');
+          await txn.delete(
+            'calendar_events',
+            where: 'user_id = ? AND event_date = ? AND id NOT IN ($placeholders)',
+            whereArgs: [userId, dateStr, ...keepIds],
+          );
+        } else {
+          await txn.delete(
+            'calendar_events',
+            where: 'user_id = ? AND event_date = ?',
+            whereArgs: [userId, dateStr],
+          );
+        }
+      } else if (forMonth != null) {
+        final startOfMonth =
+            '${forMonth.year.toString().padLeft(4, '0')}-${forMonth.month.toString().padLeft(2, '0')}-01';
+        final nextMonth = DateTime(forMonth.year, forMonth.month + 1, 1);
+        final endOfMonth =
+            '${nextMonth.year.toString().padLeft(4, '0')}-${nextMonth.month.toString().padLeft(2, '0')}-01';
+        if (keepIds.isNotEmpty) {
+          final placeholders = List.filled(keepIds.length, '?').join(',');
+          await txn.delete(
+            'calendar_events',
+            where: 'user_id = ? AND event_date >= ? AND event_date < ? AND id NOT IN ($placeholders)',
+            whereArgs: [userId, startOfMonth, endOfMonth, ...keepIds],
+          );
+        } else {
+          await txn.delete(
+            'calendar_events',
+            where: 'user_id = ? AND event_date >= ? AND event_date < ?',
+            whereArgs: [userId, startOfMonth, endOfMonth],
+          );
+        }
+      }
+
+      for (final ev in serverEvents) {
+        if (pendingDeletedIds.contains(ev.id)) {
+          continue;
+        }
+        final map = ev.toMap(userId: userId);
+        map['id'] = ev.id.isNotEmpty ? ev.id : _uuid.v4();
+        map['is_all_day'] = ev.isAllDay ? 1 : 0;
+        map['is_completed'] = ev.isCompleted ? 1 : 0;
+
+        await txn.insert(
+          'calendar_events',
+          map,
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
+    });
+  }
 }

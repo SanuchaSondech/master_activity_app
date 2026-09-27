@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/focus_toolbox/focus_toolbox.dart';
@@ -34,12 +35,13 @@ class FocusToolboxDock extends StatefulWidget {
 
 class _FocusToolboxDockState extends State<FocusToolboxDock> {
   int _selectedCategoryIndex = 0;
+  static const _uuid = Uuid();
 
   void _handleAddPostit(Color color) {
     if (_checkQuota()) {
       widget.onAddElement(
         FocusCanvasElement(
-          id: 'postit_${DateTime.now().millisecondsSinceEpoch}',
+          id: _uuid.v4(),
           type: FocusElementType.postit,
           date: DateTime.now(),
           centerX: 160.0,
@@ -56,7 +58,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
     if (_checkQuota()) {
       widget.onAddElement(
         FocusCanvasElement(
-          id: 'pin_${DateTime.now().millisecondsSinceEpoch}',
+          id: _uuid.v4(),
           type: FocusElementType.pin,
           date: DateTime.now(),
           centerX: 160.0,
@@ -73,7 +75,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
     if (_checkQuota()) {
       widget.onAddElement(
         FocusCanvasElement(
-          id: 'sticker_${DateTime.now().millisecondsSinceEpoch}',
+          id: _uuid.v4(),
           type: FocusElementType.sticker,
           date: DateTime.now(),
           centerX: 160.0,

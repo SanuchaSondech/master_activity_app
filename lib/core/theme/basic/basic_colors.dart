@@ -93,6 +93,15 @@ abstract class BasicColors {
   /// สีแดงอ่อน / ไฮไลต์ข้อผิดพลาด (#E57373)
   static const Color errorLight = Color(0xFFE57373);
 
+  /// สีวันหยุดพักผ่อน / วันอาทิตย์ (เทาอบอุ่น นุ่มนวล ไม่น่ากลัว #8A817C)
+  static const Color holiday = Color(0xFF8A817C);
+
+  /// สีพื้นหลังการ์ดวันหยุด (#F7F5F0)
+  static const Color holidayBg = Color(0xFFF7F5F0);
+
+  /// สีกรอบการ์ดวันหยุด (#E5DDD3)
+  static const Color holidayBorder = Color(0xFFE5DDD3);
+
   // --- 6. สีการ์ดโพสต์อิทและสีตัวอักษรคู่กัน (Post-it Palette) ---
   /// สีโพสต์อิทสีเหลือง (#FFF3B0 / #FEF9C3)
   static const Color postitYellow = Color(0xFFFEF9C3);

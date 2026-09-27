@@ -3,23 +3,25 @@ import 'package:flutter/material.dart';
 
 /// 🌲 Timber Post Plank Painter (Repeating alternating wood blocks)
 class TimberPlankPainter extends CustomPainter {
+  const TimberPlankPainter();
+
+  static final Paint _paintLight = Paint()..color = const Color(0xFFA8794E);
+  static final Paint _paintDark = Paint()..color = const Color(0xFF8E633D);
+  static final Paint _linePaint = Paint()
+    ..color = const Color(0x664A3E37)
+    ..strokeWidth = 1.2;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Rect.fromLTWH(0, 0, size.width, size.height));
     const double blockHeight = 18.0;
-    int count = (size.height / blockHeight).ceil() + 1;
-
-    final paintLight = Paint()..color = const Color(0xFFA8794E);
-    final paintDark = Paint()..color = const Color(0xFF8E633D);
-    final linePaint = Paint()
-      ..color = const Color(0x664A3E37)
-      ..strokeWidth = 1.2;
+    final int count = (size.height / blockHeight).ceil() + 1;
 
     for (int i = 0; i < count; i++) {
       final y = i * blockHeight;
-      final paint = (i % 2 == 0) ? paintLight : paintDark;
+      final paint = (i % 2 == 0) ? _paintLight : _paintDark;
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, blockHeight), paint);
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), _linePaint);
     }
   }
 
@@ -29,18 +31,26 @@ class TimberPlankPainter extends CustomPainter {
 
 /// 🌿 SVG Ivy Vines Climbing Painter
 class IvyVinesPainter extends CustomPainter {
+  const IvyVinesPainter();
+
+  static final Paint _stemPaint = Paint()
+    ..color = const Color(0xFF708A58)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
+
+  static final Paint _leafFillPaint = Paint()..color = const Color(0xFF88A86C);
+  static final Paint _leafBorderPaint = Paint()
+    ..color = const Color(0xFF4A3E37)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.8;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final stemPaint = Paint()
-      ..color = const Color(0xFF708A58)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
     final stemPath = Path()
       ..moveTo(5, 0)
       ..quadraticBezierTo(8, 20, 4, 45)
       ..quadraticBezierTo(0, 70, 7, 90);
-    canvas.drawPath(stemPath, stemPaint);
+    canvas.drawPath(stemPath, _stemPaint);
 
     // 4 Rotated Botanical Leaves
     _drawLeaf(canvas, const Offset(7, 15), 25 * math.pi / 180);
@@ -55,14 +65,8 @@ class IvyVinesPainter extends CustomPainter {
     canvas.rotate(angle);
 
     final leafRect = Rect.fromCenter(center: Offset.zero, width: 7, height: 4);
-    canvas.drawOval(leafRect, Paint()..color = const Color(0xFF88A86C));
-    canvas.drawOval(
-      leafRect,
-      Paint()
-        ..color = const Color(0xFF4A3E37)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8,
-    );
+    canvas.drawOval(leafRect, _leafFillPaint);
+    canvas.drawOval(leafRect, _leafBorderPaint);
 
     canvas.restore();
   }
@@ -78,7 +82,7 @@ class HangingLanternPainter extends CustomPainter {
   final Color glassColor;
   final Color glowColor;
 
-  HangingLanternPainter({
+  const HangingLanternPainter({
     required this.woodDark,
     required this.woodFrame,
     required this.glassColor,
@@ -145,19 +149,26 @@ class HangingLanternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant HangingLanternPainter old) {
+    return old.woodDark != woodDark ||
+        old.woodFrame != woodFrame ||
+        old.glassColor != glassColor ||
+        old.glowColor != glowColor;
+  }
 }
 
 /// 🚪 Subtle Vertical Door Plank Lines
 class DoorPlanksPainter extends CustomPainter {
+  const DoorPlanksPainter();
+
+  static final Paint _plankPaint = Paint()
+    ..color = const Color(0x244A3E37)
+    ..strokeWidth = 1.5;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final plankPaint = Paint()
-      ..color = const Color(0x244A3E37)
-      ..strokeWidth = 1.5;
-
     for (double x = 32.0; x < size.width; x += 32.0) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), plankPaint);
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), _plankPaint);
     }
   }
 
@@ -167,6 +178,7 @@ class DoorPlanksPainter extends CustomPainter {
 
 /// 🌐 4-Color Google Vector Logo
 class GoogleLogoPainter extends CustomPainter {
+  const GoogleLogoPainter();
   @override
   void paint(Canvas canvas, Size size) {
     final double s = size.width;

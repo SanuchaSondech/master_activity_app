@@ -26,7 +26,7 @@ class CastleCottageBody extends StatelessWidget {
           left: !isLeft ? const BorderSide(color: AppColors.woodDark, width: 2) : BorderSide.none,
         ),
       ),
-      child: CustomPaint(
+      child: const CustomPaint(
         painter: TimberPlankPainter(),
       ),
     );
@@ -63,11 +63,11 @@ class CastleCottageBody extends StatelessWidget {
           ),
 
           // 🌿 Botanical Ivy Vines Climbing Left Timber Post
-          Positioned(
+          const Positioned(
             top: 8,
             left: 1,
             child: CustomPaint(
-              size: const Size(14, 90),
+              size: Size(14, 90),
               painter: IvyVinesPainter(),
             ),
           ),
@@ -83,8 +83,8 @@ class CastleCottageBody extends StatelessWidget {
                   return Transform.rotate(
                     angle: lanternSwayAnim.value,
                     alignment: Alignment.topCenter,
-                    child: CustomPaint(
-                      size: const Size(20, 38),
+                    child: const CustomPaint(
+                      size: Size(20, 38),
                       painter: HangingLanternPainter(
                         woodDark: AppColors.woodDark,
                         woodFrame: AppColors.woodFrame,

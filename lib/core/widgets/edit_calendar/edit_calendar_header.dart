@@ -1,53 +1,59 @@
 import 'package:flutter/material.dart';
 
-/// 🪵 แถบหัวข้อ Modal แก้ไขปฏิทิน (Cancel / Title / Save)
+/// 🪵 แถบหัวข้อ Modal แก้ไข/สร้างปฏิทิน (Close X / Title / Delete or Close X)
 class EditCalendarHeader extends StatelessWidget {
-  final VoidCallback onCancel;
-  final VoidCallback onSave;
+  final String title;
+  final VoidCallback onClose;
+  final VoidCallback? onDelete; // ถ้ามี (Edit Mode) จะแสดงไอคอนถังขยะสีแดงทางขวา
 
   const EditCalendarHeader({
     super.key,
-    required this.onCancel,
-    required this.onSave,
+    required this.title,
+    required this.onClose,
+    this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
+    final bool isEditMode = onDelete != null;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        TextButton(
-          onPressed: onCancel,
-          child: const Text(
-            'ยกเลิก',
-            style: TextStyle(
-              fontFamily: 'Prompt',
-              fontSize: 15,
-              color: Color(0xFF8D99AE),
-            ),
-          ),
-        ),
-        const Text(
-          'ปรับแต่งปฏิทิน',
-          style: TextStyle(
+        if (isEditMode)
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded, size: 22, color: Color(0xFF8D99AE)),
+            tooltip: 'ปิด',
+            splashRadius: 20,
+          )
+        else
+          const SizedBox(width: 48), // ให้ Title อยู่ตรงกลางอย่างสมดุล
+
+        Text(
+          title,
+          style: const TextStyle(
             fontFamily: 'Prompt',
             fontSize: 17,
             fontWeight: FontWeight.bold,
             color: Color(0xFF3D405B),
           ),
         ),
-        TextButton(
-          onPressed: onSave,
-          child: const Text(
-            'บันทึก',
-            style: TextStyle(
-              fontFamily: 'Prompt',
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFE07A5F),
-            ),
+
+        if (isEditMode)
+          IconButton(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline_rounded, size: 22, color: Color(0xFFE76F51)),
+            tooltip: 'ลบปฏิทิน',
+            splashRadius: 20,
+          )
+        else
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded, size: 22, color: Color(0xFF8D99AE)),
+            tooltip: 'ปิด',
+            splashRadius: 20,
           ),
-        ),
       ],
     );
   }

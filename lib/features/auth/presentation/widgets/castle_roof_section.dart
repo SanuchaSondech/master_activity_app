@@ -8,20 +8,30 @@ import 'painters/castle_roof_painter.dart';
 /// animated vector smoke puffs, and the circular dormer attic window holding the cat mascot.
 class CastleRoofSection extends StatelessWidget {
   final CastleAtmosphereTheme atmosphere;
-  final bool isKeyboardOpen;
   final Animation<double> smokePuffAnim;
   final Widget catMascot;
 
   const CastleRoofSection({
     super.key,
     required this.atmosphere,
-    required this.isKeyboardOpen,
     required this.smokePuffAnim,
     required this.catMascot,
   });
 
   static const double roofWidth = 326.0;
   static const double roofHeight = 148.0;
+
+  static final BoxDecoration _puffDecoration1 = BoxDecoration(
+    color: Colors.white.withValues(alpha: 0.88),
+    shape: BoxShape.circle,
+    border: Border.all(color: AppColors.woodDark, width: 1.4),
+  );
+
+  static final BoxDecoration _puffDecoration2 = BoxDecoration(
+    color: Colors.white.withValues(alpha: 0.8),
+    shape: BoxShape.circle,
+    border: Border.all(color: AppColors.woodDark, width: 1.4),
+  );
 
   Widget _buildSmokePuffs() {
     return RepaintBoundary(
@@ -40,11 +50,7 @@ class CastleRoofSection extends StatelessWidget {
                   child: Container(
                     width: 13,
                     height: 13,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.88),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.woodDark, width: 1.4),
-                    ),
+                    decoration: _puffDecoration1,
                   ),
                 ),
                 Transform.translate(
@@ -52,11 +58,7 @@ class CastleRoofSection extends StatelessWidget {
                   child: Container(
                     width: 17,
                     height: 17,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.woodDark, width: 1.4),
-                    ),
+                    decoration: _puffDecoration2,
                   ),
                 ),
               ],
@@ -72,7 +74,7 @@ class CastleRoofSection extends StatelessWidget {
     return RepaintBoundary(
       child: SizedBox(
         width: roofWidth,
-        height: isKeyboardOpen ? 116.0 : roofHeight,
+        height: roofHeight,
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.topCenter,
@@ -80,13 +82,13 @@ class CastleRoofSection extends StatelessWidget {
             // 💨 Animated Smoke Puffs (Centered over Chimney Flue at x=251)
             Positioned(
               right: 60,
-              top: isKeyboardOpen ? -14 : -6,
+              top: -6,
               child: _buildSmokePuffs(),
             ),
 
             // Masterpiece SVG Painted Roof & Chimney
             CustomPaint(
-              size: Size(roofWidth, isKeyboardOpen ? 116.0 : roofHeight),
+              size: const Size(roofWidth, roofHeight),
               painter: CastleRoofPainter(
                 roofColor: atmosphere.primary,
                 shingleColor: atmosphere.dark,
@@ -100,7 +102,7 @@ class CastleRoofSection extends StatelessWidget {
 
             // 🐱 Beautiful Chibi Cat in Circular Attic Window
             Positioned(
-              top: isKeyboardOpen ? 18.0 : 40.0,
+              top: 40.0,
               child: catMascot,
             ),
           ],

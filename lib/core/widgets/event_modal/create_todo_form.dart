@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
 import '../common/cozy_shake_widget.dart';
+import '../mini_calendar_on_shelf/calendar_shelf.dart';
 import 'cozy_color_palette_picker.dart';
 import 'cozy_date_time_bar.dart';
 import 'cozy_icon_picker.dart';
@@ -12,11 +14,13 @@ import 'cozy_tag_selector.dart';
 class CreateTodoForm extends StatefulWidget {
   final DateTime initialDate;
   final ValueChanged<CalendarEvent> onCreated;
+  final List<CalendarShelfItem>? availableCalendars;
 
   const CreateTodoForm({
     super.key,
     required this.initialDate,
     required this.onCreated,
+    this.availableCalendars,
   });
 
   @override
@@ -32,16 +36,12 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
   TimeOfDay _endTime = const TimeOfDay(hour: 10, minute: 0);
   bool _isAllDay = false;
 
-  // 🪵 รายการเล่มปฏิทินบนหิ้ง (หน่วยใหญ่สุด)
-  final List<Map<String, dynamic>> _calendarBooks = [
-    {'id': 'work', 'title': 'งาน 💼', 'color': const Color(0xFFE07A5F), 'defaultIcon': '💼'},
-    {'id': 'personal', 'title': 'ส่วนตัว 🏠', 'color': const Color(0xFF81B29A), 'defaultIcon': '🐱'},
-    {'id': 'travel', 'title': 'เที่ยว ✈️', 'color': const Color(0xFF64B5F6), 'defaultIcon': '✈️'},
-  ];
+  // 🪵 รายการหมวดหมู่ปฏิทิน (อิงตามเล่มปฏิทินที่ผู้ใช้สร้างบนหิ้งจริง)
+  late List<Map<String, dynamic>> _calendarBooks;
 
   int _selectedBookIndex = 0;
   Color _selectedColor = const Color(0xFFE07A5F);
-  String? _selectedIcon = '💼';
+  String? _selectedIcon = '🗓️';
   String? _selectedCategory;
 
   // 🔽 สถานะเปิด/ปิด ส่วนทางเลือก (Progressive Disclosure)
@@ -60,7 +60,28 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
     _descriptionController = TextEditingController();
     _selectedDate = widget.initialDate;
 
-    // Auto-inherit สีและไอคอนจากเล่มปฏิทินแรก
+    // เตรียมรายการหมวดหมู่ปฏิทินจากเล่มที่ผู้ใช้สร้าง
+    if (widget.availableCalendars != null && widget.availableCalendars!.isNotEmpty) {
+      _calendarBooks = widget.availableCalendars!.map((cal) {
+        return {
+          'id': cal.id ?? const Uuid().v4(),
+          'title': cal.title,
+          'color': cal.headerColor ?? const Color(0xFFE07A5F),
+          'defaultIcon': '🗓️',
+        };
+      }).toList();
+    } else {
+      _calendarBooks = [
+        {
+          'id': const Uuid().v4(),
+          'title': 'ปฏิทินทั่วไป 🗓️',
+          'color': const Color(0xFFE07A5F),
+          'defaultIcon': '🗓️',
+        },
+      ];
+    }
+
+    // Auto-inherit สีและไอคอนจากหมวดหมู่แรก
     _selectedColor = _calendarBooks[0]['color'] as Color;
     _selectedIcon = _calendarBooks[0]['defaultIcon'] as String;
 
@@ -108,7 +129,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
     final book = _calendarBooks[_selectedBookIndex];
     final newEvent = CalendarEvent(
-      id: 'evt-${DateTime.now().millisecondsSinceEpoch}',
+      id: const Uuid().v4(), // 🚀 ใช้ Valid UUID เสมอเพื่อ Supabase Schema
       calendarId: book['id'] as String,
       calendarName: book['title'] as String,
       category: _selectedCategory,
@@ -197,9 +218,9 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
           const SizedBox(height: 10),
 
-          // 🪵 3. เลือกเล่มปฏิทิน (หน่วยใหญ่สุด)
+          // 🪵 3. เลือกหมวดหมู่ปฏิทิน (อิงตาม calendars ที่ผู้ใช้สร้าง)
           const Text(
-            'เล่มปฏิทิน (หน่วยหลัก)',
+            'หมวดหมู่ปฏิทิน',
             style: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF3D405B)),
           ),
           const SizedBox(height: 5),

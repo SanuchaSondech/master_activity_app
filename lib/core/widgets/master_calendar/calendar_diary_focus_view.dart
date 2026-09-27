@@ -19,6 +19,9 @@ class CalendarDiaryFocusView extends StatefulWidget {
   final ValueChanged<String?>? onSelectionChanged;
   final ValueChanged<bool>? onDragOverBottomZone;
   final ValueChanged<bool>? onDraggingChanged;
+  final Future<List<FocusCanvasElement>> Function(DateTime date)? onLoadFocusElements;
+  final void Function(DateTime date, List<FocusCanvasElement> elements)? onSaveFocusElements;
+  final void Function(String elementId)? onDeleteFocusElement;
 
   const CalendarDiaryFocusView({
     super.key,
@@ -29,6 +32,9 @@ class CalendarDiaryFocusView extends StatefulWidget {
     this.onSelectionChanged,
     this.onDragOverBottomZone,
     this.onDraggingChanged,
+    this.onLoadFocusElements,
+    this.onSaveFocusElements,
+    this.onDeleteFocusElement,
   });
 
   @override
@@ -57,19 +63,48 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
   }
 
   @override
+  void didUpdateWidget(covariant CalendarDiaryFocusView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.date.year != widget.date.year ||
+        oldWidget.date.month != widget.date.month ||
+        oldWidget.date.day != widget.date.day) {
+      _loadElements();
+    }
+  }
+
+  @override
   void dispose() {
     _textController.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
-  void _loadElements() {
+  void _persistElements() {
+    FocusCanvasRepository.saveElements(widget.date, _elements);
+    widget.onSaveFocusElements?.call(widget.date, _elements);
+  }
+
+  Future<void> _loadElements() async {
     _elements = List.from(FocusCanvasRepository.getElements(widget.date));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         widget.onElementCountChanged?.call(_elements.length);
       }
     });
+
+    if (widget.onLoadFocusElements != null) {
+      try {
+        final loaded = await widget.onLoadFocusElements!(widget.date);
+        if (mounted) {
+          setState(() {
+            _elements = List.from(loaded);
+          });
+          widget.onElementCountChanged?.call(_elements.length);
+        }
+      } catch (e) {
+        debugPrint('⚠️ Load focus elements error: $e');
+      }
+    }
   }
 
   /// ➕ เพิ่มชิ้นส่วนใหม่
@@ -81,7 +116,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
       _selectedElementId = element.id;
     });
 
-    FocusCanvasRepository.saveElements(widget.date, _elements);
+    _persistElements();
     widget.onElementCountChanged?.call(_elements.length);
     widget.onSelectionChanged?.call(element.id);
     HapticFeedback.lightImpact();
@@ -98,7 +133,10 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
       _editingElementId = null;
     });
 
-    FocusCanvasRepository.saveElements(widget.date, _elements);
+    if (removedId != null) {
+      widget.onDeleteFocusElement?.call(removedId);
+    }
+    _persistElements();
     widget.onElementCountChanged?.call(_elements.length);
     widget.onSelectionChanged?.call(null);
     HapticFeedback.mediumImpact();
@@ -114,7 +152,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
       setState(() {
         _elements[index] = _elements[index].copyWith(color: newColor);
       });
-      FocusCanvasRepository.saveElements(widget.date, _elements);
+      _persistElements();
       HapticFeedback.lightImpact();
       return true;
     }
@@ -127,7 +165,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
         _editingElementId = null;
       });
       _focusNode.unfocus();
-      FocusCanvasRepository.saveElements(widget.date, _elements);
+      _persistElements();
     }
   }
 
@@ -183,7 +221,10 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
           _isHoveringDropZone = false;
         });
 
-        FocusCanvasRepository.saveElements(widget.date, _elements);
+        if (removedId != null) {
+          widget.onDeleteFocusElement?.call(removedId);
+        }
+        _persistElements();
         widget.onElementCountChanged?.call(_elements.length);
         widget.onSelectionChanged?.call(null);
         widget.onDragOverBottomZone?.call(false);
@@ -204,7 +245,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
         _draggingElementId = null;
         _isHoveringDropZone = false;
       });
-      FocusCanvasRepository.saveElements(widget.date, _elements);
+      _persistElements();
       widget.onDragOverBottomZone?.call(false);
       HapticFeedback.lightImpact();
     }
@@ -332,7 +373,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                               final index = _elements.indexWhere((e) => e.id == element.id);
                               if (index != -1) {
                                 _elements[index] = element.copyWith(content: text);
-                                FocusCanvasRepository.saveElements(widget.date, _elements);
+                                _persistElements();
                               }
                             },
                             onTapOutsideText: () => _finishEditing(),
@@ -345,7 +386,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                               }
                             },
                             onResizeEnd: () {
-                              FocusCanvasRepository.saveElements(widget.date, _elements);
+                              _persistElements();
                             },
                           ),
                         ),

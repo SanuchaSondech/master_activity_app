@@ -12,7 +12,7 @@ class CastleRoofPainter extends CustomPainter {
   final Color brassGold;
   final Color butterToast;
 
-  CastleRoofPainter({
+  const CastleRoofPainter({
     required this.roofColor,
     required this.shingleColor,
     required this.woodDark,

@@ -13,6 +13,7 @@ class CastleAuthForm extends StatefulWidget {
   final Color dark;
   final bool isSignUp;
   final bool isLoading;
+  final bool isResetPasswordLoading;
   final TextEditingController emailController;
   final FocusNode emailFocus;
   final TextEditingController passwordController;
@@ -32,6 +33,7 @@ class CastleAuthForm extends StatefulWidget {
     required this.dark,
     required this.isSignUp,
     required this.isLoading,
+    this.isResetPasswordLoading = false,
     required this.emailController,
     required this.emailFocus,
     required this.passwordController,
@@ -167,8 +169,8 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CustomPaint(
-                size: const Size(18, 18),
+              const CustomPaint(
+                size: Size(18, 18),
                 painter: GoogleLogoPainter(),
               ),
               const SizedBox(width: 10),
@@ -192,17 +194,21 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
     );
   }
 
-  // ✉️ Email Input
-  Widget _buildEmailField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // 🏷️ Unified Field Header (Icon + Label + Optional Trailing)
+  Widget _buildFieldHeader({
+    required FaIconData icon,
+    required String label,
+    Widget? trailing,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Row(
           children: [
-            const FaIcon(FontAwesomeIcons.envelope, size: 11, color: AppColors.woodDark),
+            FaIcon(icon, size: 11, color: AppColors.woodDark),
             const SizedBox(width: 5),
             Text(
-              'อีเมลของคุณ',
+              label,
               style: GoogleFonts.prompt(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -211,68 +217,77 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
             ),
           ],
         ),
+        ?trailing,
+      ],
+    );
+  }
+
+  // 📐 Unified Storybook Input Border Generator
+  static OutlineInputBorder _fieldBorder(Color color, [double width = 2.0]) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(color: color, width: width),
+    );
+  }
+
+  // ✉️ Email Input (Optimized: ValueListenableBuilder isolated to suffix clear icon only)
+  Widget _buildEmailField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildFieldHeader(
+          icon: FontAwesomeIcons.envelope,
+          label: 'อีเมลของคุณ',
+        ),
         const SizedBox(height: 4),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: widget.emailController,
-          builder: (context, value, _) {
-            final hasText = value.text.isNotEmpty;
-            return TextFormField(
-              controller: widget.emailController,
-              focusNode: widget.emailFocus,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              style: GoogleFonts.prompt(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.woodDark,
-              ),
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: widget.emailFocus.hasFocus ? const Color(0xFFFFF9E6) : Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                hintText: 'name@example.com',
-                hintStyle: GoogleFonts.prompt(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: const Color(0xFFB5A89B),
-                ),
-                prefixIcon: const Padding(
-                  padding: EdgeInsets.only(left: 10, right: 8),
-                  child: FaIcon(FontAwesomeIcons.envelope, size: 13.5, color: Color(0xFF9C8573)),
-                ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                suffixIcon: hasText
-                    ? IconButton(
-                        icon: const FaIcon(FontAwesomeIcons.circleXmark, size: 13, color: Color(0xFFC2B4A7)),
-                        onPressed: widget.onClearEmail,
-                      )
-                    : null,
-                suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.woodDark, width: 2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: widget.primary, width: 2.2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE63946), width: 2),
-                ),
-                focusedErrorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE63946), width: 2.2),
-                ),
-              ),
-              validator: (val) {
-                if (val == null || val.trim().isEmpty) return 'กรุณากรอกอีเมล';
-                final regex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                if (!regex.hasMatch(val.trim())) return 'รูปแบบอีเมลไม่ถูกต้อง';
-                return null;
+        TextFormField(
+          controller: widget.emailController,
+          focusNode: widget.emailFocus,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          onFieldSubmitted: (_) => widget.passwordFocus.requestFocus(),
+          style: GoogleFonts.prompt(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.woodDark,
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: widget.emailFocus.hasFocus ? const Color(0xFFFFF9E6) : Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            hintText: 'name@example.com',
+            hintStyle: GoogleFonts.prompt(
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+              color: const Color(0xFFB5A89B),
+            ),
+            prefixIcon: const Padding(
+              padding: EdgeInsets.only(left: 10, right: 8),
+              child: FaIcon(FontAwesomeIcons.envelope, size: 13.5, color: Color(0xFF9C8573)),
+            ),
+            prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: widget.emailController,
+              builder: (context, value, _) {
+                if (value.text.isEmpty) return const SizedBox.shrink();
+                return IconButton(
+                  icon: const FaIcon(FontAwesomeIcons.circleXmark, size: 13, color: Color(0xFFC2B4A7)),
+                  onPressed: widget.onClearEmail,
+                );
               },
-            );
+            ),
+            suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+            focusedBorder: _fieldBorder(widget.primary, 2.2),
+            errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
+            focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
+          ),
+          validator: (val) {
+            if (val == null || val.trim().isEmpty) return 'กรุณากรอกอีเมล';
+            final regex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+            if (!regex.hasMatch(val.trim())) return 'รูปแบบอีเมลไม่ถูกต้อง';
+            return null;
           },
         ),
       ],
@@ -284,37 +299,46 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                const FaIcon(FontAwesomeIcons.lock, size: 11, color: AppColors.woodDark),
-                const SizedBox(width: 5),
-                Text(
-                  'รหัสผ่าน',
-                  style: GoogleFonts.prompt(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.woodDark,
-                  ),
-                ),
-              ],
-            ),
-            if (!widget.isSignUp)
-              GestureDetector(
-                onTap: widget.onForgotPassword,
-                child: Text(
-                  'ลืมรหัสผ่าน?',
-                  style: GoogleFonts.prompt(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: const Color(0xFF9C8573),
-                    decoration: TextDecoration.underline,
-                  ),
-                ),
-              ),
-          ],
+        _buildFieldHeader(
+          icon: FontAwesomeIcons.lock,
+          label: 'รหัสผ่าน',
+          trailing: !widget.isSignUp
+              ? GestureDetector(
+                  onTap: widget.isResetPasswordLoading ? null : widget.onForgotPassword,
+                  child: widget.isResetPasswordLoading
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 10,
+                              height: 10,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 1.8,
+                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.woodDark),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'กำลังส่ง...',
+                              style: GoogleFonts.prompt(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.woodDark,
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'ลืมรหัสผ่าน?',
+                          style: GoogleFonts.prompt(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF9C8573),
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                )
+              : null,
         ),
         const SizedBox(height: 4),
         TextFormField(
@@ -353,22 +377,10 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
               onPressed: widget.onTogglePasswordEye,
             ),
             suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColors.woodDark, width: 2),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: widget.primary, width: 2.2),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE63946), width: 2),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE63946), width: 2.2),
-            ),
+            enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+            focusedBorder: _fieldBorder(widget.primary, 2.2),
+            errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
+            focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
           ),
           validator: (val) {
             if (val == null || val.trim().isEmpty) return 'กรุณากรอกรหัสผ่าน';

@@ -87,6 +87,7 @@ void main() {
       expect(restored.id, shelfId);
       expect(restored.title, 'การเงิน 💰');
       expect(restored.style, CalendarStyle.basic2);
+      expect(restored.orderIndex, 2, reason: 'order_index must be accurately restored from Map');
     });
 
     test('FocusCanvasElement toMap and fromMap match focus_elements table schema', () {
@@ -118,6 +119,23 @@ void main() {
       expect(restored.type, FocusElementType.postit);
       expect(restored.content, '• รดน้ำต้นไม้ 🌿');
       expect(restored.date.day, 3);
+    });
+
+    test('FocusCanvasRepository clearAll clears in-memory state on database wipe', () {
+      final date = DateTime(2026, 9, 28);
+      FocusCanvasRepository.saveElements(date, [
+        FocusCanvasElement(
+          id: 'temp-1',
+          type: FocusElementType.postit,
+          date: date,
+          centerX: 100,
+          centerY: 100,
+        ),
+      ]);
+      expect(FocusCanvasRepository.getElements(date), hasLength(1));
+
+      FocusCanvasRepository.clearAll();
+      expect(FocusCanvasRepository.getElements(date), isEmpty);
     });
   });
 }

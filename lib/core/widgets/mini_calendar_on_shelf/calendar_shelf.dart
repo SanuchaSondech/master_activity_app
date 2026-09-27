@@ -13,6 +13,7 @@ class CalendarShelfItem {
   final String title;           // ข้อความบนป้ายชื่อ
   final Color? headerColor;     // สีแถบด้านบน (ถ้าไม่ใส่จะใช้สีเริ่มต้นของสไตล์)
   final String? customStandSvg; // ขาตั้งไม้พิเศษ (ถ้าไม่ใส่จะใช้ขาตั้งเริ่มต้น)
+  final int orderIndex;         // ลำดับการวางบนหิ้ง (เรียงจากซ้ายไปขวา)
   final VoidCallback? onTap;    // คำสั่งพิเศษเมื่อกดคลิก
   final VoidCallback? onLongPress; // คำสั่งเมื่อแตะค้าง (Long Press)
 
@@ -22,6 +23,7 @@ class CalendarShelfItem {
     required this.title,
     this.headerColor,
     this.customStandSvg,
+    this.orderIndex = 0,
     this.onTap,
     this.onLongPress,
   });
@@ -32,6 +34,7 @@ class CalendarShelfItem {
     String? title,
     Color? headerColor,
     String? customStandSvg,
+    int? orderIndex,
     VoidCallback? onTap,
     VoidCallback? onLongPress,
   }) {
@@ -41,6 +44,7 @@ class CalendarShelfItem {
       title: title ?? this.title,
       headerColor: headerColor ?? this.headerColor,
       customStandSvg: customStandSvg ?? this.customStandSvg,
+      orderIndex: orderIndex ?? this.orderIndex,
       onTap: onTap ?? this.onTap,
       onLongPress: onLongPress ?? this.onLongPress,
     );
@@ -49,15 +53,15 @@ class CalendarShelfItem {
   /// แปลงเป็น Map (JSON Map สำหรับ Supabase Database & SQLite)
   Map<String, dynamic> toMap({String? userId, int? orderIndex}) {
     return {
-      'id': ?id,
-      'user_id': ?userId,
+      'id': id,
+      'user_id': userId,
       'title': title,
       'style': style == CalendarStyle.basic2 ? 'basic2' : 'basic1',
       'header_color': headerColor != null
           ? '#${headerColor!.toARGB32().toRadixString(16).padLeft(8, '0')}'
           : '#E07A5F',
       'custom_stand_svg': customStandSvg,
-      'order_index': ?orderIndex,
+      'order_index': orderIndex ?? this.orderIndex,
     };
   }
 
@@ -77,7 +81,8 @@ class CalendarShelfItem {
 
     CalendarStyle parseStyle(dynamic val) {
       if (val is String) {
-        if (val == 'basic2' || val == 'basic_2' || val == 'แขวนผนัง') {
+        final clean = val.toLowerCase().trim();
+        if (clean == 'basic2' || clean == 'basic_2' || clean == 'แขวนผนัง') {
           return CalendarStyle.basic2;
         }
       }
@@ -88,8 +93,9 @@ class CalendarShelfItem {
       id: map['id']?.toString(),
       style: parseStyle(map['style']),
       title: (map['title'] ?? '').toString(),
-      headerColor: parseColor(map['header_color'] ?? map['headerColor']),
+      headerColor: parseColor(map['header_color'] ?? map['color'] ?? map['headerColor']),
       customStandSvg: (map['custom_stand_svg'] ?? map['customStandSvg']) as String?,
+      orderIndex: (map['order_index'] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -303,6 +309,7 @@ class CoreCalendarShelf extends StatelessWidget {
                     for (int i = 0; i < items.length; i++) ...[
                       if (i > 0) SizedBox(width: spacing),
                       CalendarShelfSlot(
+                        key: ValueKey(items[i].id ?? 'cal_$i'),
                         item: items[i],
                         isSelected: selectedIndices.contains(i),
                         onTap: () {

@@ -80,9 +80,12 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 children: [
                   CalendarShelf(
                     onActiveCalendarsChanged: (titles) {
-                      setState(() {
-                        _activeCalendarTitles = titles;
-                      });
+                      if (_activeCalendarTitles.length != titles.length ||
+                          !_activeCalendarTitles.containsAll(titles)) {
+                        setState(() {
+                          _activeCalendarTitles = titles;
+                        });
+                      }
                     },
                   ),
                   const SizedBox(height: 8),
@@ -218,7 +221,8 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                       final bool changed = _focusCanvasKey.currentState?.changeActiveElementColor(element.color!) ?? false;
                       if (changed) return;
                     }
-                    _focusCanvasKey.currentState?.addElement(element);
+                    final elementWithDate = element.copyWith(date: _selectedDate);
+                    _focusCanvasKey.currentState?.addElement(elementWithDate);
                   },
                   onDeleteSelected: () {
                     _focusCanvasKey.currentState?.deleteSelectedElement();

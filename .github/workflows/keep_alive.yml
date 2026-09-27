@@ -1,0 +1,31 @@
+name: Supabase Keep-Alive Bot 🏰
+
+on:
+  schedule:
+    # รันอัตโนมัติทุกๆ 3 วัน เวลา 04:00 UTC (11:00 น. เวลาไทย)
+    - cron: '0 4 */3 * *'
+  # สามารถกดสั่งรันด้วยตนเองได้จากแถบ Actions บนหน้าเว็บ GitHub
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    name: Wake up & Keep Supabase Active
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://uixptffqjliaozbaihrm.supabase.co' }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || 'sb_publishable_21NttyIvcYjicAmQUCba9w_XJIK9Zun' }}
+        run: |
+          echo "🏰 Sending gentle heartbeat ping to Supabase..."
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X GET "$SUPABASE_URL/rest/v1/" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+
+          echo "📡 Supabase HTTP Response Code: $HTTP_STATUS"
+
+          if [ "$HTTP_STATUS" -ge 200 ] && [ "$HTTP_STATUS" -lt 500 ]; then
+            echo "✅ Heartbeat successful! Supabase 7-day pause timer has been reset."
+          else
+            echo "⚠️ Warning: Received HTTP $HTTP_STATUS from Supabase"
+          fi

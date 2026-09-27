@@ -118,9 +118,12 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       return;
     }
 
+    final shelfCalendars = ref.read(shelfCalendarsProvider).valueOrNull;
+
     CreateTodoModal.show(
       context,
       initialDate: widget.selectedDate,
+      availableCalendars: shelfCalendars,
       onCreated: (newEvent) async {
         await ref.read(calendarRepositoryProvider).addEvent(newEvent);
         ref.read(eventStoreRevisionProvider.notifier).state++;
@@ -252,6 +255,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                 if (displayed.isEmpty) {
                   return CalendarEventEmptyState(onAddEvent: _handleOpenCreateTodo);
                 }
+                final shelfCalendars = ref.watch(shelfCalendarsProvider).valueOrNull;
                 return ListView.separated(
                   padding: EdgeInsets.zero,
                   physics: const BouncingScrollPhysics(),
@@ -265,6 +269,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onToggleCompletion: () => _toggleEventCompletion(event),
                       onUpdateEvent: _updateEvent,
                       onDeleteEvent: () => _deleteEvent(event),
+                      availableCalendars: shelfCalendars,
                     );
                   },
                 );

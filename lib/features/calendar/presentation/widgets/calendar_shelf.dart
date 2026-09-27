@@ -26,17 +26,21 @@ class CalendarShelf extends ConsumerStatefulWidget {
 class _CalendarShelfState extends ConsumerState<CalendarShelf> {
   // 📌 สถานะเก็บว่ากำลังเลือกปฏิทินอันไหนอยู่ (เริ่มต้นเลือกทั้งหมด)
   final Set<int> selectedIndices = {};
+  Set<String> _lastNotifiedTitles = {};
 
   void _notifyActiveCalendars(List<CalendarShelfItem> calendars) {
-    if (calendars.isEmpty) {
-      widget.onActiveCalendarsChanged?.call({});
-      return;
+    final activeTitles = calendars.isEmpty
+        ? <String>{}
+        : selectedIndices
+            .where((i) => i < calendars.length)
+            .map((i) => calendars[i].title)
+            .toSet();
+
+    if (_lastNotifiedTitles.length != activeTitles.length ||
+        !_lastNotifiedTitles.containsAll(activeTitles)) {
+      _lastNotifiedTitles = Set.from(activeTitles);
+      widget.onActiveCalendarsChanged?.call(activeTitles);
     }
-    final activeTitles = selectedIndices
-        .where((i) => i < calendars.length)
-        .map((i) => calendars[i].title)
-        .toSet();
-    widget.onActiveCalendarsChanged?.call(activeTitles);
   }
 
   /// 🔘 จัดการการแตะเปิด/ปิด (Multi-Select)
@@ -59,18 +63,33 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
         context,
         item: currentItem,
         index: index,
+        totalCount: calendars.length,
+        onReorder: (oldIdx, newIdx) async {
+          await ref.read(shelfCalendarsProvider.notifier).reorderCalendars(oldIdx, newIdx);
+        },
         onSave: (newTitle, newColor, newStyle) async {
           final updatedItem = currentItem.copyWith(
             title: newTitle,
             headerColor: newColor,
             style: newStyle,
           );
-          await ref.read(calendarRepositoryProvider).updateShelfCalendar(index, updatedItem);
-          ref.read(shelfRevisionProvider.notifier).state++;
+          await ref.read(shelfCalendarsProvider.notifier).updateCalendar(
+                index,
+                updatedItem,
+                calendarId: currentItem.id,
+              );
+          ref.read(eventStoreRevisionProvider.notifier).state++;
         },
         onDelete: () async {
-          await ref.read(calendarRepositoryProvider).deleteShelfCalendar(index);
-          ref.read(shelfRevisionProvider.notifier).state++;
+          final idToDelete = currentItem.id;
+          await ref.read(shelfCalendarsProvider.notifier).deleteCalendar(
+                index,
+                calendarId: idToDelete,
+              );
+          setState(() {
+            selectedIndices.remove(index);
+          });
+          ref.read(eventStoreRevisionProvider.notifier).state++;
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -97,7 +116,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
     const defaultStyle = CalendarStyle.basic1;
     final newItem = const CalendarShelfItem(
       style: defaultStyle,
-      title: 'ปฏิทินใหม่ 📖',
+      title: '',
       headerColor: defaultColor,
     );
 
@@ -105,15 +124,17 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
       context,
       item: newItem,
       index: newIndex,
+      totalCount: calendars.length + 1,
       onSave: (newTitle, newColor, newStyle) async {
         final created = CalendarShelfItem(
           style: newStyle,
           title: newTitle,
           headerColor: newColor,
         );
-        await ref.read(calendarRepositoryProvider).addShelfCalendar(created);
-        selectedIndices.add(newIndex);
-        ref.read(shelfRevisionProvider.notifier).state++;
+        await ref.read(shelfCalendarsProvider.notifier).addCalendar(created);
+        setState(() {
+          selectedIndices.add(calendars.length);
+        });
       },
     );
   }
@@ -121,31 +142,39 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
   @override
   Widget build(BuildContext context) {
     final shelfAsync = ref.watch(shelfCalendarsProvider);
+    final calendars = shelfAsync.valueOrNull;
 
-    return shelfAsync.when(
-      loading: () => const SizedBox(height: 125),
-      error: (err, stack) => const SizedBox(height: 125),
-      data: (calendars) {
-        // ซิงค์ selectedIndices ถ้า calendars มีการเปลี่ยนแปลง
-        if (selectedIndices.isEmpty && calendars.isNotEmpty) {
-          for (int i = 0; i < calendars.length; i++) {
-            selectedIndices.add(i);
-          }
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _notifyActiveCalendars(calendars);
-          });
-        } else {
-          selectedIndices.removeWhere((i) => i >= calendars.length);
-        }
+    // ถ้ายังไม่มีข้อมูลในรอบแรกสุดก่อนโหลดเสร็จ
+    if (calendars == null) {
+      return shelfAsync.when(
+        loading: () => const SizedBox(height: 125),
+        error: (err, stack) => const SizedBox(height: 125),
+        data: (_) => const SizedBox(height: 125),
+      );
+    }
 
-        return CoreCalendarShelf(
-          items: calendars,
-          selectedIndices: selectedIndices,
-          onToggleIndex: (index) => _handleToggle(index, calendars),
-          onLongPressIndex: (index) => _handleLongPress(index, calendars),
-          onAddCalendar: () => _handleAddCalendar(calendars),
-        );
-      },
+    // ซิงค์ selectedIndices ให้สอดคล้องกับจำนวน calendars เสมอ
+    if (selectedIndices.isEmpty && calendars.isNotEmpty) {
+      for (int i = 0; i < calendars.length; i++) {
+        selectedIndices.add(i);
+      }
+    } else {
+      selectedIndices.removeWhere((i) => i >= calendars.length);
+    }
+
+    // แจ้งเตือน Parent Viewport (Filter) ให้ทราบการเปลี่ยนแปลงเสมอ
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _notifyActiveCalendars(calendars);
+      }
+    });
+
+    return CoreCalendarShelf(
+      items: calendars,
+      selectedIndices: selectedIndices,
+      onToggleIndex: (index) => _handleToggle(index, calendars),
+      onLongPressIndex: (index) => _handleLongPress(index, calendars),
+      onAddCalendar: () => _handleAddCalendar(calendars),
     );
   }
 }
