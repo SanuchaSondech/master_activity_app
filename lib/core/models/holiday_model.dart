@@ -21,7 +21,8 @@ class Holiday {
       localName: json['localName'] as String? ?? json['name'] as String? ?? 'วันหยุด',
       name: json['name'] as String? ?? 'Public Holiday',
       countryCode: json['countryCode'] as String? ?? 'TH',
-      isOfficial: json['types'] != null && (json['types'] as List).contains('Public'),
+      isOfficial: json['isOfficial'] as bool? ??
+          (json['types'] != null && (json['types'] as List).contains('Public')),
     );
   }
 

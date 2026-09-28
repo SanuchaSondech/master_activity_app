@@ -170,7 +170,7 @@
 
 ### 📌 Task 1.5: แก้ไขบั๊ก Asymmetric Serialization ใน `Holiday` Model
 
-- [ ] **1.5.1 แก้ไข `fromJson` ให้อ่านทั้ง `isOfficial` ตรงและจาก `types`**
+- [x] **1.5.1 แก้ไข `fromJson` ให้อ่านทั้ง `isOfficial` ตรงและจาก `types`**
   - **ไฟล์เป้าหมาย:** [lib/core/models/holiday_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/holiday_model.dart)
   - **ปัญหา:** `toJson()` เซฟเป็น `'isOfficial': isOfficial` แต่ `fromJson()` อ่านเฉพาะ `json['types']` ทำให้เมื่อโหลดจาก Cache ค่า `isOfficial` จะกลายเป็น `false` ตลอด
   - **สิ่งที่ต้องทำ:**
