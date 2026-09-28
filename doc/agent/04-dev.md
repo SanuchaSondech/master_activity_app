@@ -53,6 +53,15 @@ Task/Design Spec/Schema กำกวมจนตัดสินใจเขี�
 - **Text Outline & Shadows**: ตัวอักษรสีขาวล้วนขอบเข้มพร้อมเงาตกกระทบด้านล่าง (`Offset(0, 3.0)`) สร้างมิติการ์ตูนนิทานที่มีเสน่ห์
 - **Tactile Micro-interactions**: เพิ่มการตอบสนองต่อการสัมผัสด้วย `HapticFeedback.lightImpact()` หรือ `mediumImpact()` พร้อมแอนิเมชันยุบ-เด้ง (`AnimatedScale` หรือ `Curves.easeOutBack`)
 
+### 6. 🏛️ ทิศทาง Dependency และ Clean Architecture (Strict Dependency Direction)
+- **Core ห้ามรู้จัก Features เด็ดขาด (`core/` ↛ `features/`)**: ทุกโค้ดใน `lib/core/` (ทั้ง widgets, models, services) ห้าม import ใดๆ จาก `lib/features/`
+- **Callback Delegation Pattern**: หาก Widget ใน `core/widgets/` ต้องการสั่งเปิด Feature Modal หรือ Trigger Action ให้ส่งผ่าน Callback Function (เช่น `onTapCard`, `onAction`) จาก Presentation Layer แทนการเรียก Feature Modal ข้ามชั้นตรงๆ
+- **Zero Widget Imports ใน Domain & Data**: ห้ามมี Widget หรือ UI components อยู่ใน `domain/` หรือ `data/` เพื่อคงความเป็น Pure Dart / Testable Architecture
+
+### 7. 🧩 การป้องกัน God Files & Separation of Concerns (Decomposition Rule)
+- **เพดานขนาดไฟล์ (~300-400 บรรทัด)**: เมื่อ Widget, Form หรือ Modal มีขนาดยาวเกิน 300–400 บรรทัด หรือเริ่มมีมากกว่า 1 ความรับผิดชอบ (เช่น ทั้งแสดงผล, ทั้งฟอร์มแก้ไข, ทั้ง validation) ต้องแยกชิ้นส่วนย่อย (Sub-components) ออกเป็นไฟล์แยกทันที
+- **รวมศูนย์การแปลงสีด้วย `ColorUtils`**: การแปลง `Color` เป็น Hex string หรือการ Parse Hex กลับเป็น `Color` ต้องเรียกใช้ `ColorUtils.parse()` และ `ColorUtils.toHex()` จาก `lib/core/utils/color_utils.dart` เสมอ ห้ามเขียนฟังก์ชันแปลงสีซ้ำซ้อนใน Model หรือ Widget
+
 ---
 
 ## บริบทโปรเจกต์ & Tech Stack (ยึดตามนี้เท่านั้น ห้ามเปลี่ยนเอง)
