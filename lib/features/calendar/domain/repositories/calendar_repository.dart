@@ -1,6 +1,6 @@
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
-import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 
 /// 📋 Contract สัญญา Interface ของข้อมูลปฏิทิน — Widget รู้จักแค่ interface นี้
 abstract interface class CalendarRepository {

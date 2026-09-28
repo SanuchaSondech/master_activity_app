@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import '../utils/color_utils.dart';
 
 /// 📝 โมเดลข้อมูลกิจกรรมประจำวัน (Calendar Event Model)
 /// โครงสร้างลำดับชั้น (Hierarchy):
@@ -97,23 +98,12 @@ class CalendarEvent {
       'is_completed': isCompleted,
       'category': category,
       'icon': icon,
-      'color': '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}',
+      'color': ColorUtils.toHex(color),
     };
   }
 
   /// สร้าง CalendarEvent จาก Map (รองรับทั้ง SQLite, Supabase REST API และการ JOIN ตาราง)
   factory CalendarEvent.fromMap(Map<String, dynamic> map, {String? defaultCalendarName}) {
-    Color parseColor(dynamic val) {
-      if (val is int) return Color(val);
-      if (val is String) {
-        String clean = val.replaceFirst('#', '');
-        if (clean.length == 6) clean = 'FF$clean';
-        final int? parsed = int.tryParse(clean, radix: 16);
-        if (parsed != null) return Color(parsed);
-      }
-      return const Color(0xFFE07A5F);
-    }
-
     DateTime parseDate(dynamic val) {
       if (val is DateTime) return val;
       if (val is String) {
@@ -147,7 +137,7 @@ class CalendarEvent {
       calendarName: resolveCalendarName(),
       category: map['category'] as String?,
       icon: map['icon'] as String?,
-      color: parseColor(map['color']),
+      color: ColorUtils.parse(map['color'], fallback: const Color(0xFFE07A5F))!,
       title: (map['title'] ?? '').toString(),
       description: map['description'] as String?,
       date: parseDate(map['event_date'] ?? map['date']),

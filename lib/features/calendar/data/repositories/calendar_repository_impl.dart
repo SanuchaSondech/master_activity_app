@@ -5,7 +5,7 @@ import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/calendar_style.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../core/network/network_info.dart';
-import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 import '../../domain/repositories/calendar_repository.dart';
 import '../datasources/local/calendar_local_datasource.dart';
 import '../datasources/remote/calendar_remote_datasource.dart';

@@ -1,7 +1,7 @@
 import '../../../../../core/database/app_database.dart';
 import '../../../../../core/models/calendar_event_model.dart';
 import '../../../../../core/models/focus_canvas_element_model.dart';
-import '../../../../../core/widgets/mini_calendar_on_shelf/calendar_shelf.dart';
+import '../../../../../core/models/calendar_shelf_item_model.dart';
 import 'local_event_datasource.dart';
 import 'local_focus_datasource.dart';
 import 'local_outbox_datasource.dart';

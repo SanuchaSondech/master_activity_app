@@ -25,7 +25,7 @@
 
 ### 📌 Task 1.1: แก้ไข Systemic Dependency Inversion ของ `CalendarShelfItem` และสร้าง `ColorUtils`
 
-- [ ] **1.1.1 สร้างไฟล์โมเดลแยกสำหรับ `CalendarShelfItem`**
+- [x] **1.1.1 สร้างไฟล์โมเดลแยกสำหรับ `CalendarShelfItem`**
   - **ไฟล์เป้าหมายใหม่:** [lib/core/models/calendar_shelf_item_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/calendar_shelf_item_model.dart)
   - **เหตุผล:** ปัจจุบัน `CalendarShelfItem` อยู่ในไฟล์วิดเจ็ต `calendar_shelf.dart` ทำให้ Domain (`calendar_repository.dart`) และ Data (`calendar_repository_impl.dart`, datasources) ต้อง Import Widget เข้าไปใน Domain/Data Layer ซึ่งผิดหลัก Clean Architecture
   - **สิ่งที่ต้องทำ:**
@@ -34,7 +34,7 @@
     3. คง constructor, `copyWith`, `toMap()`, `fromMap()` ไว้ครบถ้วน
     4. ใน `calendar_shelf.dart` ให้เพิ่ม `export '../../models/calendar_shelf_item_model.dart';` เพื่อให้ Widget อื่นๆ ที่เคย import จากเดิมไม่พังทันที
 
-- [ ] **1.1.2 สร้าง `ColorUtils` ลดความซ้ำซ้อนของฟังก์ชันแปลงสี**
+- [x] **1.1.2 สร้าง `ColorUtils` ลดความซ้ำซ้อนของฟังก์ชันแปลงสี**
   - **ไฟล์เป้าหมายใหม่:** [lib/core/utils/color_utils.dart](file:///c:/MyGame/MasterActivityApp/lib/core/utils/color_utils.dart)
   - **เหตุผล:** ฟังก์ชันแปลง String เป็น Color (`#RRGGBB` หรือ `#AARRGGBB`) และแปลง Color กลับเป็น Hex String ถูกเขียนซ้ำใน 3 โมเดล (`calendar_event_model.dart`, `focus_canvas_element_model.dart`, `calendar_shelf_item_model.dart`)
   - **สิ่งที่ต้องทำ:**
@@ -65,7 +65,7 @@
     ```
     นำ `ColorUtils.parse` และ `ColorUtils.toHex` ไปใช้ใน `calendar_shelf_item_model.dart`, `calendar_event_model.dart` และ `focus_canvas_element_model.dart`
 
-- [ ] **1.1.3 อัปเดต Import Path ทั่วทั้งโปรเจกต์**
+- [x] **1.1.3 อัปเดต Import Path ทั่วทั้งโปรเจกต์**
   - เปลี่ยน import ใน:
     - [lib/features/calendar/domain/repositories/calendar_repository.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/domain/repositories/calendar_repository.dart)
     - [lib/features/calendar/data/repositories/calendar_repository_impl.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/data/repositories/calendar_repository_impl.dart)

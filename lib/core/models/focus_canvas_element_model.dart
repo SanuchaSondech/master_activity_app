@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/color_utils.dart';
 
 /// 🏷️ ประเภทขององค์ประกอบบนกระดาน Focus Canvas
 enum FocusElementType {
@@ -73,7 +74,7 @@ class FocusCanvasElement {
       'width': width,
       'content': ?content,
       'color': color != null
-          ? '#${color!.toARGB32().toRadixString(16).padLeft(8, '0')}'
+          ? ColorUtils.toHex(color!)
           : null,
       'icon_or_asset': ?iconOrAsset,
     };
@@ -90,17 +91,7 @@ class FocusCanvasElement {
       return FocusElementType.postit;
     }
 
-    Color? parseColor(dynamic val) {
-      if (val == null) return null;
-      if (val is int) return Color(val);
-      if (val is String) {
-        String clean = val.replaceFirst('#', '');
-        if (clean.length == 6) clean = 'FF$clean';
-        final int? parsed = int.tryParse(clean, radix: 16);
-        if (parsed != null) return Color(parsed);
-      }
-      return null;
-    }
+
 
     final dateStr = map['target_date']?.toString() ?? '';
     final parsedDate = DateTime.tryParse(dateStr) ?? DateTime.now();
@@ -113,7 +104,7 @@ class FocusCanvasElement {
       centerY: (map['center_y'] as num?)?.toDouble() ?? 140.0,
       width: (map['width'] as num?)?.toDouble() ?? 150.0,
       content: map['content'] as String?,
-      color: parseColor(map['color']),
+      color: ColorUtils.parse(map['color']),
       iconOrAsset: map['icon_or_asset'] as String?,
     );
   }

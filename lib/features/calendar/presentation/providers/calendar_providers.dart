@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/network/network_info.dart';
 import '../../../../core/network/supabase_client_provider.dart';
-import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 import '../../data/datasources/local/calendar_local_datasource.dart';
 import '../../data/datasources/remote/calendar_remote_datasource.dart';
 import '../../data/repositories/calendar_repository_impl.dart';

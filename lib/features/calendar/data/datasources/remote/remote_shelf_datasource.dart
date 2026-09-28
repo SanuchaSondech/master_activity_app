@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../../core/widgets/mini_calendar_on_shelf/calendar_shelf.dart';
+import '../../../../../core/models/calendar_shelf_item_model.dart';
 
 /// 🪵 Data Source จัดการตาราง `calendars` บน Supabase Cloud
 class RemoteShelfDataSource {
