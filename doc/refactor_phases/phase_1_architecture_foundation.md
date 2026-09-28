@@ -78,7 +78,7 @@
 
 ### 📌 Task 1.2: ย้าย `CalendarWorkspaceViewport` ออกจาก Core (แก้ Dependency Direction)
 
-- [ ] **1.2.1 ย้ายไฟล์ไปยังโฟลเดอร์ Presentation ของ Feature Calendar**
+- [x] **1.2.1 ย้ายไฟล์ไปยังโฟลเดอร์ Presentation ของ Feature Calendar**
   - **ไฟล์ปัจจุบัน:** `lib/core/widgets/master_calendar/calendar_workspace_viewport.dart`
   - **ย้ายไปที่:** [lib/features/calendar/presentation/widgets/calendar_workspace_viewport.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/presentation/widgets/calendar_workspace_viewport.dart)
   - **เหตุผล:** ไฟล์นี้ใน Core นำเข้า Widgets เฉพาะของ Feature Calendar ถึง 4 ไฟล์ (`calendar_details_section.dart`, `calendar_shelf.dart`, `focus_toolbox_dock.dart`, `master_calendar.dart`) ซึ่งขัดกับหลักการ "Core ห้ามขึ้นต่อ Features"

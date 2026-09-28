@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../../features/calendar/presentation/widgets/calendar_details_section.dart';
-import '../../../features/calendar/presentation/widgets/calendar_shelf.dart';
-import '../../../features/calendar/presentation/widgets/focus_toolbox_dock.dart';
-import '../../../features/calendar/presentation/widgets/master_calendar.dart';
-import '../../models/focus_canvas_element_model.dart';
-import 'calendar_diary_focus_view.dart';
+import '../../../../core/models/focus_canvas_element_model.dart';
+import '../../../../core/widgets/master_calendar/calendar_diary_focus_view.dart';
+import 'calendar_details_section.dart';
+import 'calendar_shelf.dart';
+import 'focus_toolbox_dock.dart';
+import 'master_calendar.dart';
 
 /// 📱 Single-Screen Dynamic Workspace Viewport
-/// คอมโพเนนต์เบื้องหลังระดับ Core ที่จัดการทั้ง 3 ส่วนของปฏิทินและอนิเมชั่นทั้งหมด
+/// คอมโพเนนต์เบื้องหลังระดับ Presentation ที่จัดการทั้ง 3 ส่วนของปฏิทินและอนิเมชั่นทั้งหมด
 /// 🚀 ออปติไมซ์ 60-120fps Smoothness ด้วย RepaintBoundary & Paint Layer Isolation
 class CalendarWorkspaceViewport extends StatefulWidget {
   final DateTime? initialDate;
