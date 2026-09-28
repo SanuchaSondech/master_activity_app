@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../models/calendar_event_model.dart';
-import '../../../features/calendar/presentation/widgets/event_detail_card_modal.dart';
-
-import '../mini_calendar_on_shelf/calendar_shelf.dart';
+import '../../models/calendar_shelf_item_model.dart';
 
 /// 🗂️ การ์ดแสดงกิจกรรมแต่ละรายการ (Event Card Item)
 class CalendarEventCard extends StatelessWidget {
@@ -13,6 +11,7 @@ class CalendarEventCard extends StatelessWidget {
   final ValueChanged<CalendarEvent> onUpdateEvent;
   final VoidCallback? onDeleteEvent;
   final List<CalendarShelfItem>? availableCalendars;
+  final void Function(BuildContext context, CalendarEvent event)? onTapCard;
 
   const CalendarEventCard({
     super.key,
@@ -22,6 +21,7 @@ class CalendarEventCard extends StatelessWidget {
     required this.onUpdateEvent,
     this.onDeleteEvent,
     this.availableCalendars,
+    this.onTapCard,
   });
 
   @override
@@ -29,25 +29,11 @@ class CalendarEventCard extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
-        EventDetailCardModal.show(
-          context,
-          event: event,
-          onToggleComplete: onUpdateEvent,
-          onUpdateEvent: onUpdateEvent,
-          onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
-          availableCalendars: availableCalendars,
-        );
+        onTapCard?.call(context, event);
       },
       onLongPress: () {
         HapticFeedback.mediumImpact();
-        EventDetailCardModal.show(
-          context,
-          event: event,
-          onToggleComplete: onUpdateEvent,
-          onUpdateEvent: onUpdateEvent,
-          onDeleteEvent: onDeleteEvent != null ? (_) => onDeleteEvent!() : null,
-          availableCalendars: availableCalendars,
-        );
+        onTapCard?.call(context, event);
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
