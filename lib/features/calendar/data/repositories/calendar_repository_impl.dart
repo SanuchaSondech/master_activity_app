@@ -1,6 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/models/calendar_event_model.dart';
+import '../../../../core/models/calendar_style.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../core/network/network_info.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
@@ -195,18 +197,39 @@ class CalendarRepositoryImpl implements CalendarRepository {
         final reloaded = await _local.shelf.getCalendars(userId: uid);
         _shelfMemoryCache = reloaded;
 
-        // หาก server ว่างเปล่า (เช่น ผู้ใช้ล้างข้อมูลใน Supabase DB จนหมด)
-        if (serverCalendars.isEmpty) {
+        // หาก server และ local ว่างเปล่าจริงๆ (เช่น ผู้ใช้ล้างข้อมูลใน Supabase DB จนหมด)
+        if (serverCalendars.isEmpty && reloaded.isEmpty) {
           _eventsMemoryCache.clear();
           FocusCanvasRepository.clearAll();
-          // ให้ sync default item ที่สร้างขึ้นใหม่ขึ้น server ทันที
+          final defaultItem = CalendarShelfItem(
+            id: _uuid.v4(),
+            title: 'ปฏิทินทั่วไป 📅',
+            style: CalendarStyle.basic1,
+            headerColor: const Color(0xFFE07A5F),
+          );
+          await _local.shelf.insertCalendar(defaultItem, userId: uid);
+          _shelfMemoryCache = [defaultItem];
           await _flushPendingSyncQueue();
+          return [defaultItem];
         }
 
         return reloaded;
       } catch (e) {
         debugPrint('⚠️ ดึงปฏิทินจาก Server ไม่สำเร็จ: $e');
       }
+    }
+
+    // กรณีไม่มีเน็ตและในเครื่องยังไม่เคยมีปฏิทินเลย (เปิดแอปออฟไลน์ครั้งแรกสุด)
+    if (_shelfMemoryCache.isEmpty && localCalendars.isEmpty) {
+      final defaultItem = CalendarShelfItem(
+        id: _uuid.v4(),
+        title: 'ปฏิทินทั่วไป 📅',
+        style: CalendarStyle.basic1,
+        headerColor: const Color(0xFFE07A5F),
+      );
+      await _local.shelf.insertCalendar(defaultItem, userId: uid);
+      _shelfMemoryCache = [defaultItem];
+      return [defaultItem];
     }
 
     return _shelfMemoryCache.isNotEmpty ? _shelfMemoryCache : localCalendars;
@@ -359,8 +382,21 @@ class CalendarRepositoryImpl implements CalendarRepository {
     // 2. [LOCAL LAYER]
     await _local.focus.saveAllElementsForDate(date, elements, userId: uid);
 
-    // 3. [SERVER LAYER]
-    _flushPendingSyncQueue();
+    // 3. [SERVER SYNC] ซิงค์ตรงขึ้น Supabase Cloud ทันทีเมื่อมีเน็ต
+    final hasInternet = await _networkInfo.isConnected;
+    if (hasInternet) {
+      try {
+        await _remote.focus.saveAllElementsForDate(date, elements, userId: uid);
+        for (final el in elements) {
+          await _local.outbox.removePendingChangeByRecordId(el.id);
+        }
+      } catch (e) {
+        debugPrint('⚠️ Remote saveAllElementsForDate error: $e');
+        _flushPendingSyncQueue();
+      }
+    } else {
+      _flushPendingSyncQueue();
+    }
   }
 
   @override
@@ -371,7 +407,18 @@ class CalendarRepositoryImpl implements CalendarRepository {
     // 1. [LOCAL LAYER]
     await _local.focus.deleteElement(elementId);
 
-    // 2. [SERVER LAYER]
-    _flushPendingSyncQueue();
+    // 2. [SERVER LAYER] ซิงค์ตรงขึ้น Supabase Cloud ทันทีเมื่อมีเน็ต
+    final hasInternet = await _networkInfo.isConnected;
+    if (hasInternet) {
+      try {
+        await _remote.focus.deleteElement(elementId, userId: uid);
+        await _local.outbox.removePendingChangeByRecordId(elementId);
+      } catch (e) {
+        debugPrint('⚠️ Remote deleteFocusElement error: $e');
+        _flushPendingSyncQueue();
+      }
+    } else {
+      _flushPendingSyncQueue();
+    }
   }
 }

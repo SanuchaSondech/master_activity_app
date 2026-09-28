@@ -5,10 +5,10 @@ class FocusToolboxTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabSelected;
 
-  static const List<Map<String, String>> categories = [
-    {'title': 'โพสต์อิท', 'emoji': '📝'},
-    {'title': 'หมุดปัก', 'emoji': '📌'},
-    {'title': 'สติ๊กเกอร์', 'emoji': '✨'},
+  static const List<String> categories = [
+    'โพสต์อิท',
+    'หมุดปัก',
+    'สติ๊กเกอร์',
   ];
 
   const FocusToolboxTabs({
@@ -22,7 +22,7 @@ class FocusToolboxTabs extends StatelessWidget {
     return Row(
       children: List.generate(categories.length, (index) {
         final isSelected = (selectedIndex == index);
-        final item = categories[index];
+        final title = categories[index];
 
         return Expanded(
           child: GestureDetector(
@@ -30,7 +30,7 @@ class FocusToolboxTabs extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               margin: const EdgeInsets.symmetric(horizontal: 2.5),
-              padding: const EdgeInsets.symmetric(vertical: 4.5),
+              padding: const EdgeInsets.symmetric(vertical: 5.5),
               decoration: BoxDecoration(
                 color: isSelected ? const Color(0xFFE07A5F) : const Color(0xFFFAF6EE),
                 borderRadius: BorderRadius.circular(8),
@@ -40,21 +40,14 @@ class FocusToolboxTabs extends StatelessWidget {
                 ),
               ),
               child: Center(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(item['emoji']!, style: const TextStyle(fontSize: 11)),
-                    const SizedBox(width: 3),
-                    Text(
-                      item['title']!,
-                      style: TextStyle(
-                        fontFamily: 'Prompt',
-                        fontSize: 10.5,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? Colors.white : const Color(0xFF3D405B),
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'Prompt',
+                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected ? Colors.white : const Color(0xFF3D405B),
+                  ),
                 ),
               ),
             ),

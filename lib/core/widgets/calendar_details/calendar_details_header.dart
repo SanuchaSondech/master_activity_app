@@ -30,7 +30,7 @@ class CalendarDetailsHeader extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      isToday ? 'วันนี้ 📌' : 'กิจกรรมประจำวัน 🗓️',
+                      isToday ? 'วันนี้' : 'กิจกรรมประจำวัน',
                       style: const TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 15,

@@ -165,30 +165,34 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
 
   void _toggleStatus() {
     HapticFeedback.mediumImpact();
+    final newStatus = !_isCompleted;
     setState(() {
-      _isCompleted = !_isCompleted;
+      _isCompleted = newStatus;
     });
 
-    final updated = widget.event.copyWith(isCompleted: _isCompleted);
+    final updated = widget.event.copyWith(isCompleted: newStatus);
     widget.onToggleComplete(updated);
 
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.of(context).pop();
+
+    messenger.showSnackBar(
       SnackBar(
         content: Row(
           children: [
             Icon(
-              _isCompleted ? Icons.check_circle_rounded : Icons.pending_actions_rounded,
+              newStatus ? Icons.check_circle_rounded : Icons.pending_actions_rounded,
               color: Colors.white,
               size: 18,
             ),
             const SizedBox(width: 8),
             Text(
-              _isCompleted ? 'เปลี่ยนสถานะเป็น Done แล้ว! 🐾🎉' : 'เปลี่ยนสถานะเป็น Pending ⏳',
+              newStatus ? 'เปลี่ยนสถานะเป็นเรียบร้อยแล้ว' : 'เปลี่ยนสถานะเป็นรอดำเนินการ',
               style: const TextStyle(fontFamily: 'Prompt'),
             ),
           ],
         ),
-        backgroundColor: _isCompleted ? const Color(0xFF81B29A) : const Color(0xFF3D405B),
+        backgroundColor: newStatus ? const Color(0xFF81B29A) : const Color(0xFF3D405B),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),

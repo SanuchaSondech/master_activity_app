@@ -5,10 +5,7 @@ import 'package:flutter/material.dart';
 class FocusToolboxDropTray extends StatelessWidget {
   final bool isHovered;
 
-  const FocusToolboxDropTray({
-    super.key,
-    required this.isHovered,
-  });
+  const FocusToolboxDropTray({super.key, required this.isHovered});
 
   @override
   Widget build(BuildContext context) {
@@ -40,19 +37,27 @@ class FocusToolboxDropTray extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutBack,
               child: Icon(
-                isHovered ? Icons.delete_forever_rounded : Icons.delete_outline_rounded,
+                isHovered
+                    ? Icons.delete_forever_rounded
+                    : Icons.delete_outline_rounded,
                 size: 38,
-                color: isHovered ? const Color(0xFFD32F2F) : const Color(0xFFE57373),
+                color: isHovered
+                    ? const Color(0xFFD32F2F)
+                    : const Color(0xFFE57373),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              isHovered ? 'ปล่อยนิ้วเพื่อลบชิ้นส่วนนี้ 🗑️' : 'ลากลงมาที่นี่เพื่อลบ / เก็บคืนถาด 📥',
+              isHovered
+                  ? 'ปล่อยนิ้วเพื่อลบชิ้นส่วนนี้'
+                  : 'ลากลงมาที่นี่เพื่อลบ',
               style: TextStyle(
                 fontFamily: 'Prompt',
                 fontSize: isHovered ? 14 : 13,
                 fontWeight: FontWeight.bold,
-                color: isHovered ? const Color(0xFFD32F2F) : const Color(0xFFE57373),
+                color: isHovered
+                    ? const Color(0xFFD32F2F)
+                    : const Color(0xFFE57373),
               ),
             ),
           ],

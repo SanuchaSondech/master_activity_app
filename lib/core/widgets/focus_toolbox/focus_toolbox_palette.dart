@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../utils/app_assets.dart';
 
 /// 🎨 ถาดเลือกเครื่องเขียนตามหมวดหมู่ (Post-it colors, Pins, Stickers)
 class FocusToolboxPalette extends StatelessWidget {
   final int selectedCategoryIndex;
   final ValueChanged<Color> onAddPostit;
-  final void Function(Color color, String emoji) onAddPin;
+  final void Function(Color color, String asset) onAddPin;
   final ValueChanged<String> onAddSticker;
 
   static const List<Map<String, dynamic>> postitColors = [
@@ -16,15 +18,25 @@ class FocusToolboxPalette extends StatelessWidget {
     {'name': 'ส้มอ่อน', 'color': Color(0xFFFFEDD5), 'border': Color(0xFFFDBA74)},
   ];
 
-  static const List<Map<String, dynamic>> pins = [
-    {'name': 'หมุดแดง', 'color': Color(0xFFE07A5F), 'emoji': '📍'},
-    {'name': 'หมุดทอง', 'color': Color(0xFFF4A261), 'emoji': '📌'},
-    {'name': 'หมุดมินต์', 'color': Color(0xFF81B29A), 'emoji': '🟢'},
-    {'name': 'หมุดฟ้า', 'color': Color(0xFF3D405B), 'emoji': '🔵'},
+  static final List<Map<String, dynamic>> pins = [
+    {'name': 'หมุดคลาสสิก', 'color': const Color(0xFFE53E3E), 'asset': AppAssets.pin.classic},
+    {'name': 'หมุดกลม', 'color': const Color(0xFFED8936), 'asset': AppAssets.pin.round},
+    {'name': 'คลิปหนีบ', 'color': const Color(0xFFD97706), 'asset': AppAssets.pin.paperclip},
+    {'name': 'หมุดดาว', 'color': const Color(0xFFF59E0B), 'asset': AppAssets.pin.star},
+    {'name': 'หมุดหัวใจ', 'color': const Color(0xFFF43F5E), 'asset': AppAssets.pin.heart},
+    {'name': 'ไม้หนีบ', 'color': const Color(0xFFD97706), 'asset': AppAssets.pin.wooden},
   ];
 
-  static const List<String> stickers = [
-    '🐱', '🌿', '☕', '☀️', '❤️', '🚩', '🏆', '✈️', '🎨', '💼', '⭐', '🌸'
+  static final List<Map<String, String>> stickers = [
+    {'name': 'ดวงอาทิตย์', 'asset': AppAssets.sticker.sun},
+    {'name': 'น้องหมี', 'asset': AppAssets.sticker.bear},
+    {'name': 'กาแฟ', 'asset': AppAssets.sticker.coffee},
+    {'name': 'ใบไม้', 'asset': AppAssets.sticker.plant},
+    {'name': 'ประกายดาว', 'asset': AppAssets.sticker.sparkle},
+    {'name': 'หัวใจ', 'asset': AppAssets.sticker.heart},
+    {'name': 'เทปวาชิ', 'asset': AppAssets.sticker.washi},
+    {'name': 'แมวน้อย', 'asset': AppAssets.sticker.cat},
+    {'name': 'กล้อง', 'asset': AppAssets.sticker.camera},
   ];
 
   const FocusToolboxPalette({
@@ -108,10 +120,10 @@ class FocusToolboxPalette extends StatelessWidget {
       itemBuilder: (context, index) {
         final item = pins[index];
         final color = item['color'] as Color;
-        final emoji = item['emoji'] as String;
+        final asset = item['asset'] as String;
 
         return GestureDetector(
-          onTap: () => onAddPin(color, emoji),
+          onTap: () => onAddPin(color, asset),
           child: Container(
             width: 58,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
@@ -124,8 +136,8 @@ class FocusToolboxPalette extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 18)),
-                const SizedBox(height: 1),
+                SvgPicture.asset(asset, width: 22, height: 22),
+                const SizedBox(height: 2),
                 Text(
                   item['name'] as String,
                   style: const TextStyle(
@@ -152,19 +164,21 @@ class FocusToolboxPalette extends StatelessWidget {
       itemCount: stickers.length,
       separatorBuilder: (_, _) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
-        final emoji = stickers[index];
+        final item = stickers[index];
+        final asset = item['asset']!;
 
         return GestureDetector(
-          onTap: () => onAddSticker(emoji),
+          onTap: () => onAddSticker(asset),
           child: Container(
-            width: 44,
+            width: 48,
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5DDD3), width: 1.2),
             ),
             child: Center(
-              child: Text(emoji, style: const TextStyle(fontSize: 20)),
+              child: SvgPicture.asset(asset, width: 28, height: 28),
             ),
           ),
         );

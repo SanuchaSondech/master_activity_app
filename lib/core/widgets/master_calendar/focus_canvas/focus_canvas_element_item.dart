@@ -85,76 +85,49 @@ class FocusCanvasElementItem extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        '📌 โน้ต:',
-                        style: TextStyle(
+              child: isEditing && textController != null && focusNode != null
+                  ? TextField(
+                      controller: textController,
+                      focusNode: focusNode,
+                      maxLines: null,
+                      expands: true,
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: (element.width * 0.085).clamp(13.0, 16.5),
+                        color: const Color(0xFF3D405B),
+                        height: 1.35,
+                      ),
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                        hintText: 'แตะพิมพ์ข้อความ...',
+                        hintStyle: TextStyle(
                           fontFamily: 'Prompt',
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D405B),
+                          fontSize: (element.width * 0.085).clamp(13.0, 16.5),
+                          color: const Color(0xFF9E9E9E),
+                          height: 1.35,
                         ),
                       ),
-                      if (isEditing)
-                        const Text(
-                          'กำลังพิมพ์ ✏️',
-                          style: TextStyle(
-                            fontFamily: 'Prompt',
-                            fontSize: 8.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFE07A5F),
-                          ),
+                      onChanged: onTextChanged,
+                      onTapOutside: (_) => onTapOutsideText?.call(),
+                    )
+                  : SizedBox.expand(
+                      child: Text(
+                        (element.content != null && element.content!.trim().isNotEmpty)
+                            ? element.content!
+                            : 'แตะพิมพ์ข้อความ...',
+                        style: TextStyle(
+                          fontFamily: 'Prompt',
+                          fontSize: (element.width * 0.085).clamp(13.0, 16.5),
+                          color: (element.content != null && element.content!.trim().isNotEmpty)
+                              ? const Color(0xFF3D405B)
+                              : const Color(0xFF9E9E9E),
+                          height: 1.35,
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Expanded(
-                    child: isEditing && textController != null && focusNode != null
-                        ? TextField(
-                            controller: textController,
-                            focusNode: focusNode,
-                            maxLines: null,
-                            expands: true,
-                            style: TextStyle(
-                              fontFamily: 'Prompt',
-                              fontSize: (element.width * 0.062).clamp(9.0, 12.0),
-                              color: const Color(0xFF3D405B),
-                              height: 1.3,
-                            ),
-                            decoration: const InputDecoration(
-                              border: InputBorder.none,
-                              isDense: true,
-                              contentPadding: EdgeInsets.zero,
-                              hintText: 'แตะพิมพ์โน้ต...',
-                            ),
-                            onChanged: onTextChanged,
-                            onTapOutside: (_) => onTapOutsideText?.call(),
-                          )
-                        : Text(
-                            element.content?.isEmpty ?? true ? 'แตะพิมพ์ข้อความ...' : element.content!,
-                            style: TextStyle(
-                              fontFamily: 'Prompt',
-                              fontSize: (element.width * 0.062).clamp(9.0, 12.0),
-                              color: const Color(0xFF3D405B),
-                              height: 1.3,
-                            ),
-                            overflow: TextOverflow.fade,
-                          ),
-                  ),
-                ],
-              ),
-            ),
-
-            // 📍 หมุดด้านบน
-            Positioned(
-              top: -6,
-              left: element.width / 2 - 7,
-              child: SvgPicture.asset(AppAssets.pinSvg, width: 14, height: 14),
+                        overflow: TextOverflow.fade,
+                      ),
+                    ),
             ),
 
             // 📐 ปุ่มจับ Resize
@@ -191,6 +164,9 @@ class FocusCanvasElementItem extends StatelessWidget {
 
   /// 📍 2. หมุดตกแต่ง
   Widget _buildPin() {
+    final iconOrAsset = element.iconOrAsset ?? AppAssets.pin.classic;
+    final isSvg = iconOrAsset.endsWith('.svg');
+
     return GestureDetector(
       onTap: onTap,
       onLongPressStart: onLongPressStart,
@@ -205,14 +181,21 @@ class FocusCanvasElementItem extends StatelessWidget {
           height: element.height,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.2) : Colors.transparent,
+            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.18) : Colors.transparent,
             border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
           ),
           child: Center(
-            child: Text(
-              element.iconOrAsset ?? '📍',
-              style: TextStyle(fontSize: element.width * 0.55),
-            ),
+            child: isSvg
+                ? SvgPicture.asset(
+                    iconOrAsset,
+                    width: element.width * 0.9,
+                    height: element.height * 0.9,
+                    fit: BoxFit.contain,
+                  )
+                : Text(
+                    iconOrAsset,
+                    style: TextStyle(fontSize: element.width * 0.55),
+                  ),
           ),
         ),
       ),
@@ -221,28 +204,74 @@ class FocusCanvasElementItem extends StatelessWidget {
 
   /// ✨ 3. สติ๊กเกอร์ตกแต่ง
   Widget _buildSticker() {
+    final iconOrAsset = element.iconOrAsset ?? AppAssets.sticker.sparkle;
+    final isSvg = iconOrAsset.endsWith('.svg');
+
     return GestureDetector(
       onTap: onTap,
       onLongPressStart: onLongPressStart,
       onLongPressMoveUpdate: onLongPressMoveUpdate,
       onLongPressEnd: (_) => onLongPressEnd(),
       child: AnimatedScale(
-        scale: isDragging ? 1.25 : (isSelected ? 1.15 : 1.0),
+        scale: isDragging ? 1.08 : (isSelected ? 1.04 : 1.0),
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutBack,
         child: Container(
           width: element.width,
           height: element.height,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.15) : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.12) : Colors.transparent,
             border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
           ),
-          child: Center(
-            child: Text(
-              element.iconOrAsset ?? '⭐',
-              style: TextStyle(fontSize: element.width * 0.58),
-            ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: isSvg
+                    ? SvgPicture.asset(
+                        iconOrAsset,
+                        width: element.width * 0.94,
+                        height: element.height * 0.94,
+                        fit: BoxFit.contain,
+                      )
+                    : Text(
+                        iconOrAsset,
+                        style: TextStyle(fontSize: element.width * 0.58),
+                      ),
+              ),
+
+              // 📐 ปุ่มจับ Resize เมื่อเลือกสติ๊กเกอร์
+              if (isSelected && onResizeWidth != null)
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: GestureDetector(
+                    onPanUpdate: (details) {
+                      final delta = (details.delta.dx + details.delta.dy) / 2;
+                      final newWidth = (element.width + delta).clamp(70.0, 240.0);
+                      onResizeWidth!(newWidth);
+                    },
+                    onPanEnd: (_) => onResizeEnd?.call(),
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE07A5F),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x33000000),
+                            blurRadius: 3,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.open_in_full_rounded, size: 12, color: Colors.white),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

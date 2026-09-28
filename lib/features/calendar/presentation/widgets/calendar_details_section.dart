@@ -132,7 +132,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'สร้างกิจกรรม "${newEvent.title}" สำเร็จ ✨',
+                'สร้างกิจกรรม "${newEvent.title}" สำเร็จ',
                 style: const TextStyle(fontFamily: 'Prompt', fontSize: 13),
               ),
               backgroundColor: newEvent.color,

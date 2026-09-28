@@ -1,0 +1,18 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Needle Shadow -->
+  <path d="M22 30L26 44L24 44L21 30H22Z" fill="#1E2022" fill-opacity="0.18"/>
+  <!-- Needle -->
+  <path d="M23 24V42L25 42V24H23Z" fill="#94A3B8"/>
+  <path d="M24 24V43.5L25 42V24H24Z" fill="#64748B"/>
+  <path d="M23.5 42L24 45L24.5 42H23.5Z" fill="#475569"/>
+  <!-- Ball Shadow -->
+  <circle cx="24" cy="20" r="14" fill="#DD6B20"/>
+  <!-- Ball Base -->
+  <circle cx="24" cy="18" r="14" fill="#ED8936"/>
+  <!-- 3D Shading -->
+  <path d="M34 26C31 31 24 33 18 30C23 32 30 31 34 26Z" fill="#C05621" fill-opacity="0.6"/>
+  <!-- Inner Glow/Highlight -->
+  <circle cx="20" cy="14" r="9" fill="#FBD38D" fill-opacity="0.45"/>
+  <circle cx="18.5" cy="12.5" r="4.5" fill="#FFFAF0" fill-opacity="0.8"/>
+  <circle cx="20" cy="11.5" r="2" fill="#FFFFFF"/>
+</svg>

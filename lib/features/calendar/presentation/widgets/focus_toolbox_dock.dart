@@ -39,49 +39,52 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
 
   void _handleAddPostit(Color color) {
     if (_checkQuota()) {
+      final offset = widget.currentElementCount * 24.0;
       widget.onAddElement(
         FocusCanvasElement(
           id: _uuid.v4(),
           type: FocusElementType.postit,
           date: DateTime.now(),
-          centerX: 160.0,
-          centerY: 140.0,
+          centerX: 150.0 + offset,
+          centerY: 130.0 + offset,
           width: 145.0,
           color: color,
-          content: '• โน้ตใหม่ 📝',
+          content: '',
         ),
       );
     }
   }
 
-  void _handleAddPin(Color color, String emoji) {
+  void _handleAddPin(Color color, String asset) {
     if (_checkQuota()) {
+      final offset = widget.currentElementCount * 24.0;
       widget.onAddElement(
         FocusCanvasElement(
           id: _uuid.v4(),
           type: FocusElementType.pin,
           date: DateTime.now(),
-          centerX: 160.0,
-          centerY: 140.0,
+          centerX: 150.0 + offset,
+          centerY: 130.0 + offset,
           width: 44.0,
           color: color,
-          iconOrAsset: emoji,
+          iconOrAsset: asset,
         ),
       );
     }
   }
 
-  void _handleAddSticker(String emoji) {
+  void _handleAddSticker(String asset) {
     if (_checkQuota()) {
+      final offset = widget.currentElementCount * 24.0;
       widget.onAddElement(
         FocusCanvasElement(
           id: _uuid.v4(),
           type: FocusElementType.sticker,
           date: DateTime.now(),
-          centerX: 160.0,
-          centerY: 140.0,
-          width: 48.0,
-          iconOrAsset: emoji,
+          centerX: 150.0 + offset,
+          centerY: 130.0 + offset,
+          width: 135.0,
+          iconOrAsset: asset,
         ),
       );
     }
@@ -92,7 +95,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'มีองค์ประกอบบนกระดานครบ ${widget.maxQuota} ชิ้นแล้ว (จำกัด ${widget.maxQuota} ชิ้นสำหรับผู้ใช้ฟรี ✨)',
+            'มีองค์ประกอบบนกระดานครบ ${widget.maxQuota} ชิ้นแล้ว (จำกัด ${widget.maxQuota} ชิ้นสำหรับแพ็กเกจฟรี)',
             style: const TextStyle(fontFamily: 'Prompt', fontSize: 12),
           ),
           behavior: SnackBarBehavior.floating,

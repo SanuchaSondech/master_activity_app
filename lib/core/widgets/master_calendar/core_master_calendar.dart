@@ -445,7 +445,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
           width: 14,
           height: 14,
           child: SvgPicture.asset(
-            AppAssets.holidayStopSvg,
+            AppAssets.marker.holidayStop,
             fit: BoxFit.contain,
           ),
         ),

@@ -6,7 +6,7 @@ class FocusToolboxHeader extends StatelessWidget {
   final int maxQuota;
   final bool hasSelection;
   final VoidCallback onDeleteSelected;
-  final VoidCallback onExitFocus;
+  final VoidCallback? onExitFocus;
 
   const FocusToolboxHeader({
     super.key,
@@ -14,7 +14,7 @@ class FocusToolboxHeader extends StatelessWidget {
     required this.maxQuota,
     required this.hasSelection,
     required this.onDeleteSelected,
-    required this.onExitFocus,
+    this.onExitFocus,
   });
 
   @override
@@ -32,7 +32,7 @@ class FocusToolboxHeader extends StatelessWidget {
           Row(
             children: [
               const Text(
-                '🎨 โหมดตกแต่งโน้ตประจำวัน',
+                'โหมดตกแต่งโน้ตประจำวัน',
                 style: TextStyle(
                   fontFamily: 'Prompt',
                   fontSize: 12.5,
@@ -70,45 +70,18 @@ class FocusToolboxHeader extends StatelessWidget {
             ],
           ),
 
-          Row(
-            children: [
-              if (hasSelection)
-                IconButton(
-                  onPressed: onDeleteSelected,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                  color: const Color(0xFFE57373),
-                  tooltip: 'ลบชิ้นส่วนที่เลือก',
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFEEEE),
-                    padding: const EdgeInsets.all(2),
-                    minimumSize: const Size(24, 24),
-                  ),
-                ),
-              const SizedBox(width: 4),
-              ElevatedButton.icon(
-                onPressed: onExitFocus,
-                icon: const Icon(Icons.check_rounded, size: 13, color: Colors.white),
-                label: const Text(
-                  'เสร็จสิ้น',
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF81B29A),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  minimumSize: const Size(0, 26),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  elevation: 0,
-                ),
+          if (hasSelection)
+            IconButton(
+              onPressed: onDeleteSelected,
+              icon: const Icon(Icons.delete_outline_rounded, size: 16),
+              color: const Color(0xFFE57373),
+              tooltip: 'ลบชิ้นส่วนที่เลือก',
+              style: IconButton.styleFrom(
+                backgroundColor: const Color(0xFFFFEEEE),
+                padding: const EdgeInsets.all(2),
+                minimumSize: const Size(24, 24),
               ),
-            ],
-          ),
+            ),
         ],
       ),
     );

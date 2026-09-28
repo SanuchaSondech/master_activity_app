@@ -20,7 +20,10 @@ class LocalShelfDataSource {
         _outbox = outbox ?? LocalOutboxDataSource(dbHelper: dbHelper);
 
   /// ดึงเล่มปฏิทินทั้งหมดของ User จาก SQLite
-  Future<List<CalendarShelfItem>> getCalendars({required String userId}) async {
+  Future<List<CalendarShelfItem>> getCalendars({
+    required String userId,
+    bool autoSeedIfEmpty = false,
+  }) async {
     final db = await _dbHelper.database;
 
     final List<Map<String, dynamic>> maps = await db.query(
@@ -30,7 +33,7 @@ class LocalShelfDataSource {
       orderBy: 'order_index ASC',
     );
 
-    if (maps.isEmpty) {
+    if (maps.isEmpty && autoSeedIfEmpty) {
       final defaultItem = CalendarShelfItem(
         id: _uuid.v4(),
         title: 'ปฏิทินทั่วไป 📅',

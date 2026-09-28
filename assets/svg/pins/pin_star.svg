@@ -1,0 +1,14 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Needle -->
+  <path d="M23 28V43L25 43V28H23Z" fill="#94A3B8"/>
+  <path d="M24 28V44.5L25 43V28H24Z" fill="#64748B"/>
+  <path d="M23.5 43L24 45.5L24.5 43H23.5Z" fill="#475569"/>
+  <!-- Star Drop Shadow -->
+  <path d="M24 6L28.94 16.01L40 17.62L32 25.42L33.89 36.43L24 31.23L14.11 36.43L16 25.42L8 17.62L19.06 16.01L24 6Z" fill="#B45309" fill-opacity="0.3" transform="translate(0, 2)"/>
+  <!-- Star Outer Badge -->
+  <path d="M24 6L28.94 16.01L40 17.62L32 25.42L33.89 36.43L24 31.23L14.11 36.43L16 25.42L8 17.62L19.06 16.01L24 6Z" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Star Inner Highlight -->
+  <path d="M24 9L27.7 16.5L36 17.7L30 23.5L31.4 31.8L24 27.9L16.6 31.8L18 23.5L12 17.7L20.3 16.5L24 9Z" fill="#FDE68A" fill-opacity="0.6"/>
+  <!-- Shiny point highlight -->
+  <circle cx="21" cy="14" r="2" fill="#FFFFFF"/>
+</svg>

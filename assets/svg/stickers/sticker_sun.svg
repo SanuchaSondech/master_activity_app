@@ -1,0 +1,73 @@
+<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sticker Soft Shadow -->
+  <circle cx="50" cy="53" r="44" fill="#1E2022" fill-opacity="0.12"/>
+
+  <!-- Outer Die-Cut White Vinyl Border -->
+  <path d="M50 4C52.5 4 54.5 9 56.5 13C59.5 11 63.5 10 66 12C68.5 14 68.5 18 69.5 21C73 21 77 22.5 78.5 25.5C80 28.5 78 32.5 78.5 35.5C81.5 37.5 84 41 83.5 44.5C83 48 79.5 50 79.5 53C81.5 56 82.5 60 80.5 63C78.5 66 74.5 66.5 72.5 69C72.5 72.5 70.5 76.5 67.5 78C64.5 79.5 60.5 78 57.5 79.5C55.5 83 53.5 87 50 87C46.5 87 44.5 83 42.5 79.5C39.5 78 35.5 79.5 32.5 78C29.5 76.5 27.5 72.5 27.5 69C25.5 66.5 21.5 66 19.5 63C17.5 60 18.5 56 20.5 53C20.5 50 17 48 16.5 44.5C16 41 18.5 37.5 21.5 35.5C22 32.5 20 28.5 21.5 25.5C23 22.5 27 21 30.5 21C31.5 18 31.5 14 34 12C36.5 10 40.5 11 43.5 13C45.5 9 47.5 4 50 4Z" fill="#FFFFFF"/>
+  <path d="M50 96C32 96 16 86 16 86C16 86 20 76 28 76H72C80 76 84 86 84 86C84 86 68 96 50 96Z" fill="#FFFFFF"/>
+
+  <!-- Sun Rays (Alternating Golden & Amber) -->
+  <!-- Top Ray -->
+  <path d="M47 8C47 6.3 48.3 5 50 5C51.7 5 53 6.3 53 8V18H47V8Z" fill="#F59E0B"/>
+  <!-- Top Right Ray -->
+  <path d="M72 17C73.2 15.8 75.1 15.8 76.3 17C77.5 18.2 77.5 20.1 76.3 21.3L69.2 28.4L64.9 24.1L72 17Z" fill="#FBBF24"/>
+  <!-- Right Ray -->
+  <path d="M92 47C93.7 47 95 48.3 95 50C95 51.7 93.7 53 92 53H82V47H92Z" fill="#F59E0B"/>
+  <!-- Bottom Right Ray -->
+  <path d="M72 83C73.2 84.2 73.2 86.1 72 87.3C70.8 88.5 68.9 88.5 67.7 87.3L60.6 80.2L64.9 75.9L72 83Z" fill="#FBBF24"/>
+  <!-- Bottom Ray -->
+  <path d="M47 92C47 93.7 48.3 95 50 95C51.7 95 53 93.7 53 92V82H47V92Z" fill="#F59E0B"/>
+  <!-- Bottom Left Ray -->
+  <path d="M28 83C26.8 84.2 26.8 86.1 28 87.3C29.2 88.5 31.1 88.5 32.3 87.3L39.4 80.2L35.1 75.9L28 83Z" fill="#FBBF24"/>
+  <!-- Left Ray -->
+  <path d="M8 47C6.3 47 5 48.3 5 50C5 51.7 6.3 53 8 53H18V47H8Z" fill="#F59E0B"/>
+  <!-- Top Left Ray -->
+  <path d="M28 17C26.8 15.8 24.9 15.8 23.7 17C22.5 18.2 22.5 20.1 23.7 21.3L30.8 28.4L35.1 24.1L28 17Z" fill="#FBBF24"/>
+
+  <!-- Secondary Intermediate Rays -->
+  <path d="M63 9L66 19L57 16L63 9Z" fill="#FCD34D"/>
+  <path d="M85 31L76 34L79 25L85 31Z" fill="#FCD34D"/>
+  <path d="M85 69L79 75L76 66L85 69Z" fill="#FCD34D"/>
+  <path d="M37 9L43 16L34 19L37 9Z" fill="#FCD34D"/>
+  <path d="M15 31L21 25L24 34L15 31Z" fill="#FCD34D"/>
+  <path d="M15 69L24 66L21 75L15 69Z" fill="#FCD34D"/>
+
+  <!-- Main Sun Core Circle -->
+  <circle cx="50" cy="50" r="32" fill="#F59E0B"/>
+  <circle cx="50" cy="49" r="30" fill="#FBBF24"/>
+  <circle cx="48" cy="47" r="28" fill="#FDE047"/>
+
+  <!-- Warm Sun Glow Gradient Accent -->
+  <ellipse cx="44" cy="38" rx="20" ry="14" fill="#FEF08A" fill-opacity="0.6"/>
+
+  <!-- Cute Eyes (Happy Arcs) -->
+  <path d="M38 48C38 44 42 44 42 48" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M58 48C58 44 62 44 62 48" stroke="#78350F" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Eyelash / Sparkle accents on eyes -->
+  <circle cx="37" cy="43" r="1.2" fill="#78350F"/>
+  <circle cx="63" cy="43" r="1.2" fill="#78350F"/>
+
+  <!-- Cute Smiling Mouth with Little Tongue -->
+  <path d="M45 54C45 57.5 47 60 50 60C53 60 55 57.5 55 54" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M47 56C47 58.5 48.5 59.5 50 59.5C51.5 59.5 53 58.5 53 56Z" fill="#F43F5E"/>
+
+  <!-- Rosy Cheeks -->
+  <ellipse cx="33" cy="52" rx="4.5" ry="3" fill="#FB7185" fill-opacity="0.85"/>
+  <ellipse cx="67" cy="52" rx="4.5" ry="3" fill="#FB7185" fill-opacity="0.85"/>
+
+  <!-- Puffy Cozy Cloud at the bottom of the Sun -->
+  <path d="M26 80C26 73 32 68 38 70C41 64 48 62 53 66C56 63 62 64 65 68C70 68 74 72 74 78C74 84 69 88 64 88H34C29 88 26 84 26 80Z" fill="#FFFFFF"/>
+  <path d="M28 80C28 74.5 33 70.5 38 72C41 66.5 47 64.5 52 68C55 65.5 60 66.5 63 70C67.5 70 71 73.5 71 78.5C71 83.5 67 87 62 87H35C31 87 28 83.5 28 80Z" fill="#F8FAFC"/>
+  <!-- Cloud Blush & Smile -->
+  <circle cx="43" cy="78" r="1" fill="#94A3B8"/>
+  <circle cx="57" cy="78" r="1" fill="#94A3B8"/>
+  <path d="M48 80C49 81.5 51 81.5 52 80" stroke="#94A3B8" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="40" cy="80" r="2" fill="#FECDD3"/>
+  <circle cx="60" cy="80" r="2" fill="#FECDD3"/>
+
+  <!-- Sparkle Glint on Sun Rim -->
+  <path d="M30 28L32 34L38 36L32 38L30 44L28 38L22 36L28 34L30 28Z" fill="#FFFFFF"/>
+  <circle cx="68" cy="30" r="2" fill="#FFFFFF"/>
+  <circle cx="73" cy="35" r="1.2" fill="#FFFFFF"/>
+</svg>

@@ -59,4 +59,26 @@ class RemoteFocusDataSource {
         .eq('id', elementId)
         .eq('user_id', userId);
   }
+
+  /// บันทึก/อัปเดตองค์ประกอบทั้งหมดของวันนั้นขึ้น Supabase Cloud ทันที
+  Future<void> saveAllElementsForDate(
+    DateTime date,
+    List<FocusCanvasElement> elements, {
+    required String userId,
+  }) async {
+    final client = supabase;
+    if (client == null) return;
+
+    final dateStr = _formatDate(date);
+    await client
+        .from('focus_elements')
+        .delete()
+        .eq('user_id', userId)
+        .eq('target_date', dateStr);
+
+    if (elements.isNotEmpty) {
+      final maps = elements.map((e) => e.toMap(userId: userId)).toList();
+      await client.from('focus_elements').insert(maps);
+    }
+  }
 }

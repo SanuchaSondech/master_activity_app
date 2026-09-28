@@ -1,0 +1,20 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Needle Shadow -->
+  <path d="M22 34L26 44L24 44L21 34H22Z" fill="#1E2022" fill-opacity="0.18"/>
+  <!-- Metal Needle -->
+  <path d="M23 27V42L25 42V27H23Z" fill="#94A3B8"/>
+  <path d="M24 27V43.5L25 42V27H24Z" fill="#64748B"/>
+  <path d="M23.5 42L24 45L24.5 42H23.5Z" fill="#475569"/>
+  <!-- Pin Base Rim -->
+  <ellipse cx="24" cy="27" rx="9" ry="3.5" fill="#C53030"/>
+  <ellipse cx="24" cy="26" rx="8" ry="3" fill="#E53E3E"/>
+  <!-- Pin Body (Tapered) -->
+  <path d="M16 26C16 26 19 19 19 16C19 14.5 17 14 17 14V11H31V14C31 14 29 14.5 29 16C29 19 32 26 32 26H16Z" fill="#E53E3E"/>
+  <!-- Highlight & Shading -->
+  <path d="M19 16C19 19 16 26 16 26H21C21 26 23 19 23 16C23 14.5 22 14 22 14V11H17V14C17 14 19 14.5 19 16Z" fill="#FEB2B2" fill-opacity="0.45"/>
+  <path d="M29 16C29 19 32 26 32 26H27C27 26 25 19 25 16C25 14.5 26 14 26 14V11H31V14C31 14 29 14.5 29 16Z" fill="#9B2C2C" fill-opacity="0.25"/>
+  <!-- Pin Top Cap -->
+  <ellipse cx="24" cy="11" rx="8" ry="3.5" fill="#E53E3E"/>
+  <ellipse cx="24" cy="10" rx="7" ry="2.8" fill="#FC8181"/>
+  <ellipse cx="22.5" cy="9.2" rx="4" ry="1.5" fill="#FFF5F5" fill-opacity="0.75"/>
+</svg>

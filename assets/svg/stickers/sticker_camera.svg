@@ -1,0 +1,24 @@
+<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sticker Shadow -->
+  <rect x="10" y="18" width="36" height="26" rx="6" fill="#1E2022" fill-opacity="0.12" transform="translate(0, 3)"/>
+
+  <!-- Outer White Die-cut Border -->
+  <path d="M10 16C8 16 6 18 6 20V42C6 44 8 46 10 46H46C48 46 50 44 50 42V20C50 18 48 16 46 16H39L36 12H20L17 16H10Z" fill="#FFFFFF"/>
+
+  <!-- Camera Body (Pastel Sky Blue) -->
+  <path d="M11 18C9.5 18 8 19.5 8 21V41C8 42.5 9.5 44 11 44H45C46.5 44 48 42.5 48 41V21C48 19.5 46.5 18 45 18H38L35 14H21L18 18H11Z" fill="#7DD3FC"/>
+
+  <!-- Top Strip (Cream) -->
+  <path d="M11 18C9.5 18 8 19.5 8 21V26H48V21C48 19.5 46.5 18 45 18H38L35 14H21L18 18H11Z" fill="#BAE6FD"/>
+
+  <!-- Lens Outer Ring -->
+  <circle cx="28" cy="31" r="9" fill="#0284C7"/>
+  <circle cx="28" cy="31" r="7" fill="#0F172A"/>
+
+  <!-- Lens Reflection -->
+  <path d="M24 27C25.5 25.5 28 25.5 29.5 26.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="25" cy="33" r="1.2" fill="#FFFFFF"/>
+
+  <!-- Flash / Viewfinder -->
+  <rect x="38" y="21" width="5" height="3" rx="1" fill="#FEF08A"/>
+</svg>

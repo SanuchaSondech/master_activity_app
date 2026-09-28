@@ -1,0 +1,27 @@
+<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sticker Shadow -->
+  <path d="M4 22L7 20L4 18L7 16L4 14L7 12L52 12L49 14L52 16L49 18L52 20L49 22L52 24L52 42L49 44L52 46L49 48L4 48L7 46L4 44L7 42L4 40Z" fill="#1E2022" fill-opacity="0.10" transform="translate(0, 3)"/>
+
+  <!-- Outer White Die-cut Border -->
+  <path d="M3 21L6 19L3 17L6 15L3 13L6 11L53 11L50 13L53 15L50 17L53 19L50 21L53 23L53 43L50 45L53 47L50 49L3 49L6 47L3 45L6 43L3 41Z" fill="#FFFFFF"/>
+
+  <!-- Tape Base (Cozy Pastel Sage / Mint) -->
+  <rect x="6" y="14" width="44" height="28" fill="#A7F3D0" rx="1"/>
+
+  <!-- Decorative Diagonal Stripes -->
+  <clipPath id="tape_clip">
+    <rect x="6" y="14" width="44" height="28" rx="1"/>
+  </clipPath>
+  <g clip-path="url(#tape_clip)">
+    <line x1="2" y1="10" x2="16" y2="46" stroke="#34D399" stroke-width="4"/>
+    <line x1="12" y1="10" x2="26" y2="46" stroke="#34D399" stroke-width="4"/>
+    <line x1="22" y1="10" x2="36" y2="46" stroke="#34D399" stroke-width="4"/>
+    <line x1="32" y1="10" x2="46" y2="46" stroke="#34D399" stroke-width="4"/>
+    <line x1="42" y1="10" x2="56" y2="46" stroke="#34D399" stroke-width="4"/>
+  </g>
+
+  <!-- Left Torn Edge Zigzag -->
+  <path d="M6 14L4 16L6 18L4 20L6 22L4 24L6 26L4 28L6 30L4 32L6 34L4 36L6 38L4 40L6 42" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <!-- Right Torn Edge Zigzag -->
+  <path d="M50 14L52 16L50 18L52 20L50 22L52 24L50 26L52 28L50 30L52 32L50 34L52 36L50 38L52 40L50 42" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>

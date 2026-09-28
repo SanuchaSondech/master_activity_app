@@ -1,0 +1,10 @@
+<svg viewBox="0 0 360 46" fill="none" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- เส้นไฮไลท์ยาวด้านบน -->
+  <line x1="16" y1="4" x2="344" y2="4" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.25"/>
+  <!-- เส้นเสี้ยนไม้แนวยาว -->
+  <path d="M 20 12 Q 130 15 230 11 Q 300 9 336 13" stroke="#4A3E37" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.10" fill="none"/>
+  <!-- ตาไม้เล็กๆ ด้านขวา -->
+  <ellipse cx="270" cy="26" rx="11" ry="3" stroke="#4A3E37" stroke-width="1.3" stroke-opacity="0.12" fill="none"/>
+  <!-- เงาขอบล่างด้านใน -->
+  <line x1="16" y1="43" x2="344" y2="43" stroke="#4A3E37" stroke-width="1.8" stroke-opacity="0.16"/>
+</svg>

@@ -54,20 +54,14 @@ class DiaryPostitModal extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
-                      children: [
-                        Text(
-                          'บันทึก & โพสต์อิท',
-                          style: TextStyle(
-                            fontFamily: 'Prompt',
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        SizedBox(width: 6),
-                        Text('📌✨', style: TextStyle(fontSize: 16)),
-                      ],
+                    const Text(
+                      'บันทึก & โพสต์อิท',
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     Text(
                       formattedDate,
@@ -176,7 +170,7 @@ class DiaryPostitModal extends StatelessWidget {
                         top: -8,
                         left: 20,
                         child: SvgPicture.asset(
-                          AppAssets.pinSvg,
+                          AppAssets.marker.pin,
                           width: 18,
                           height: 18,
                         ),

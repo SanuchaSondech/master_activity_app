@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/master_calendar/calendar_workspace_viewport.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../widgets/rustic_log_appbar.dart';
 
 /// 📱 หน้าจอหลักของปฏิทิน (Calendar View Screen)
 /// หน้าจอระดับ Presentation ที่เรียบง่าย คลีน และเรียกใช้ง่าย
@@ -124,43 +125,12 @@ class CalendarScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       backgroundColor: AppColors.bgLight, // สีพื้นหลังโทนครีมอบอุ่น (#FFFDF7)
-      appBar: AppBar(
-        title: const Text(
-          'Master Activity',
-          style: TextStyle(
-            fontFamily: 'Prompt',
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-            fontSize: 18,
-          ),
-        ),
-        centerTitle: true,
-        elevation: 0,
-        backgroundColor: AppColors.bgLight,
-        surfaceTintColor: Colors.transparent,
-        actions: [
-          IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.butterToast,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.woodDark, width: 1.5),
-              ),
-              child: const Icon(
-                Icons.person_rounded,
-                color: AppColors.woodDark,
-                size: 20,
-              ),
-            ),
-            tooltip: 'ข้อมูลผู้ใช้งาน',
-            onPressed: () => _showProfileModal(context, ref),
-          ),
-          const SizedBox(width: 8),
-        ],
+      appBar: RusticLogAppBar(
+        onProfileTap: () => _showProfileModal(context, ref),
       ),
       // 📱 Single-Screen Viewport ไร้ Scrollbar หน้าจอหลัก
       body: SafeArea(
+        top: false,
         child: CalendarWorkspaceViewport(
           initialDate: initialDate,
           onDateSelected: onDateSelected,

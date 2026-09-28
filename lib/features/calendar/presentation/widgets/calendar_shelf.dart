@@ -141,40 +141,63 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
 
   @override
   Widget build(BuildContext context) {
-    final shelfAsync = ref.watch(shelfCalendarsProvider);
-    final calendars = shelfAsync.valueOrNull;
+    return SizedBox(
+      height: 125,
+      width: double.infinity,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          // 🪵 1. คานหิ้งไม้ (Static Shelf Base) - วาดและแคชคงที่ ไม่ต้องรีเรนเดอร์ตอนโหลดข้อมูลปฏิทิน
+          const Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: ShelfWoodBeam(),
+          ),
 
-    // ถ้ายังไม่มีข้อมูลในรอบแรกสุดก่อนโหลดเสร็จ
-    if (calendars == null) {
-      return shelfAsync.when(
-        loading: () => const SizedBox(height: 125),
-        error: (err, stack) => const SizedBox(height: 125),
-        data: (_) => const SizedBox(height: 125),
-      );
-    }
+          // 📅 2. แถวปฏิทิน (Dynamic Calendars Layer) - รีเรนเดอร์เฉพาะเลเยอร์นี้เมื่อข้อมูลปฏิทินโหลดเสร็จหรือเปลี่ยนสถานะ
+          Positioned(
+            bottom: 12,
+            left: 0,
+            right: 0,
+            child: Consumer(
+              builder: (context, ref, _) {
+                final shelfAsync = ref.watch(shelfCalendarsProvider);
+                final calendars = shelfAsync.valueOrNull;
 
-    // ซิงค์ selectedIndices ให้สอดคล้องกับจำนวน calendars เสมอ
-    if (selectedIndices.isEmpty && calendars.isNotEmpty) {
-      for (int i = 0; i < calendars.length; i++) {
-        selectedIndices.add(i);
-      }
-    } else {
-      selectedIndices.removeWhere((i) => i >= calendars.length);
-    }
+                // ตอนโหลดข้อมูล: แสดงพื้นที่ว่างความสูง 108 px โดยหิ้งไม้ด้านล่างยังคงแสดงอยู่อย่างมั่นคง
+                if (calendars == null) {
+                  return const SizedBox(height: 108);
+                }
 
-    // แจ้งเตือน Parent Viewport (Filter) ให้ทราบการเปลี่ยนแปลงเสมอ
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _notifyActiveCalendars(calendars);
-      }
-    });
+                // ซิงค์ selectedIndices ให้สอดคล้องกับจำนวน calendars เสมอ
+                if (selectedIndices.isEmpty && calendars.isNotEmpty) {
+                  for (int i = 0; i < calendars.length; i++) {
+                    selectedIndices.add(i);
+                  }
+                } else {
+                  selectedIndices.removeWhere((i) => i >= calendars.length);
+                }
 
-    return CoreCalendarShelf(
-      items: calendars,
-      selectedIndices: selectedIndices,
-      onToggleIndex: (index) => _handleToggle(index, calendars),
-      onLongPressIndex: (index) => _handleLongPress(index, calendars),
-      onAddCalendar: () => _handleAddCalendar(calendars),
+                // แจ้งเตือน Parent Viewport (Filter) ให้ทราบการเปลี่ยนแปลงเสมอ
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    _notifyActiveCalendars(calendars);
+                  }
+                });
+
+                return ShelfCalendarRow(
+                  items: calendars,
+                  selectedIndices: selectedIndices,
+                  onToggleIndex: (index) => _handleToggle(index, calendars),
+                  onLongPressIndex: (index) => _handleLongPress(index, calendars),
+                  onAddCalendar: () => _handleAddCalendar(calendars),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

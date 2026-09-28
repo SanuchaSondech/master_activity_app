@@ -74,6 +74,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
 
   @override
   void dispose() {
+    _persistElements();
     _textController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -114,6 +115,13 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
     setState(() {
       _elements.add(element);
       _selectedElementId = element.id;
+      if (element.type == FocusElementType.postit) {
+        _editingElementId = element.id;
+        _textController.text = element.content ?? '';
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _focusNode.requestFocus();
+        });
+      }
     });
 
     _persistElements();
@@ -169,20 +177,39 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
     }
   }
 
-  void _handleDragStart(FocusCanvasElement element, LongPressStartDetails details) {
+  /// 🔝 นำชิ้นส่วนที่เลือกขึ้นมาอยู่เลเยอร์บนสุด (Z-Index Top)
+  void _bringToFront(String elementId) {
+    final index = _elements.indexWhere((e) => e.id == elementId);
+    if (index != -1 && index != _elements.length - 1) {
+      final item = _elements.removeAt(index);
+      _elements.add(item);
+      _persistElements();
+    }
+  }
+
+  void _handleDragStart(String elementId, LongPressStartDetails details) {
     _finishEditing();
     HapticFeedback.mediumImpact();
+    final index = _elements.indexWhere((e) => e.id == elementId);
+    if (index == -1) return;
+    final element = _elements[index];
+
     setState(() {
-      _selectedElementId = element.id;
-      _draggingElementId = element.id;
+      _bringToFront(elementId);
+      _selectedElementId = elementId;
+      _draggingElementId = elementId;
       _dragStartFingerPosition = details.globalPosition;
       _dragStartElementCenter = Offset(element.centerX, element.centerY);
     });
-    widget.onSelectionChanged?.call(element.id);
+    widget.onSelectionChanged?.call(elementId);
     widget.onDraggingChanged?.call(true);
   }
 
-  void _handleDragUpdate(FocusCanvasElement element, LongPressMoveUpdateDetails details) {
+  void _handleDragUpdate(LongPressMoveUpdateDetails details) {
+    if (_draggingElementId == null) return;
+    final index = _elements.indexWhere((e) => e.id == _draggingElementId);
+    if (index == -1) return;
+
     final delta = details.globalPosition - _dragStartFingerPosition;
     final newCenter = _dragStartElementCenter + delta;
 
@@ -198,15 +225,12 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
       }
     }
 
-    final index = _elements.indexWhere((e) => e.id == element.id);
-    if (index != -1) {
-      setState(() {
-        _elements[index] = element.copyWith(
-          centerX: newCenter.dx,
-          centerY: newCenter.dy,
-        );
-      });
-    }
+    setState(() {
+      _elements[index] = _elements[index].copyWith(
+        centerX: newCenter.dx,
+        centerY: newCenter.dy,
+      );
+    });
   }
 
   void _handleDragEnd() {
@@ -232,7 +256,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('เก็บชิ้นส่วนคืนถาดเรียบร้อย 📥', style: TextStyle(fontFamily: 'Prompt', fontSize: 12)),
+            content: Text('เก็บชิ้นส่วนคืนถาดเรียบร้อย', style: TextStyle(fontFamily: 'Prompt', fontSize: 12)),
             behavior: SnackBarBehavior.floating,
             backgroundColor: Color(0xFF3D405B),
             duration: Duration(milliseconds: 1400),
@@ -277,7 +301,10 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                   Row(
                     children: [
                       IconButton(
-                        onPressed: widget.onClose,
+                        onPressed: () {
+                          _persistElements();
+                          widget.onClose();
+                        },
                         icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
                         color: const Color(0xFF3D405B),
                         visualDensity: VisualDensity.compact,
@@ -296,7 +323,10 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                     ],
                   ),
                   IconButton(
-                    onPressed: widget.onClose,
+                    onPressed: () {
+                      _persistElements();
+                      widget.onClose();
+                    },
                     icon: const Icon(Icons.calendar_month_rounded, size: 22),
                     color: const Color(0xFFE07A5F),
                     visualDensity: VisualDensity.compact,
@@ -326,7 +356,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                             alignment: Alignment.bottomCenter,
                             padding: const EdgeInsets.only(bottom: 6),
                             child: const Text(
-                              '💡 ลากวางอิสระ • ลากลงล่างเพื่อเก็บคืนถาดเครื่องมือ 📥',
+                              'ลากวางอิสระ • ลากลงด้านล่างเพื่อเก็บคืนถาดเครื่องมือ',
                               style: TextStyle(
                                 fontFamily: 'Prompt',
                                 fontSize: 9.5,
@@ -346,9 +376,11 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                       // 🧩 Render Elements
                       for (final element in _elements)
                         Positioned(
+                          key: ValueKey('pos_${element.id}'),
                           left: element.centerX - (element.width / 2),
                           top: element.centerY - (element.height / 2),
                           child: FocusCanvasElementItem(
+                            key: ValueKey('item_${element.id}'),
                             element: element,
                             isSelected: _selectedElementId == element.id,
                             isDragging: _draggingElementId == element.id,
@@ -357,6 +389,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                             focusNode: _focusNode,
                             onTap: () {
                               setState(() {
+                                _bringToFront(element.id);
                                 _selectedElementId = element.id;
                                 if (element.type == FocusElementType.postit) {
                                   _editingElementId = element.id;
@@ -366,8 +399,8 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                               });
                               widget.onSelectionChanged?.call(element.id);
                             },
-                            onLongPressStart: (details) => _handleDragStart(element, details),
-                            onLongPressMoveUpdate: (details) => _handleDragUpdate(element, details),
+                            onLongPressStart: (details) => _handleDragStart(element.id, details),
+                            onLongPressMoveUpdate: (details) => _handleDragUpdate(details),
                             onLongPressEnd: () => _handleDragEnd(),
                             onTextChanged: (text) {
                               final index = _elements.indexWhere((e) => e.id == element.id);

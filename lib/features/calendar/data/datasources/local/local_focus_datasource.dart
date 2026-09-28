@@ -89,7 +89,13 @@ class LocalFocusDataSource {
           map,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
-        await _outbox.recordPendingChange('focus_elements', el.id, 'INSERT', jsonEncode(map));
+        await _outbox.recordPendingChange(
+          'focus_elements',
+          el.id,
+          'INSERT',
+          jsonEncode(map),
+          executor: txn,
+        );
       }
     });
   }

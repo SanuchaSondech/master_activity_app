@@ -1,0 +1,22 @@
+<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sticker Shadow -->
+  <path d="M28 6C17 18 14 32 24 46C38 46 44 32 44 20C44 14 36 6 28 6Z" fill="#1E2022" fill-opacity="0.12" transform="translate(0, 3)"/>
+
+  <!-- Outer White Die-cut Border -->
+  <path d="M28 4C14 17 11 33 22 49C24 51.5 28 52 30 52C32 52 36 51 38 48C48 35 48 18 48 18C48 11 38 4 28 4Z" fill="#FFFFFF"/>
+
+  <!-- Left Leaf Half (Sage Green) -->
+  <path d="M28 8C18 19 16 32 25 45L28 45V8Z" fill="#10B981"/>
+  <!-- Right Leaf Half (Mint Green) -->
+  <path d="M28 8V45L31 45C41 33 43 19 43 18C43 13 36 8 28 8Z" fill="#34D399"/>
+
+  <!-- Leaf Vein Stem -->
+  <path d="M28 48V12" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M28 22L20 28" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M28 29L35 34" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M28 35L22 40" stroke="#059669" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Little Dewdrop Highlight -->
+  <circle cx="23" cy="22" r="2.5" fill="#ECFDF5"/>
+  <circle cx="22" cy="21" r="1" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Needle -->
+  <path d="M23 27V42L25 42V27H23Z" fill="#94A3B8"/>
+  <path d="M24 27V43.5L25 42V27H24Z" fill="#64748B"/>
+  <path d="M23.5 42L24 45L24.5 42H23.5Z" fill="#475569"/>
+  <!-- Heart Shadow -->
+  <path d="M24 33C24 33 10 24 10 15.5C10 10.5 14 7 18.5 7C21.5 7 23.5 8.8 24 9.5C24.5 8.8 26.5 7 29.5 7C34 7 38 10.5 38 15.5C38 24 24 33 24 33Z" fill="#9F1239" fill-opacity="0.3" transform="translate(0, 2)"/>
+  <!-- Heart Body -->
+  <path d="M24 33C24 33 10 24 10 15.5C10 10.5 14 7 18.5 7C21.5 7 23.5 8.8 24 9.5C24.5 8.8 26.5 7 29.5 7C34 7 38 10.5 38 15.5C38 24 24 33 24 33Z" fill="#F43F5E" stroke="#E11D48" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Heart Inner Highlight -->
+  <path d="M15 15C15 12 17 9.5 20 9.5" stroke="#FFE4E6" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="15.5" cy="17.5" r="1.5" fill="#FFFFFF"/>
+</svg>

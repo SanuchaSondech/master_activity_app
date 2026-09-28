@@ -33,6 +33,31 @@ class CozyDateTimeBar extends StatelessWidget {
     return '$h:$m';
   }
 
+  String _calculateDurationString(TimeOfDay start, TimeOfDay end) {
+    int startMinutes = start.hour * 60 + start.minute;
+    int endMinutes = end.hour * 60 + end.minute;
+
+    if (endMinutes < startMinutes) {
+      endMinutes += 24 * 60; // ข้ามวัน
+    }
+
+    final diffMinutes = endMinutes - startMinutes;
+    if (diffMinutes == 0) {
+      return '0 นาที';
+    }
+
+    final hours = diffMinutes ~/ 60;
+    final minutes = diffMinutes % 60;
+
+    if (hours > 0 && minutes > 0) {
+      return '$hours ชม. $minutes นาที';
+    } else if (hours > 0) {
+      return '$hours ชม.';
+    } else {
+      return '$minutes นาที';
+    }
+  }
+
   Future<void> _pickDate(BuildContext context) async {
     final picked = await AppDateTimePickerHelper.pickThaiDate(
       context,
@@ -129,7 +154,15 @@ class CozyDateTimeBar extends StatelessWidget {
                         value: isAllDay,
                         onChanged: onAllDayChanged,
                         activeThumbColor: primaryColor,
-                        activeTrackColor: primaryColor.withValues(alpha: 0.3),
+                        activeTrackColor: primaryColor.withValues(alpha: 0.35),
+                        inactiveThumbColor: Colors.white,
+                        inactiveTrackColor: const Color(0xFFE5DDD3),
+                        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.selected)) {
+                            return Colors.transparent;
+                          }
+                          return const Color(0xFFDDD5C7);
+                        }),
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     ),
@@ -191,12 +224,13 @@ class CozyDateTimeBar extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                const Text(
-                  '24 ชม.',
-                  style: TextStyle(
+                Text(
+                  _calculateDurationString(startTime, endTime),
+                  style: const TextStyle(
                     fontFamily: 'Prompt',
-                    fontSize: 10,
+                    fontSize: 10.5,
                     color: Color(0xFF8D99AE),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
               ],

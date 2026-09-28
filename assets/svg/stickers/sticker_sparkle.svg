@@ -1,0 +1,21 @@
+<svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sticker Shadow -->
+  <path d="M28 4C28 17 39 28 52 28C39 28 28 39 28 52C28 39 17 28 4 28C17 28 28 17 28 4Z" fill="#1E2022" fill-opacity="0.12" transform="translate(0, 3)"/>
+
+  <!-- Outer White Die-cut Border -->
+  <path d="M28 2C28 18 41 28 54 28C41 28 28 38 28 54C28 38 15 28 2 28C15 28 28 18 28 2Z" fill="#FFFFFF"/>
+
+  <!-- Main Sparkle Star (Warm Gold) -->
+  <path d="M28 6C28 18 38 28 50 28C38 28 28 38 28 50C28 38 18 28 6 28C18 28 28 18 28 6Z" fill="#F59E0B"/>
+
+  <!-- Inner Soft Gradient / Light Layer -->
+  <path d="M28 11C28 20 35 28 44 28C35 28 28 36 28 45C28 36 21 28 12 28C21 28 28 20 28 11Z" fill="#FDE68A"/>
+
+  <!-- Little Accent Sparkle (Top-Left) -->
+  <circle cx="14" cy="14" r="3" fill="#FFFFFF"/>
+  <circle cx="14" cy="14" r="1.5" fill="#F59E0B"/>
+
+  <!-- Little Accent Sparkle (Bottom-Right) -->
+  <circle cx="42" cy="42" r="2.5" fill="#FFFFFF"/>
+  <circle cx="42" cy="42" r="1.2" fill="#F59E0B"/>
+</svg>

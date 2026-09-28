@@ -24,7 +24,7 @@ class CalendarHolidayBanner extends StatelessWidget {
       child: Row(
         children: [
           SvgPicture.asset(
-            AppAssets.holidayStopSvg,
+            AppAssets.marker.holidayStop,
             width: 18,
             height: 18,
           ),
