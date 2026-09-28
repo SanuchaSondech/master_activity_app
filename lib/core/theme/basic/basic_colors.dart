@@ -33,6 +33,9 @@ abstract class BasicColors {
   /// สีข้อความคำใบ้ / Placeholder (#B0A8A0)
   static const Color textHint = Color(0xFFB0A8A0);
 
+  /// สีตัวอักษรสถานะปิดใช้งาน / Disabled (#C7BEB5)
+  static const Color textDisabled = Color(0xFFC7BEB5);
+
   /// สีตัวอักษรแบบจาง (#4A4E69)
   static const Color textMuted = Color(0xFF4A4E69);
 
@@ -90,6 +93,9 @@ abstract class BasicColors {
   /// สีสถานะข้อผิดพลาด / ยกเลิก (แดง #D64545)
   static const Color error = Color(0xFFD64545);
 
+  /// สีอันตราย / ลบข้อมูล (Danger #D64545)
+  static const Color danger = error;
+
   /// สีแดงอ่อน / ไฮไลต์ข้อผิดพลาด (#E57373)
   static const Color errorLight = Color(0xFFE57373);
 
@@ -101,6 +107,16 @@ abstract class BasicColors {
 
   /// สีกรอบการ์ดวันหยุด (#E5DDD3)
   static const Color holidayBorder = Color(0xFFE5DDD3);
+
+  // --- 6. สีปุ่มและการกระทำ (Button Action Colors) ---
+  /// พื้นหลังปุ่มหลัก (Primary Button)
+  static const Color buttonPrimary = terracotta;
+  /// ตัวอักษรบนปุ่มหลัก (Primary Button Text)
+  static const Color buttonPrimaryText = Colors.white;
+  /// พื้นหลังปุ่มรอง (Secondary Button)
+  static const Color buttonSecondary = surfaceLight;
+  /// พื้นหลังปุ่มอันตราย (Danger Button)
+  static const Color buttonDanger = error;
 
   // --- 6. สีการ์ดโพสต์อิทและสีตัวอักษรคู่กัน (Post-it Palette) ---
   /// สีโพสต์อิทสีเหลือง (#FFF3B0 / #FEF9C3)

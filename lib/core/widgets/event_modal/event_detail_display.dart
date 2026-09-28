@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/calendar_event_model.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../../utils/calendar_matrix_helper.dart';
 
 /// 👁️ โหมดแสดงรายละเอียดกิจกรรม (Viewing Mode Component)
@@ -20,6 +21,7 @@ class EventDetailDisplay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final String dateStr = CalendarMatrixHelper.formatThaiShortDate(event.date);
     final isCompleted = event.isCompleted;
     final selectedColor = event.color;
@@ -39,7 +41,7 @@ class EventDetailDisplay extends StatelessWidget {
                   fontFamily: 'Prompt',
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: isCompleted ? const Color(0xFF8D99AE) : const Color(0xFF3D405B),
+                  color: isCompleted ? colors.textSecondary : colors.textPrimary,
                   decoration: isCompleted ? TextDecoration.lineThrough : null,
                   height: 1.3,
                 ),
@@ -47,7 +49,7 @@ class EventDetailDisplay extends StatelessWidget {
             ),
             IconButton(
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded, size: 20, color: Color(0xFF8D99AE)),
+              icon: Icon(Icons.close_rounded, size: 20, color: colors.textSecondary),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
@@ -95,17 +97,17 @@ class EventDetailDisplay extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAF6EE),
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE5DDD3)),
+                  border: Border.all(color: colors.border),
                 ),
                 child: Text(
                   '#${event.category}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Prompt',
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF8D99AE),
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
@@ -119,9 +121,9 @@ class EventDetailDisplay extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAF6EE),
+            color: colors.surface,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE5DDD3)),
+            border: Border.all(color: colors.border),
           ),
           child: Row(
             children: [
@@ -129,11 +131,11 @@ class EventDetailDisplay extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 dateStr,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Prompt',
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF3D405B),
+                  color: colors.textPrimary,
                 ),
               ),
               const Spacer(),
@@ -143,10 +145,10 @@ class EventDetailDisplay extends StatelessWidget {
                 event.isAllDay
                     ? 'ตลอดวัน'
                     : '${event.startTime ?? '09:00'} - ${event.endTime ?? '10:00'}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Prompt',
                   fontSize: 11.5,
-                  color: Color(0xFF3D405B),
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -160,22 +162,22 @@ class EventDetailDisplay extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF6EE),
+              color: colors.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE5DDD3)),
+              border: Border.all(color: colors.border),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.notes_rounded, size: 14, color: Color(0xFF8D99AE)),
+                Icon(Icons.notes_rounded, size: 14, color: colors.textSecondary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     event.description!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Prompt',
                       fontSize: 11.5,
-                      color: Color(0xFF3D405B),
+                      color: colors.textPrimary,
                       height: 1.4,
                     ),
                   ),
@@ -193,20 +195,20 @@ class EventDetailDisplay extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: onEditPressed,
-                icon: const Icon(Icons.edit_outlined, size: 15, color: Color(0xFF3D405B)),
-                label: const Text(
+                icon: Icon(Icons.edit_outlined, size: 15, color: colors.textPrimary),
+                label: Text(
                   'แก้ไข',
                   style: TextStyle(
                     fontFamily: 'Prompt',
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF3D405B),
+                    color: colors.textPrimary,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 9),
-                  backgroundColor: const Color(0xFFFAF6EE),
-                  side: const BorderSide(color: Color(0xFFE5DDD3)),
+                  backgroundColor: colors.surface,
+                  side: BorderSide(color: colors.border),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
               ),
@@ -230,7 +232,7 @@ class EventDetailDisplay extends StatelessWidget {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isCompleted ? const Color(0xFF8D99AE) : const Color(0xFF81B29A),
+                  backgroundColor: isCompleted ? colors.textSecondary : colors.success,
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

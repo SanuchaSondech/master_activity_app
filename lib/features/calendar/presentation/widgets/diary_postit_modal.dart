@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 
@@ -25,6 +25,7 @@ class DiaryPostitModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final String thaiDayName = CalendarMatrixHelper.thaiWeekdaysShort[date.weekday % 7];
     final String thaiMonth = CalendarMatrixHelper.thaiMonths[date.month - 1];
     final int thaiYear = date.year + 543;
@@ -32,10 +33,10 @@ class DiaryPostitModal extends StatelessWidget {
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.78,
-      decoration: const BoxDecoration(
-        color: AppColors.bgLight,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        boxShadow: [
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 16,
@@ -54,21 +55,21 @@ class DiaryPostitModal extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'บันทึก & โพสต์อิท',
                       style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                     Text(
                       formattedDate,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 12,
-                        color: AppColors.textSecondary,
+                        color: colors.textSecondary,
                       ),
                     ),
                   ],
@@ -76,13 +77,13 @@ class DiaryPostitModal extends StatelessWidget {
                 IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded, size: 24),
-                  color: AppColors.textSecondary,
+                  color: colors.textSecondary,
                 ),
               ],
             ),
           ),
 
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: colors.border),
 
           // 📜 เนื้อหาภายใน (โพสต์อิท + ไดอารี่)
           Expanded(
@@ -97,13 +98,13 @@ class DiaryPostitModal extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'โพสต์อิทโน้ตเตือนใจ',
                         style: TextStyle(
                           fontFamily: 'Prompt',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       TextButton.icon(
@@ -111,7 +112,7 @@ class DiaryPostitModal extends StatelessWidget {
                         icon: const Icon(Icons.add_rounded, size: 16),
                         label: const Text('แปะโน้ต', style: TextStyle(fontFamily: 'Prompt', fontSize: 12)),
                         style: TextButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          foregroundColor: colors.primary,
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -128,7 +129,7 @@ class DiaryPostitModal extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.postitYellow, // สีเหลืองโพสต์อิท
+                          color: colors.postitYellow, // สีเหลืองโพสต์อิท
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: const [
                             BoxShadow(
@@ -137,9 +138,9 @@ class DiaryPostitModal extends StatelessWidget {
                               offset: Offset(2, 4),
                             ),
                           ],
-                          border: Border.all(color: AppColors.postitYellowBorder, width: 1),
+                          border: Border.all(color: colors.postitYellowBorder, width: 1),
                         ),
-                        child: const Column(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -148,16 +149,16 @@ class DiaryPostitModal extends StatelessWidget {
                                 fontFamily: 'Prompt',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.postitYellowText,
+                                color: colors.postitYellowText,
                               ),
                             ),
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
                             Text(
                               '• ตรวจสอบกำหนดส่งโปรเจกต์ Master Calendar\n• ดื่มน้ำให้ครบ 2 ลิตร',
                               style: TextStyle(
                                 fontFamily: 'Prompt',
                                 fontSize: 12,
-                                color: AppColors.postitYellowText,
+                                color: colors.postitYellowText,
                                 height: 1.4,
                               ),
                             ),
@@ -186,26 +187,26 @@ class DiaryPostitModal extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'ไดอารี่ประจำวัน',
                         style: TextStyle(
                           fontFamily: 'Prompt',
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                          color: colors.textPrimary,
                         ),
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
-                          color: AppColors.secondary.withValues(alpha: 0.15),
+                          color: colors.secondary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('อารมณ์: ', style: TextStyle(fontFamily: 'Prompt', fontSize: 11, color: Color(0xFF4D7C68))),
-                            Text('😊 สดใส', style: TextStyle(fontFamily: 'Prompt', fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF4D7C68))),
+                            Text('อารมณ์: ', style: TextStyle(fontFamily: 'Prompt', fontSize: 11, color: colors.secondary)),
+                            Text('😊 สดใส', style: TextStyle(fontFamily: 'Prompt', fontSize: 11, fontWeight: FontWeight.bold, color: colors.secondary)),
                           ],
                         ),
                       ),
@@ -219,35 +220,35 @@ class DiaryPostitModal extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
+                      color: colors.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.border, width: 1.2),
+                      border: Border.all(color: colors.border, width: 1.2),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
-                            Icon(Icons.auto_stories_rounded, size: 18, color: AppColors.brassGold),
-                            SizedBox(width: 6),
+                            Icon(Icons.auto_stories_rounded, size: 18, color: colors.brassGold),
+                            const SizedBox(width: 6),
                             Text(
                               'เรื่องราววันนี้...',
                               style: TextStyle(
                                 fontFamily: 'Prompt',
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: colors.textPrimary,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 10),
-                        const Text(
+                        Text(
                           'วันนี้ได้เริ่มปรับปรุงระบบ UI แบบใหม่ เป็น Single-Screen ไม่มี scroll bar กวนใจ ใช้งานด้วยท่าทางแตะและแตะค้างได้อย่างเพลิดเพลิน รู้สึกตื่นเต้นกับดีไซน์ใหม่มาก!',
                           style: TextStyle(
                             fontFamily: 'Prompt',
                             fontSize: 12.5,
-                            color: AppColors.textMuted,
+                            color: colors.textMuted,
                             height: 1.6,
                           ),
                         ),
@@ -259,7 +260,7 @@ class DiaryPostitModal extends StatelessWidget {
                             style: TextStyle(
                               fontFamily: 'Prompt',
                               fontSize: 10,
-                              color: AppColors.textSecondary.withValues(alpha: 0.8),
+                              color: colors.textSecondary.withValues(alpha: 0.8),
                             ),
                           ),
                         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../common/cozy_shake_widget.dart';
 import '../mini_calendar_on_shelf/calendar_shelf.dart';
 import 'calendar_book_selector.dart';
@@ -153,6 +154,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return CozyModalScaffold(
       maxWidth: 390,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
@@ -178,20 +180,20 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  Text(
                     'สร้างกิจกรรมใหม่',
                     style: TextStyle(
                       fontFamily: 'Prompt',
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF3D405B),
+                      color: colors.textPrimary,
                     ),
                   ),
                 ],
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded, size: 20, color: Color(0xFF8D99AE)),
+                icon: Icon(Icons.close_rounded, size: 20, color: colors.textSecondary),
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -205,15 +207,15 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
           TextField(
             controller: _titleController,
             autofocus: true,
-            style: const TextStyle(fontFamily: 'Prompt', fontSize: 14, color: Color(0xFF3D405B), fontWeight: FontWeight.bold),
+            style: TextStyle(fontFamily: 'Prompt', fontSize: 14, color: colors.textPrimary, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
               hintText: 'ชื่อกิจกรรมหรือสิ่งที่ต้องทำ... *',
-              hintStyle: const TextStyle(fontFamily: 'Prompt', fontSize: 13, color: Color(0xFFC7BEB5)),
+              hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 13, color: colors.textDisabled),
               filled: true,
-              fillColor: const Color(0xFFFAF6EE),
+              fillColor: colors.surface,
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5DDD3))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5DDD3))),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.8)),
             ),
           ),
@@ -332,15 +334,15 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
           TextField(
             controller: _descriptionController,
             maxLines: 2,
-            style: const TextStyle(fontFamily: 'Prompt', fontSize: 12, color: Color(0xFF3D405B)),
+            style: TextStyle(fontFamily: 'Prompt', fontSize: 12, color: colors.textPrimary),
             decoration: InputDecoration(
               hintText: '📝 รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
-              hintStyle: const TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: Color(0xFFC7BEB5)),
+              hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: colors.textDisabled),
               filled: true,
-              fillColor: const Color(0xFFFAF6EE),
+              fillColor: colors.surface,
               contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5DDD3))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5DDD3))),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
             ),
           ),
@@ -382,11 +384,11 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                 duration: const Duration(milliseconds: 200),
                 child: Text(
                   '* $_errorMessage',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Prompt',
                     fontSize: 11.5,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFFD64545),
+                    color: colors.danger,
                   ),
                   textAlign: TextAlign.center,
                 ),

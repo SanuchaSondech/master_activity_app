@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/calendar_event_model.dart';
 import '../../models/holiday_model.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../../utils/app_assets.dart';
 import '../../utils/calendar_matrix_helper.dart';
 
@@ -32,15 +33,16 @@ class DayCellWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     Color textColor;
     if (!cell.isCurrentMonth) {
-      textColor = const Color(0xFFC7BEB5);
+      textColor = colors.textDisabled;
     } else if (isSelected) {
-      textColor = const Color(0xFFE07A5F);
+      textColor = colors.accent;
     } else if (holiday != null || isSunday) {
-      textColor = const Color(0xFF8A817C);
+      textColor = colors.textSecondary;
     } else {
-      textColor = const Color(0xFF3D405B);
+      textColor = colors.textPrimary;
     }
 
     final List<CalendarEvent> dayEvents = cell.isCurrentMonth ? events : const [];
@@ -104,7 +106,7 @@ class DayCellWidget extends StatelessWidget {
       slot4 = Container(
         padding: const EdgeInsets.symmetric(horizontal: 3.5, vertical: 1.0),
         decoration: BoxDecoration(
-          color: const Color(0xFFE07A5F),
+          color: colors.accent,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(color: Colors.white, width: 0.8),
         ),
@@ -125,8 +127,8 @@ class DayCellWidget extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        splashColor: const Color(0xFFE07A5F).withValues(alpha: 0.2),
-        highlightColor: const Color(0xFFE07A5F).withValues(alpha: 0.1),
+        splashColor: colors.accent.withValues(alpha: 0.2),
+        highlightColor: colors.accent.withValues(alpha: 0.1),
         onTap: onTap,
         onLongPress: onLongPress,
         child: Container(
@@ -174,11 +176,11 @@ class DayCellWidget extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1.0),
                   decoration: BoxDecoration(
                     color: isToday
-                        ? const Color(0xFFE07A5F)
-                        : const Color(0xFFFFFDF7).withValues(alpha: 0.94),
+                        ? colors.accent
+                        : colors.surface.withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: const Color(0xFFFFFDF7),
+                      color: colors.surface,
                       width: 2.0,
                     ),
                   ),

@@ -5,6 +5,9 @@ import '../atmospheres/sky_blue_theme.dart';
 import '../atmospheres/terracotta_theme.dart';
 import '../app_text_styles.dart';
 import '../basic/basic_colors.dart';
+import '../builtin/basic_dark_colors.dart';
+import '../builtin/basic_light_colors.dart';
+import 'app_theme_colors_extension.dart';
 
 /// 🏰 คลาสแม่ของธีมบรรยากาศทั่วทั้งแอปพลิเคชัน (Base Abstract App Atmosphere Theme)
 /// ใช้การสืบทอด (Inheritance) เพื่อบังคับให้ธีมใหม่ทุกธีมต้องประกาศตัวแปรสำคัญครบถ้วน 100%
@@ -158,6 +161,9 @@ abstract class AppAtmosphereTheme {
           labelLarge: AppTextStyles.labelButton.copyWith(color: Colors.white),
           bodySmall: AppTextStyles.caption.copyWith(color: Colors.white60),
         ),
+        extensions: const [
+          AppThemeColorsExtension(BasicDarkColors()),
+        ],
       );
     }
 
@@ -194,6 +200,9 @@ abstract class AppAtmosphereTheme {
         labelLarge: AppTextStyles.labelButton,
         bodySmall: AppTextStyles.caption,
       ),
+      extensions: const [
+        AppThemeColorsExtension(BasicLightColors()),
+      ],
     );
   }
 

@@ -150,7 +150,7 @@ flowchart LR
 
 ## 3. 🟡 ปัญหาระดับ Medium — แก้ในรอบถัดไป {#3-medium}
 
-### 3.1 Hardcoded Colors ทั่วทั้งโปรเจกต์ (TECH-DEBT-01)
+### 3.1 ✅ [DONE - Phase 4] Hardcoded Colors ทั่วทั้งโปรเจกต์ (TECH-DEBT-01)
 
 > **ไฟล์ที่พบ:** ~15 ไฟล์ใน `core/widgets/` และ `features/calendar/presentation/widgets/`
 
@@ -887,17 +887,17 @@ Container(color: context.appColors.woodDark)
 
 ### 7.5 Migration Steps — ขั้นตอนย้ายจากระบบเก่าสู่ระบบใหม่
 
-| ขั้นตอน | งาน | ผลกระทบ |
+| ขั้นตอน | งาน | สถานะ |
 |---|---|---|
-| **M-1** | สร้าง `AppThemeColors` abstract class ครบทุก token | ไม่กระทบโค้ดเก่า (เพิ่มไฟล์ใหม่) |
-| **M-2** | สร้าง `BasicLightColors` + `BasicDarkColors` extends `AppThemeColors` (ค่าสีเหมือน `BasicColors` เดิม) | ไม่กระทบโค้ดเก่า |
-| **M-3** | สร้าง `AppThemeBundle`, `ThemeRegistry`, `JsonThemeLoader` | ไม่กระทบโค้ดเก่า |
-| **M-4** | สร้าง providers ใหม่ (`appThemeColorsProvider`, `themeModeProvider`) | ไม่กระทบโค้ดเก่า |
-| **M-5** | สร้าง `basic.json` template + โฟลเดอร์ `assets/themes/` | ทดสอบ JSON loader |
-| **M-6** | **Find & Replace ทั้งโปรเจกต์:** `AppColors.xxx` → `colors.xxx` (ทำทีละไฟล์) | ⚠️ กระทบทุก Widget ที่ใช้สี |
-| **M-7** | ลบ `BasicColors` static class + `AppColors` typedef + `castle_theme.dart` alias | 🔴 Breaking — ทำหลังสุด |
-| **M-8** | ย้าย presets ออกจาก `AppAtmosphereTheme` → `ThemeRegistry` (ตัด circular dependency) | แก้ปัญหา OCP |
-| **M-9** | เพิ่ม persistence (SharedPreferences) ใน `theme_provider` | ธีม + โหมดไม่หายเมื่อปิดแอป |
+| **M-1** | สร้าง `AppThemeColors` abstract class ครบทุก token | ✅ DONE (Phase 4) |
+| **M-2** | สร้าง `BasicLightColors` + `BasicDarkColors` extends `AppThemeColors` (ค่าสีเหมือน `BasicColors` เดิม) | ✅ DONE (Phase 4) |
+| **M-3** | สร้าง `AppThemeBundle`, `ThemeRegistry`, `JsonThemeLoader` | ✅ DONE (Phase 4) |
+| **M-4** | สร้าง providers ใหม่ (`appThemeColorsProvider`, `themeModeProvider`) | ✅ DONE (Phase 4) |
+| **M-5** | สร้าง `basic.json` template + โฟลเดอร์ `assets/themes/` | ✅ DONE (Phase 4) |
+| **M-6** | **Find & Replace ทั้งโปรเจกต์:** `AppColors.xxx` → `context.colors.xxx` | ✅ DONE (Phase 4 Core & Calendar) |
+| **M-7** | ลบ `BasicColors` static class + `AppColors` typedef + `castle_theme.dart` alias | ⏳ Reserved for Final Cleanup |
+| **M-8** | ย้าย presets ออกจาก `AppAtmosphereTheme` → `ThemeRegistry` (ตัด circular dependency) | ✅ DONE (Phase 4) |
+| **M-9** | เพิ่ม persistence (SharedPreferences) ใน `theme_provider` | ✅ DONE (Phase 4) |
 
 > [!CAUTION]
 > **M-6 คือขั้นตอนที่เปลี่ยนแปลงมากที่สุด** — ต้อง Replace `AppColors.xxx` ในไฟล์ ~40+ ไฟล์

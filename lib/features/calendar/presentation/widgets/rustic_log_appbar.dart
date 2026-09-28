@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/utils/app_assets.dart';
 
 /// 🪵 Custom AppBar สไตล์ Storybook / ขอนไม้ธรรมชาติ (Rustic Timber Log Beam)
@@ -133,6 +133,7 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     const double toolbarHeight = 64.0;
     const double logBeamHeight = 52.0;
     const double topOffset = (toolbarHeight - logBeamHeight) / 2; // 6.0
@@ -155,23 +156,23 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
               Container(
                 height: logBeamHeight,
                 decoration: BoxDecoration(
-                  color: AppColors.woodWarm,
+                  color: colors.woodWarm,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: AppColors.woodDark,
+                    color: colors.woodDark,
                     width: 2.5,
                   ),
-                  boxShadow: const [
+                  boxShadow: [
                     // เส้นไฮไลท์ขอบบนภายใน
-                    BoxShadow(
+                    const BoxShadow(
                       color: Color(0x66FFFFFF),
                       offset: Offset(0, 1.5),
                       blurRadius: 0,
                     ),
                     // เงาขอบล่างตามสไตล์ Storybook Cartoony
                     BoxShadow(
-                      color: AppColors.woodDark,
-                      offset: Offset(0, 3.5),
+                      color: colors.woodDark,
+                      offset: const Offset(0, 3.5),
                       blurRadius: 0,
                     ),
                   ],
@@ -239,24 +240,24 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
                                 width: 34,
                                 height: 34,
                                 decoration: BoxDecoration(
-                                  color: AppColors.wallPaper,
+                                  color: colors.wallPaper,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: AppColors.woodDark,
+                                    color: colors.woodDark,
                                     width: 2.0,
                                   ),
-                                  boxShadow: const [
+                                  boxShadow: [
                                     BoxShadow(
-                                      color: AppColors.woodDark,
-                                      offset: Offset(0, 2.0),
+                                      color: colors.woodDark,
+                                      offset: const Offset(0, 2.0),
                                       blurRadius: 0,
                                     ),
                                   ],
                                 ),
-                                child: const Center(
+                                child: Center(
                                   child: Icon(
                                     Icons.person_rounded,
-                                    color: AppColors.woodDark,
+                                    color: colors.woodDark,
                                     size: 18,
                                   ),
                                 ),
@@ -355,9 +356,9 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: AppColors.woodDark, width: 1.2),
-                                boxShadow: const [
-                                  BoxShadow(color: AppColors.woodDark, offset: Offset(0, 1.5)),
+                                border: Border.all(color: colors.woodDark, width: 1.2),
+                                boxShadow: [
+                                  BoxShadow(color: colors.woodDark, offset: const Offset(0, 1.5)),
                                 ],
                               ),
                               child: Text(
@@ -365,7 +366,7 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
                                 style: GoogleFonts.prompt(
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.terracotta,
+                                  color: colors.primary,
                                 ),
                               ),
                             ),

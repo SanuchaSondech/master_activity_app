@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../widgets/calendar_workspace_viewport.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../widgets/rustic_log_appbar.dart';
@@ -24,6 +24,7 @@ class CalendarScreen extends ConsumerWidget {
 
   void _showProfileModal(BuildContext context, WidgetRef ref) {
     HapticFeedback.lightImpact();
+    final colors = context.colors;
     final user = ref.read(currentUserProvider);
     final email = user?.email ?? 'ผู้ใช้งานทั่วไป';
 
@@ -35,9 +36,9 @@ class CalendarScreen extends ConsumerWidget {
           margin: const EdgeInsets.all(16),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
           decoration: BoxDecoration(
-            color: AppColors.butterToast,
+            color: colors.butterToast,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.woodDark, width: 2.5),
+            border: Border.all(color: colors.woodDark, width: 2.5),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x333D271D),
@@ -54,14 +55,14 @@ class CalendarScreen extends ConsumerWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: AppColors.brassGold,
+                  color: colors.brassGold,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.woodDark, width: 2),
+                  border: Border.all(color: colors.woodDark, width: 2),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.person_rounded,
                   size: 36,
-                  color: AppColors.woodDark,
+                  color: colors.woodDark,
                 ),
               ),
               const SizedBox(height: 12),
@@ -70,7 +71,7 @@ class CalendarScreen extends ConsumerWidget {
                 style: GoogleFonts.itim(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.woodDark,
+                  color: colors.woodDark,
                 ),
               ),
               const SizedBox(height: 4),
@@ -79,22 +80,22 @@ class CalendarScreen extends ConsumerWidget {
                 style: GoogleFonts.prompt(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.woodDark.withValues(alpha: 0.8),
+                  color: colors.woodDark.withValues(alpha: 0.8),
                 ),
               ),
               const SizedBox(height: 20),
-              const Divider(color: AppColors.border, thickness: 1.5),
+              Divider(color: colors.border, thickness: 1.5),
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.terracotta,
-                    foregroundColor: Colors.white,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.buttonPrimaryText,
                     elevation: 2,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: AppColors.woodDark, width: 1.5),
+                      side: BorderSide(color: colors.woodDark, width: 1.5),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -123,8 +124,9 @@ class CalendarScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.bgLight, // สีพื้นหลังโทนครีมอบอุ่น (#FFFDF7)
+      backgroundColor: colors.background, // สีพื้นหลังโทนครีมอบอุ่น (#FFFDF7)
       appBar: RusticLogAppBar(
         onProfileTap: () => _showProfileModal(context, ref),
       ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../models/calendar_event_model.dart';
 import '../../models/focus_canvas_element_model.dart';
 import '../../models/holiday_model.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../../utils/calendar_matrix_helper.dart';
 import 'calendar_diary_focus_view.dart';
 import 'calendar_header.dart';
@@ -195,14 +196,15 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
     final int todayHash = CalendarMatrixHelper.toDateHash(DateTime.now());
     final int selectedHash = CalendarMatrixHelper.toDateHash(widget.selectedDate);
     final Map<int, Holiday> effectiveHolidayMap = widget.holidayMap ?? const {};
+    final colors = context.colors;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         return Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFDF7),
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5DDD3), width: 1.5),
+            border: Border.all(color: colors.border, width: 1.5),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A000000),
@@ -229,7 +231,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
                   center: _revealCenter,
                   child: Container(
                     height: _measuredMatrixHeight,
-                    color: const Color(0xFFFFFDF7),
+                    color: colors.surface,
                     child: CalendarDiaryFocusView(
                       key: widget.focusCanvasKey,
                       date: _diaryDate!,
@@ -257,6 +259,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
     required int selectedHash,
     required Map<int, Holiday> holidayMap,
   }) {
+    final colors = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
       child: Column(
@@ -279,10 +282,10 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
               final isSunday = (index == 0);
               final isSaturday = (index == 6);
               final textColor = isSunday
-                  ? const Color(0xFF8A817C)
+                  ? colors.textSecondary
                   : isSaturday
-                      ? const Color(0xFFE07A5F)
-                      : const Color(0xFF8D99AE);
+                      ? colors.accent
+                      : colors.textSecondary;
 
               return Expanded(
                 child: Center(
@@ -301,7 +304,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
           ),
 
           const SizedBox(height: 3),
-          const Divider(height: 1, color: Color(0xFFF0ECE3)),
+          Divider(height: 1, color: colors.border),
           const SizedBox(height: 3),
 
           // 📐 3. ตาราง Matrix 6 แถว x 7 คอลัมน์ พร้อมกรอบเลือกเลเยอร์บนสุด

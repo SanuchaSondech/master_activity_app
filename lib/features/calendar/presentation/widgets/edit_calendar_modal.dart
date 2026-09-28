@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_style.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 
@@ -106,37 +107,38 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
   }
 
   void _handleDelete() {
+    final colors = context.colors;
     showDialog(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: AppColors.bgLight,
+        backgroundColor: colors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: colors.border),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.delete_outline_rounded, color: AppColors.error, size: 22),
-            SizedBox(width: 8),
+            Icon(Icons.delete_outline_rounded, color: colors.danger, size: 22),
+            const SizedBox(width: 8),
             Text(
               'ลบปฏิทินเล่มนี้?',
               style: TextStyle(
                 fontFamily: 'Prompt',
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
               ),
             ),
           ],
         ),
         content: Text(
           'คุณต้องการลบ "${widget.item.title}" ออกจากหิ้งใช่หรือไม่? กิจกรรมที่ผูกอยู่กับปฏิทินเล่มนี้จะถูกลบไปด้วย',
-          style: const TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: AppColors.textSecondary),
+          style: TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: colors.textSecondary),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: const Text('ยกเลิก', style: TextStyle(fontFamily: 'Prompt', color: AppColors.textSecondary)),
+            child: Text('ยกเลิก', style: TextStyle(fontFamily: 'Prompt', color: colors.textSecondary)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -145,7 +147,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
               widget.onDelete?.call();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor: colors.danger,
               elevation: 0,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -158,6 +160,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final bool isEditMode = widget.onDelete != null;
 
     return Padding(
@@ -165,10 +168,10 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.bgLight,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [
+        decoration: BoxDecoration(
+          color: colors.background,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: const [
             BoxShadow(
               color: Colors.black26,
               blurRadius: 12,
@@ -189,7 +192,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 onDelete: isEditMode ? _handleDelete : null,
               ),
 
-              const Divider(height: 1, color: AppColors.border),
+              Divider(height: 1, color: colors.border),
               const SizedBox(height: 14),
 
               // 🖼️ 2. Live Preview ปฏิทินจิ๋ว พร้อมปุ่ม < > สลับลำดับในโหมดแก้ไข
@@ -209,13 +212,13 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
               const SizedBox(height: 16),
 
               // 🏷️ 3. ช่องกรอกชื่อปฏิทิน
-              const Text(
+              Text(
                 'ชื่อปฏิทิน',
                 style: TextStyle(
                   fontFamily: 'Prompt',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -225,21 +228,21 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'กรุณาใส่ชื่อปฏิทินของคุณ',
-                  hintStyle: const TextStyle(fontFamily: 'Prompt', color: AppColors.textHint, fontSize: 13),
+                  hintStyle: TextStyle(fontFamily: 'Prompt', color: colors.textHint, fontSize: 13),
                   filled: true,
-                  fillColor: AppColors.surfaceLight,
+                  fillColor: colors.surface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border, width: 1),
+                    borderSide: BorderSide(color: colors.border, width: 1),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.border, width: 1),
+                    borderSide: BorderSide(color: colors.border, width: 1),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+                    borderSide: BorderSide(color: colors.primary, width: 1.5),
                   ),
                 ),
               ),
@@ -269,8 +272,8 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 child: ElevatedButton(
                   onPressed: _handleSave,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.buttonPrimaryText,
                     elevation: 0,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),

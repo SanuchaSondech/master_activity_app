@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/base/app_theme_colors_extension.dart';
+
 /// 🏷️ ชิ้นส่วน Cozy Optional Action Chip แบบเลือกได้/ปิดได้
 /// สกัดออกมาใช้ร่วมกันระหว่าง EventEditForm และ CreateTodoForm
 class CozyOptionalChip extends StatelessWidget {
@@ -18,16 +20,17 @@ class CozyOptionalChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: isActive ? primaryColor.withValues(alpha: 0.12) : const Color(0xFFFAF6EE),
+          color: isActive ? primaryColor.withValues(alpha: 0.12) : colors.surface,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: isActive ? primaryColor : const Color(0xFFE5DDD3),
+            color: isActive ? primaryColor : colors.border,
             width: 1.0,
           ),
         ),
@@ -37,7 +40,7 @@ class CozyOptionalChip extends StatelessWidget {
             fontFamily: 'Prompt',
             fontSize: 10.5,
             fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-            color: isActive ? primaryColor : const Color(0xFF8D99AE),
+            color: isActive ? primaryColor : colors.textSecondary,
           ),
         ),
       ),

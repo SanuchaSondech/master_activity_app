@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../mini_calendar_on_shelf/calendar_shelf.dart';
 import 'cozy_modal_scaffold.dart';
 import 'event_detail_display.dart';
@@ -97,6 +98,7 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
     widget.onToggleComplete(updated);
 
     final messenger = ScaffoldMessenger.of(context);
+    final colors = context.colors;
     Navigator.of(context).pop();
 
     messenger.showSnackBar(
@@ -115,7 +117,7 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
             ),
           ],
         ),
-        backgroundColor: newStatus ? const Color(0xFF81B29A) : const Color(0xFF3D405B),
+        backgroundColor: newStatus ? colors.buttonPrimary : colors.textPrimary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),

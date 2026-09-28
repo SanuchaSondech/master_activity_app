@@ -47,6 +47,7 @@ dependencies:
   sqflite: ^2.4.3
   path: ^1.9.1
   font_awesome_flutter: ^11.0.0
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:
@@ -80,6 +81,7 @@ flutter:
     - assets/svg/pins/
     - assets/svg/stickers/
     - assets/svg/appbar/
+    - assets/themes/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

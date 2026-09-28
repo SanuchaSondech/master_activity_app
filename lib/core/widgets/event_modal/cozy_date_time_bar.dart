@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 import '../../utils/app_date_time_picker.dart';
 import '../../utils/calendar_matrix_helper.dart';
 
@@ -90,14 +91,15 @@ class CozyDateTimeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final String dateStr = CalendarMatrixHelper.formatThaiShortDate(date);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF6EE),
+        color: colors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5DDD3)),
+        border: Border.all(color: colors.border),
       ),
       child: Column(
         children: [
@@ -109,9 +111,9 @@ class CozyDateTimeBar extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: colors.background,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFE5DDD3)),
+                    border: Border.all(color: colors.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -120,11 +122,11 @@ class CozyDateTimeBar extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         dateStr,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'Prompt',
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D405B),
+                          color: colors.textPrimary,
                         ),
                       ),
                     ],
@@ -143,7 +145,7 @@ class CozyDateTimeBar extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 11,
-                        color: isAllDay ? primaryColor : const Color(0xFF8D99AE),
+                        color: isAllDay ? primaryColor : colors.textSecondary,
                         fontWeight: isAllDay ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
@@ -156,12 +158,12 @@ class CozyDateTimeBar extends StatelessWidget {
                         activeThumbColor: primaryColor,
                         activeTrackColor: primaryColor.withValues(alpha: 0.35),
                         inactiveThumbColor: Colors.white,
-                        inactiveTrackColor: const Color(0xFFE5DDD3),
+                        inactiveTrackColor: colors.border,
                         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
                           if (states.contains(WidgetState.selected)) {
                             return Colors.transparent;
                           }
-                          return const Color(0xFFDDD5C7);
+                          return colors.border;
                         }),
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -184,41 +186,41 @@ class CozyDateTimeBar extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.background,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFE5DDD3)),
+                      border: Border.all(color: colors.border),
                     ),
                     child: Text(
                       _formatTime(startTime),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF3D405B),
+                        color: colors.textPrimary,
                       ),
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6),
-                  child: Text('-', style: TextStyle(color: Color(0xFF8D99AE), fontWeight: FontWeight.bold)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Text('-', style: TextStyle(color: colors.textSecondary, fontWeight: FontWeight.bold)),
                 ),
                 GestureDetector(
                   onTap: () => _pickEndTime(context),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: colors.background,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFE5DDD3)),
+                      border: Border.all(color: colors.border),
                     ),
                     child: Text(
                       _formatTime(endTime),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF3D405B),
+                        color: colors.textPrimary,
                       ),
                     ),
                   ),
@@ -226,10 +228,10 @@ class CozyDateTimeBar extends StatelessWidget {
                 const Spacer(),
                 Text(
                   _calculateDurationString(startTime, endTime),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Prompt',
                     fontSize: 10.5,
-                    color: Color(0xFF8D99AE),
+                    color: colors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

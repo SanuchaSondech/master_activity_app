@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/calendar_details/calendar_details.dart';
 import '../../../../core/widgets/common/cozy_loading_shimmer.dart';
@@ -99,13 +99,14 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     await ref.read(calendarRepositoryProvider).deleteEvent(event);
     ref.read(eventStoreRevisionProvider.notifier).state++;
     if (mounted) {
+      final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
             'ลบกิจกรรม "${event.title}" เรียบร้อย 🗑️',
             style: const TextStyle(fontFamily: 'Prompt', fontSize: 13),
           ),
-          backgroundColor: AppColors.error,
+          backgroundColor: colors.danger,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 2),
@@ -161,12 +162,13 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     final String formattedDate = 'วัน$thaiDayNameที่ ${widget.selectedDate.day} $thaiMonth $thaiYear';
 
     final eventsAsync = ref.watch(calendarEventsProvider(widget.selectedDate));
+    final colors = context.colors;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.bgLight,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(color: colors.border, width: 1.5),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -219,7 +221,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                   width: 38,
                   height: 4.5,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: colors.border,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -237,7 +239,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
           ),
 
           const SizedBox(height: 8),
-          const Divider(height: 1, color: AppColors.divider),
+          Divider(height: 1, color: colors.border),
           const SizedBox(height: 8),
 
           if (_holiday != null) ...[

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/base/app_theme_colors_extension.dart';
+
 /// 📚 แถบเลือกเล่มปฏิทินแบบแนวนอน (Reusable Calendar Book Selector)
 /// ใช้ร่วมกันระหว่าง EventEditForm, CreateTodoForm, และ Event Modal อื่นๆ
 class CalendarBookSelector extends StatelessWidget {
@@ -17,18 +19,19 @@ class CalendarBookSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (books.isEmpty) return const SizedBox.shrink();
+    final colors = context.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           'หมวดหมู่ปฏิทิน',
           style: TextStyle(
             fontFamily: 'Prompt',
             fontSize: 11.5,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF3D405B),
+            color: colors.textPrimary,
           ),
         ),
         const SizedBox(height: 5),
@@ -42,7 +45,7 @@ class CalendarBookSelector extends StatelessWidget {
             itemBuilder: (context, index) {
               final book = books[index];
               final isSelected = (selectedIndex == index);
-              final Color bColor = book['color'] as Color? ?? const Color(0xFFE07A5F);
+              final Color bColor = book['color'] as Color? ?? colors.primary;
               final String title = book['title'] as String? ?? 'ปฏิทิน';
 
               return GestureDetector(
@@ -51,10 +54,10 @@ class CalendarBookSelector extends StatelessWidget {
                   duration: const Duration(milliseconds: 150),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isSelected ? bColor : const Color(0xFFFAF6EE),
+                    color: isSelected ? bColor : colors.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: isSelected ? bColor : const Color(0xFFE5DDD3),
+                      color: isSelected ? bColor : colors.border,
                     ),
                     boxShadow: isSelected
                         ? [
@@ -73,7 +76,7 @@ class CalendarBookSelector extends StatelessWidget {
                         fontFamily: 'Prompt',
                         fontSize: 11,
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected ? Colors.white : const Color(0xFF3D405B),
+                        color: isSelected ? Colors.white : colors.textPrimary,
                       ),
                     ),
                   ),

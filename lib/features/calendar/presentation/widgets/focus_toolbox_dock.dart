@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/focus_toolbox/focus_toolbox.dart';
 
 /// 🧰 คอมโพเนนต์ถาดเครื่องมือโฟกัสส่วนล่าง (Contextual Toolbox Dock)
@@ -92,6 +92,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
 
   bool _checkQuota() {
     if (widget.currentElementCount >= widget.maxQuota) {
+      final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -99,7 +100,7 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
             style: const TextStyle(fontFamily: 'Prompt', fontSize: 12),
           ),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.primary,
+          backgroundColor: colors.accent,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           duration: const Duration(seconds: 2),
         ),
@@ -111,16 +112,17 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final bool showTrashMode = widget.isDragging || widget.isDropTargetActive;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.bgLight,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: showTrashMode
-              ? (widget.isDropTargetActive ? AppColors.error : AppColors.errorLight)
-              : AppColors.border,
+              ? (widget.isDropTargetActive ? colors.danger : colors.danger.withValues(alpha: 0.5))
+              : colors.border,
           width: showTrashMode ? 2.0 : 1.5,
         ),
         boxShadow: [
