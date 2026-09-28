@@ -20,6 +20,7 @@ class CoreMasterCalendar extends StatefulWidget {
   final DateTime focusedMonth;                      // เดือนที่กำลังดู
   final DateTime selectedDate;                     // วันที่กำลังเลือก (Focus)
   final List<Holiday> holidays;                    // รายการวันหยุด
+  final Map<int, Holiday>? holidayMap;             // Holiday Map Cache สำหรับ O(1) Lookup
   final VoidCallback onPreviousMonth;              // คำสั่งเมื่อกด <
   final VoidCallback onNextMonth;                  // คำสั่งเมื่อกด >
   final VoidCallback onToday;                      // คำสั่งเมื่อกด Today
@@ -43,6 +44,7 @@ class CoreMasterCalendar extends StatefulWidget {
     required this.focusedMonth,
     required this.selectedDate,
     this.holidays = const [],
+    this.holidayMap,
     required this.onPreviousMonth,
     required this.onNextMonth,
     required this.onToday,
@@ -193,7 +195,8 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
 
     final int todayHash = CalendarMatrixHelper.toDateHash(DateTime.now());
     final int selectedHash = CalendarMatrixHelper.toDateHash(widget.selectedDate);
-    final Map<int, Holiday> holidayMap = HolidayService.instance.getHolidayHashMap(widget.focusedMonth.year);
+    final Map<int, Holiday> effectiveHolidayMap = widget.holidayMap ??
+        HolidayService.instance.getHolidayHashMap(widget.focusedMonth.year);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -218,7 +221,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
                 cells: cells,
                 todayHash: todayHash,
                 selectedHash: selectedHash,
-                holidayMap: holidayMap,
+                holidayMap: effectiveHolidayMap,
               ),
 
               // 📖 ชั้นที่ 2: Focus Mode ขยายวงกลมทึบด้วย CircularRevealTransition

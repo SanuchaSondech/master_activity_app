@@ -9,6 +9,7 @@ import 'cozy_color_palette_picker.dart';
 import 'cozy_date_time_bar.dart';
 import 'cozy_icon_picker.dart';
 import 'cozy_modal_scaffold.dart';
+import 'cozy_optional_chip.dart';
 import 'cozy_tag_selector.dart';
 
 /// 📝 ฟอร์มสำเร็จรูปสำหรับสร้าง Todo / กิจกรรมใหม่ (Core Reusable Form)
@@ -260,25 +261,28 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
             spacing: 6,
             runSpacing: 4,
             children: [
-              _buildOptionalChip(
+              CozyOptionalChip(
                 label: _selectedCategory != null ? '#$_selectedCategory' : '+ หมวดหมู่ย่อย',
                 isActive: _showTagPicker || _selectedCategory != null,
+                primaryColor: _selectedColor,
                 onTap: () {
                   _clearError();
                   setState(() => _showTagPicker = !_showTagPicker);
                 },
               ),
-              _buildOptionalChip(
+              CozyOptionalChip(
                 label: '✨ ${_selectedIcon ?? 'ไอคอน'}',
                 isActive: _showIconPicker,
+                primaryColor: _selectedColor,
                 onTap: () {
                   _clearError();
                   setState(() => _showIconPicker = !_showIconPicker);
                 },
               ),
-              _buildOptionalChip(
+              CozyOptionalChip(
                 label: '🎨 สี',
                 isActive: _showColorPicker,
+                primaryColor: _selectedColor,
                 onTap: () {
                   _clearError();
                   setState(() => _showColorPicker = !_showColorPicker);
@@ -390,37 +394,6 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _buildOptionalChip({
-    required String label,
-    required bool isActive,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: isActive ? _selectedColor.withValues(alpha: 0.12) : const Color(0xFFFAF6EE),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isActive ? _selectedColor : const Color(0xFFE5DDD3),
-            width: 1.0,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Prompt',
-            fontSize: 10.5,
-            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-            color: isActive ? _selectedColor : const Color(0xFF8D99AE),
-          ),
-        ),
       ),
     );
   }
