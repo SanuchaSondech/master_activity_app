@@ -152,7 +152,7 @@
 
 ### 📌 Task 1.4: แยก Abstract Contract ของ `AuthRepository`
 
-- [ ] **1.4.1 แยก Domain Contract กับ Supabase Implementation**
+- [x] **1.4.1 แยก Domain Contract กับ Supabase Implementation**
   - **ไฟล์ปัจจุบัน:** [lib/features/auth/domain/repositories/auth_repository.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/domain/repositories/auth_repository.dart)
   - **ไฟล์เป้าหมายใหม่:** [lib/features/auth/data/repositories/auth_repository_impl.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/data/repositories/auth_repository_impl.dart)
   - **สิ่งที่ต้องทำ:**

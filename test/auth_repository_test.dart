@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:master_activity_app/features/auth/data/datasources/auth_remote_datasource.dart';
-import 'package:master_activity_app/features/auth/domain/repositories/auth_repository.dart';
+import 'package:master_activity_app/features/auth/data/repositories/auth_repository_impl.dart';
 
 class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   bool failWithNotConfirmed = false;
