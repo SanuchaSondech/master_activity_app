@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../utils/color_utils.dart';
+import '../../utils/color_utils.dart';
 
 /// 🐱 คลาสเก็บโทเค็นของน้องแมวประจำแต่ละธีม
 class CatMascotTokens {

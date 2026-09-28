@@ -7,19 +7,19 @@ void main() {
     test('ColorUtils.parse parses 6-digit hex string with #', () {
       final color = ColorUtils.parse('#E07A5F');
       expect(color, isNotNull);
-      expect(color!.toARGB32(), 0xFFE07A5F);
+      expect(color.toARGB32(), 0xFFE07A5F);
     });
 
     test('ColorUtils.parse parses 8-digit hex string with #', () {
       final color = ColorUtils.parse('#80E07A5F');
       expect(color, isNotNull);
-      expect(color!.toARGB32(), 0x80E07A5F);
+      expect(color.toARGB32(), 0x80E07A5F);
     });
 
     test('ColorUtils.parse parses int value directly', () {
       final color = ColorUtils.parse(0xFF112233);
       expect(color, isNotNull);
-      expect(color!.toARGB32(), 0xFF112233);
+      expect(color.toARGB32(), 0xFF112233);
     });
 
     test('ColorUtils.parse returns fallback on null or invalid input', () {

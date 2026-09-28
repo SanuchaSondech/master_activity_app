@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 
 /// 📖 Cozy Storybook Alert & Action Dialog
 /// สกัดออกมาจาก LoginView / ResetPasswordView เพื่อความเป็น Composable Reusable Dialog
@@ -46,15 +46,16 @@ class StorybookDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       child: Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: AppColors.butterToast,
+          color: colors.butterToast,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.woodDark, width: 2.5),
+          border: Border.all(color: colors.woodDark, width: 2.5),
           boxShadow: const [
             BoxShadow(
               color: Color(0x333D271D),
@@ -72,7 +73,7 @@ class StorybookDialog extends StatelessWidget {
               style: GoogleFonts.itim(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: AppColors.woodDark,
+                color: colors.woodDark,
               ),
             ),
             const SizedBox(height: 12),
@@ -82,7 +83,7 @@ class StorybookDialog extends StatelessWidget {
               style: GoogleFonts.prompt(
                 fontSize: 13.5,
                 height: 1.5,
-                color: AppColors.woodDark,
+                color: colors.woodDark,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -93,7 +94,7 @@ class StorybookDialog extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.woodDark, width: 1.5),
+                        side: BorderSide(color: colors.woodDark, width: 1.5),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -106,7 +107,7 @@ class StorybookDialog extends StatelessWidget {
                       child: Text(
                         secondaryLabel!,
                         style: GoogleFonts.prompt(
-                          color: AppColors.woodDark,
+                          color: colors.woodDark,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -118,12 +119,12 @@ class StorybookDialog extends StatelessWidget {
                 Expanded(
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.terracotta,
+                      backgroundColor: colors.primary,
                       foregroundColor: Colors.white,
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: AppColors.woodDark, width: 1.5),
+                        side: BorderSide(color: colors.woodDark, width: 1.5),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),

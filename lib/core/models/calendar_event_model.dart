@@ -137,7 +137,7 @@ class CalendarEvent {
       calendarName: resolveCalendarName(),
       category: map['category'] as String?,
       icon: map['icon'] as String?,
-      color: ColorUtils.parse(map['color'], fallback: const Color(0xFFE07A5F))!,
+      color: ColorUtils.parse(map['color'], fallback: const Color(0xFFE07A5F)),
       title: (map['title'] ?? '').toString(),
       description: map['description'] as String?,
       date: parseDate(map['event_date'] ?? map['date']),

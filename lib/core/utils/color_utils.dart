@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 abstract class ColorUtils {
   /// แปลงค่า String hex, int หรือ null ให้เป็น Color Object
-  static Color? parse(dynamic val, {Color? fallback}) {
+  static Color parse(dynamic val, {Color fallback = const Color(0xFF3D405B)}) {
     if (val == null) return fallback;
     if (val is int) return Color(val);
     if (val is String) {

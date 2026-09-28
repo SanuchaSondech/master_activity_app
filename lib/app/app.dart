@@ -13,15 +13,16 @@ class MasterActivityApp extends ConsumerWidget {
     // ดึงการตั้งค่า GoRouter จาก Riverpod
     final router = ref.watch(routerProvider);
 
-    // 🎨 ติดตามธีมบรรยากาศปัจจุบันของทั้งแอปพลิเคชัน (Terracotta, Sage, Sky-Blue ฯลฯ)
-    final activeAtmosphere = ref.watch(atmosphereThemeProvider);
+    // 🎨 ติดตามชุด Theme Bundle และ ThemeMode ปัจจุบันของแอปพลิเคชัน (Reactive Dynamic Theme & Light/Dark)
+    final themeBundle = ref.watch(currentThemeBundleProvider);
+    final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: 'Master Activity App',
       debugShowCheckedModeBanner: false,
-      theme: activeAtmosphere.toThemeData(isDark: false), // ธีมสว่างตามบรรยากาศที่เลือก
-      darkTheme: activeAtmosphere.toThemeData(isDark: true), // ธีมมืดตามบรรยากาศที่เลือก
-      themeMode: ThemeMode.system, // ปรับตามโหมดของระบบอุปกรณ์
+      theme: themeBundle.toThemeData(isDark: false), // ธีมสว่างตามที่เลือก
+      darkTheme: themeBundle.toThemeData(isDark: true), // ธีมมืดตามที่เลือก
+      themeMode: themeMode, // โหมดแสงสว่างที่บันทึกค่าไว้ (Light / Dark / System)
       routerConfig: router,
 
       // 🇹🇭 ระบบรองรับภาษาไทยมาตรฐาน (Thai Localization & 24h Clock)
