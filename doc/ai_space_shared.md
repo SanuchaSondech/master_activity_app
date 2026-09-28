@@ -258,6 +258,22 @@ lib/
 ### ⚡ Global Riverpod Providers
 - `routerProvider` (`Provider<GoRouter>`): Defined in `lib/app/routes.dart`
 - `supabaseClientProvider` (`Provider<SupabaseClient>`): Defined in `lib/core/network/supabase_client_provider.dart`
+- `authRepositoryProvider` (`Provider<AuthRepository>`): Defined in `lib/features/auth/presentation/providers/auth_state_provider.dart`
+- `authNotifierProvider` (`AsyncNotifierProvider<AuthNotifier, void>`): Defined in `lib/features/auth/presentation/providers/auth_notifier_provider.dart`
+
+### 🧩 UI Decomposition (Phase 2 Architectural Components)
+- `EventDetailCardContent` Orchestrator (reduced from 786 to 142 lines)
+  - `EventDetailDisplay` (`lib/core/widgets/event_modal/event_detail_display.dart`)
+  - `EventEditForm` (`lib/core/widgets/event_modal/event_edit_form.dart`)
+  - `CalendarBookSelector` (`lib/core/widgets/event_modal/calendar_book_selector.dart`) - Shared with `create_todo_form.dart`
+- `CoreMasterCalendar` Orchestrator (reduced from 636 to 347 lines)
+  - `DayCellWidget` (`lib/core/widgets/master_calendar/day_cell_widget.dart`)
+  - `SelectionFrameOverlay` (`lib/core/widgets/master_calendar/selection_frame_overlay.dart`)
+  - `CircularRevealTransition` (`lib/core/widgets/master_calendar/circular_reveal_transition.dart`)
+- `LoginView` Presentation Shell (reduced from 607 to 408 lines)
+  - `CastleAuthLayout` (`lib/features/auth/presentation/widgets/castle_auth_layout.dart`)
+  - `StorybookDialog` (`lib/features/auth/presentation/widgets/storybook_dialog.dart`)
+  - `AuthNotifier` (`lib/features/auth/presentation/providers/auth_notifier_provider.dart`)
 
 ### 🔑 Environment Variables Configured (`.env` / `.env.example`)
 - `SUPABASE_URL`

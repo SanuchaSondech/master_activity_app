@@ -4,18 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/castle_theme.dart';
-import '../providers/auth_state_provider.dart';
-import '../widgets/castle_auth_form.dart';
-import '../widgets/castle_cat_mascot.dart';
-import '../widgets/castle_cottage_body.dart';
-import '../widgets/castle_door_section.dart';
-import '../widgets/castle_foundation_stones.dart';
-import '../widgets/castle_legal_footer.dart';
-import '../widgets/castle_roof_section.dart';
+import '../providers/auth_notifier_provider.dart';
+import '../widgets/castle_auth_layout.dart';
+import '../widgets/storybook_dialog.dart';
 
-/// 🏰 Level 3 Orchestrator: Storybook Castle Login & Sign-Up View
-/// Composes modular Lego components (Roof, Cat Mascot, Cottage Body, Auth Form, Door, Foundation, Footer)
-/// into a cozy, responsive, 120fps animated single-viewport authentication experience.
+/// 🏰 Level 3 Presentation Shell: Storybook Castle Login & Sign-Up View
+/// ทำหน้าที่เป็น Shell Orchestrator ควบคุมอนิเมชัน การจัดสเกลตามแป้นพิมพ์
+/// และเชื่อมต่อกับ [AuthNotifier] ตามข้อกำหนด Phase 2 Task 2.3.3
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
 
@@ -41,7 +36,6 @@ class _LoginViewState extends ConsumerState<LoginView>
 
   // Mode & UI States
   bool _isSignUp = false;
-  bool _isLoading = false;
   bool _isResetPasswordLoading = false;
   bool _isPasswordHidden = true;
 
@@ -111,8 +105,14 @@ class _LoginViewState extends ConsumerState<LoginView>
     );
 
     _catJumpAnim = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0).chain(CurveTween(curve: Curves.easeOutQuad)), weight: 45),
-      TweenSequenceItem(tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.bounceOut)), weight: 55),
+      TweenSequenceItem(
+        tween: Tween(begin: 0.0, end: -8.0).chain(CurveTween(curve: Curves.easeOutQuad)),
+        weight: 45,
+      ),
+      TweenSequenceItem(
+        tween: Tween(begin: -8.0, end: 0.0).chain(CurveTween(curve: Curves.bounceOut)),
+        weight: 55,
+      ),
     ]).animate(_catTapAnimController);
 
     // 5. Dual-Atmosphere Mode Transition (Sunset Terracotta <-> Morning Meadow Sage, 450ms)
@@ -148,8 +148,6 @@ class _LoginViewState extends ConsumerState<LoginView>
         _pawAnimController.forward(from: 0.0);
       });
     }
-
-    // State updated for focus highlighting
   }
 
   @override
@@ -234,111 +232,14 @@ class _LoginViewState extends ConsumerState<LoginView>
     VoidCallback? onSecondary,
   }) async {
     if (!mounted) return;
-    return showDialog(
+    return StorybookDialog.show(
       context: context,
-      builder: (ctx) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.butterToast,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.woodDark, width: 2.5),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x333D271D),
-                  blurRadius: 16,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.itim(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.woodDark,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.prompt(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: AppColors.woodDark,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    if (secondaryLabel != null) ...[
-                      Expanded(
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: AppColors.woodDark, width: 1.5),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                          ),
-                          onPressed: () {
-                            Navigator.of(ctx).pop();
-                            onSecondary?.call();
-                          },
-                          child: Text(
-                            secondaryLabel,
-                            style: GoogleFonts.prompt(
-                              color: AppColors.woodDark,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.terracotta,
-                          foregroundColor: Colors.white,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(color: AppColors.woodDark, width: 1.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                        ),
-                        onPressed: () {
-                          Navigator.of(ctx).pop();
-                          onConfirm?.call();
-                        },
-                        child: Text(
-                          confirmLabel,
-                          style: GoogleFonts.prompt(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      onConfirm: onConfirm,
+      secondaryLabel: secondaryLabel,
+      onSecondary: onSecondary,
     );
   }
 
@@ -356,8 +257,7 @@ class _LoginViewState extends ConsumerState<LoginView>
     setState(() => _isResetPasswordLoading = true);
 
     try {
-      final authRepo = ref.read(authRepositoryProvider);
-      final error = await authRepo.resetPassword(email);
+      final error = await ref.read(authNotifierProvider.notifier).resetPassword(email);
       if (error == null) {
         _showCozyToast('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ $email เรียบร้อย');
       } else {
@@ -375,8 +275,7 @@ class _LoginViewState extends ConsumerState<LoginView>
     _showCozyToast('กำลังเชื่อมต่อกับ Google...');
 
     try {
-      final authRepo = ref.read(authRepositoryProvider);
-      final success = await authRepo.signInWithGoogle();
+      final success = await ref.read(authNotifierProvider.notifier).signInWithGoogle();
       if (!success && mounted) {
         _showCozyToast('ไม่สามารถเปิดหน้าต่าง Google Login ได้');
       }
@@ -393,14 +292,13 @@ class _LoginViewState extends ConsumerState<LoginView>
 
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-    final authRepo = ref.read(authRepositoryProvider);
+    final authNotifier = ref.read(authNotifierProvider.notifier);
 
-    setState(() => _isLoading = true);
     HapticFeedback.mediumImpact();
 
     try {
       if (_isSignUp) {
-        final outcome = await authRepo.signUpWithEmail(
+        final outcome = await authNotifier.signUpWithEmail(
           email: email,
           password: password,
         );
@@ -409,7 +307,8 @@ class _LoginViewState extends ConsumerState<LoginView>
           if (outcome.requiresEmailConfirmation) {
             await _showStorybookDialog(
               title: 'ส่งนกพิราบนำสารแล้ว ✉️',
-              message: 'ระบบได้ส่งลิงก์ยืนยันตัวตนไปที่อีเมล\n$email\n\nกรุณาเปิดอีเมลและกดยืนยันตัวตน ก่อนกลับมาเปิดประตูเข้าสู่ระบบนะเหมียว!',
+              message:
+                  'ระบบได้ส่งลิงก์ยืนยันตัวตนไปที่อีเมล\n$email\n\nกรุณาเปิดอีเมลและกดยืนยันตัวตน ก่อนกลับมาเปิดประตูเข้าสู่ระบบนะเหมียว!',
               confirmLabel: 'ไปหน้าเข้าสู่ระบบ',
               onConfirm: () {
                 _switchMode(false);
@@ -422,7 +321,7 @@ class _LoginViewState extends ConsumerState<LoginView>
           _showCozyToast(outcome.errorMessage ?? 'สมัครสมาชิกไม่สำเร็จ');
         }
       } else {
-        final outcome = await authRepo.signInWithEmail(
+        final outcome = await authNotifier.signInWithEmail(
           email: email,
           password: password,
         );
@@ -433,10 +332,11 @@ class _LoginViewState extends ConsumerState<LoginView>
           if (outcome.emailNotConfirmed) {
             await _showStorybookDialog(
               title: 'ยังไม่ได้ยืนยันอีเมล 🕊️',
-              message: 'อีเมลนี้ยังไม่ได้รับการยืนยันตัวตน\nกรุณาตรวจสอบลิงก์ในกล่องจดหมายของคุณก่อนเข้าใช้งาน\n\nต้องการให้นกพิราบส่งลิงก์ยืนยันใหม่อีกครั้งหรือไม่?',
+              message:
+                  'อีเมลนี้ยังไม่ได้รับการยืนยันตัวตน\nกรุณาตรวจสอบลิงก์ในกล่องจดหมายของคุณก่อนเข้าใช้งาน\n\nต้องการให้นกพิราบส่งลิงก์ยืนยันใหม่อีกครั้งหรือไม่?',
               confirmLabel: 'ส่งลิงก์อีกครั้ง',
               onConfirm: () async {
-                final err = await authRepo.resendConfirmation(email);
+                final err = await authNotifier.resendConfirmation(email);
                 if (err == null) {
                   _showCozyToast('ส่งลิงก์ยืนยันตัวตนใหม่อีกครั้งไปที่ $email แล้ว');
                 } else {
@@ -452,14 +352,11 @@ class _LoginViewState extends ConsumerState<LoginView>
       }
     } catch (e) {
       _showCozyToast('เกิดข้อผิดพลาด: $e');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // 💡 ตรวจสอบคีย์บอร์ดรูปเต็ม (Full docked keyboard) ไม่นับคีย์บอร์ดแบบลอย (Floating keyboard)
     final view = View.of(context);
     final keyboardHeight = view.viewInsets.bottom / view.devicePixelRatio;
     final isFullKeyboardOpen = keyboardHeight > _kKeyboardHeightThreshold;
@@ -469,12 +366,12 @@ class _LoginViewState extends ConsumerState<LoginView>
     final topPadding = media.padding.top;
     final availableHeight = screenHeight - keyboardHeight - topPadding - 18.0;
 
-    // 🎯 คำนวณสเกลแบบพอดีเป๊ะตามพิกัดขอบล่างของช่องใส่รหัสผ่าน (~504dp)
     final double targetScale = isFullKeyboardOpen
         ? (availableHeight / _kPasswordBottomBaseline).clamp(_kMinScale, _kDefaultScale)
         : _kDefaultScale;
 
     final targetAlignment = isFullKeyboardOpen ? Alignment.topCenter : Alignment.center;
+    final isLoading = ref.watch(authNotifierProvider).isLoading;
 
     return AnimatedBuilder(
       animation: _modeTransitionAnim,
@@ -485,12 +382,9 @@ class _LoginViewState extends ConsumerState<LoginView>
           CastleAtmosphereTheme.sage,
           t,
         );
-        final currentPrimary = atmosphere.primary;
-        final currentDark = atmosphere.dark;
-        final currentBg = atmosphere.background;
 
         return Scaffold(
-          backgroundColor: currentBg,
+          backgroundColor: atmosphere.background,
           resizeToAvoidBottomInset: false,
           body: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
@@ -514,82 +408,37 @@ class _LoginViewState extends ConsumerState<LoginView>
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 340),
-                        // ⚡ RepaintBoundary: ป้องกันการ Repaint พื้นหลัง ช่วยให้มือถือสเปกต่ำลื่นไหล 60/120fps
-                        child: RepaintBoundary(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // 🏡 LEGO 1: Gable Roof, Chimney & Peekaboo Cat Mascot (Preserved Proportions)
-                              CastleRoofSection(
-                                atmosphere: atmosphere,
-                                smokePuffAnim: _smokePuffAnim,
-                                catMascot: CastleCatMascotWidget(
-                                  atmosphere: atmosphere,
-                                  catState: _catState,
-                                  prevCatState: _prevCatState,
-                                  breatheAnim: _catBreatheAnim,
-                                  blinkAnim: _blinkAnimController,
-                                  pawTransitionAnim: _pawTransitionAnim,
-                                  jumpAnim: _catJumpAnim,
-                                  onCatTapped: () => _catTapAnimController.forward(from: 0.0),
-                                ),
-                              ),
-
-                              // 🏰 LEGO 2: Cottage Body with Timber Posts, Ivy, Lantern, Form & Door
-                              Transform.translate(
-                                offset: const Offset(0, -6),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CastleCottageBody(
-                                      lanternSwayAnim: _lanternSwayAnim,
-                                      form: CastleAuthForm(
-                                        formKey: _formKey,
-                                        primary: currentPrimary,
-                                        dark: currentDark,
-                                        isSignUp: _isSignUp,
-                                        isLoading: _isLoading,
-                                        isResetPasswordLoading: _isResetPasswordLoading,
-                                        emailController: _emailController,
-                                        emailFocus: _emailFocus,
-                                        passwordController: _passwordController,
-                                        passwordFocus: _passwordFocus,
-                                        isPasswordHidden: _isPasswordHidden,
-                                        onSwitchMode: _switchMode,
-                                        onSubmitGoogle: _submitGoogle,
-                                        onForgotPassword: _handleForgotPassword,
-                                        onTogglePasswordEye: _togglePasswordEye,
-                                        onSubmitDoor: _submitDoor,
-                                        onClearEmail: _clearEmail,
-                                      ),
-                                      door: CastleDoorSection(
-                                        primary: currentPrimary,
-                                        dark: currentDark,
-                                        isSignUp: _isSignUp,
-                                        isLoading: _isLoading,
-                                        onSubmit: _submitDoor,
-                                      ),
-                                    ),
-
-                                    // 🪨 LEGO 3: Foundation Cobblestones
-                                    const CastleFoundationStones(),
-                                  ],
-                                ),
-                              ),
-
-                              const SizedBox(height: 6),
-
-                              // 📜 LEGO 4: Legal Terms & Privacy Policy Footer
-                              CastleLegalFooter(
-                                linkColor: currentDark,
-                                onTermsTap: () => _showCozyToast(
-                                  'เงื่อนไขการให้บริการ: ปราสาทแมวดูแลข้อมูลอย่างอบอุ่น',
-                                ),
-                                onPrivacyTap: () => _showCozyToast(
-                                  'นโยบายความเป็นส่วนตัว: ข้อมูลของคุณปลอดภัย 100%',
-                                ),
-                              ),
-                            ],
+                        child: CastleAuthLayout(
+                          atmosphere: atmosphere,
+                          smokePuffAnim: _smokePuffAnim,
+                          lanternSwayAnim: _lanternSwayAnim,
+                          catState: _catState,
+                          prevCatState: _prevCatState,
+                          catBreatheAnim: _catBreatheAnim,
+                          catJumpAnim: _catJumpAnim,
+                          blinkAnim: _blinkAnimController,
+                          pawTransitionAnim: _pawTransitionAnim,
+                          onCatTapped: () => _catTapAnimController.forward(from: 0.0),
+                          formKey: _formKey,
+                          isSignUp: _isSignUp,
+                          isLoading: isLoading,
+                          isResetPasswordLoading: _isResetPasswordLoading,
+                          emailController: _emailController,
+                          emailFocus: _emailFocus,
+                          passwordController: _passwordController,
+                          passwordFocus: _passwordFocus,
+                          isPasswordHidden: _isPasswordHidden,
+                          onSwitchMode: _switchMode,
+                          onSubmitGoogle: _submitGoogle,
+                          onForgotPassword: _handleForgotPassword,
+                          onTogglePasswordEye: _togglePasswordEye,
+                          onSubmitDoor: _submitDoor,
+                          onClearEmail: _clearEmail,
+                          onTermsTap: () => _showCozyToast(
+                            'เงื่อนไขการให้บริการ: ปราสาทแมวดูแลข้อมูลอย่างอบอุ่น',
+                          ),
+                          onPrivacyTap: () => _showCozyToast(
+                            'นโยบายความเป็นส่วนตัว: ข้อมูลของคุณปลอดภัย 100%',
                           ),
                         ),
                       ),

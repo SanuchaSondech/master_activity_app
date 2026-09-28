@@ -8,13 +8,13 @@ import 'painters/cottage_decor_painters.dart';
 class CastleCottageBody extends StatelessWidget {
   final Animation<double> lanternSwayAnim;
   final Widget form;
-  final Widget door;
+  final Widget? door;
 
   const CastleCottageBody({
     super.key,
     required this.lanternSwayAnim,
     required this.form,
-    required this.door,
+    this.door,
   });
 
   Widget _buildTimberBeam({required bool isLeft}) {
@@ -105,8 +105,10 @@ class CastleCottageBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 form,
-                const SizedBox(height: 12),
-                door,
+                if (door != null) ...[
+                  const SizedBox(height: 12),
+                  door!,
+                ],
               ],
             ),
           ),

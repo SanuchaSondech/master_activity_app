@@ -27,21 +27,21 @@
 - **ไฟล์เดิม:** [lib/core/widgets/event_modal/event_detail_card_content.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/event_modal/event_detail_card_content.dart)
 - **ปัญหา:** รวมทั้ง View Mode, Edit Mode, Category/Book Picker, Delete Confirmation, Validation Logic ไว้ในไฟล์เดียว
 
-- [ ] **2.1.1 สกัด `EventDetailDisplay` (View Mode Component)**
+- [x] **2.1.1 สกัด `EventDetailDisplay` (View Mode Component)**
   - **ไฟล์ใหม่:** [lib/core/widgets/event_modal/event_detail_display.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/event_modal/event_detail_display.dart)
   - ย้าย UI การแสดงผลข้อมูลกิจกรรมในโหมดอ่าน (View Mode) ออกมาเป็น Stateless/Stateful Widget แยก
   - รับข้อมูลผ่าน `final CalendarEvent event;`
   - มี Callback สำหรับปุ่ม Action: `onEditPressed`, `onDeletePressed`, `onToggleComplete`, `onClose`
   - คง Card Header, Category Badge, Time Badge, Description Box, Checkbox Action เดิมไว้ครบ
 
-- [ ] **2.1.2 สกัด `EventEditForm` (Edit Mode Component)**
+- [x] **2.1.2 สกัด `EventEditForm` (Edit Mode Component)**
   - **ไฟล์ใหม่:** [lib/core/widgets/event_modal/event_edit_form.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/event_modal/event_edit_form.dart)
   - ย้าย UI และ Form Controllers สำหรับการแก้ไขกิจกรรมออกมา
   - รับ `event`, `availableCalendars`, `onSave(CalendarEvent updated)`, `onCancel`
   - รวบรวมการจัดการ `CozyColorPalettePicker`, `CozyIconPicker`, `CozyTagSelector`, `CozyDateTimeBar`
   - ใช้ `CozyShakeWidget` สำหรับแจ้งเตือนเมื่อ title ว่าง
 
-- [ ] **2.1.3 ปรับปรุง `EventDetailCardContent` เป็น Shell Orchestrator**
+- [x] **2.1.3 ปรับปรุง `EventDetailCardContent` เป็น Shell Orchestrator**
   - ลดขนาดไฟล์เหลือประมาณ ~100 บรรทัด
   - ทำหน้าที่แค่สลับแสดงผลระหว่าง `EventDetailDisplay` และ `EventEditForm` ตามสถานะ `_isEditing`
 
@@ -52,22 +52,22 @@
 - **ไฟล์เดิม:** [lib/core/widgets/master_calendar/core_master_calendar.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/master_calendar/core_master_calendar.dart)
 - **ปัญหา:** รวม Matrix Grid, 4 Quadrants Cell Rendering, Topmost Selection Frame, และ Circular Reveal Animation ไว้ในไฟล์เดียว
 
-- [ ] **2.2.1 สกัด `DayCellWidget` (Matrix Day Cell 2x2 Quadrants)**
+- [x] **2.2.1 สกัด `DayCellWidget` (Matrix Day Cell 2x2 Quadrants)**
   - **ไฟล์ใหม่:** [lib/core/widgets/master_calendar/day_cell_widget.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/master_calendar/day_cell_widget.dart)
   - ย้ายโค้ดฟังก์ชัน `_buildDayCell` และ Quadrant Placement (Slot 1-4) มาไว้ใน Widget นี้
   - รับพารามิเตอร์: `cell`, `isToday`, `isSelected`, `isSunday`, `holiday`, `events`, `onTap`, `onLongPress`
   - ตรวจสอบว่าคง Layer 1 (Icons) และ Layer 2 (Flat Date Badge กลางช่อง) ตรงตาม [ARCHITECTURE_GUIDELINES.md](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/ARCHITECTURE_GUIDELINES.md)
 
-- [ ] **2.2.2 สกัด `SelectionFrameOverlay` (Topmost Displacement Animation Frame)**
+- [x] **2.2.2 สกัด `SelectionFrameOverlay` (Topmost Displacement Animation Frame)**
   - **ไฟล์ใหม่:** [lib/core/widgets/master_calendar/selection_frame_overlay.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/master_calendar/selection_frame_overlay.dart)
   - ย้าย `AnimatedPositioned` ที่ครอบกรอบสี่เหลี่ยมสีส้ม Terracotta ออกมาเป็น Reusable Overlay Widget
   - คำนวณ Displacement Animation ด้วย `Curves.easeOutCubic`
 
-- [ ] **2.2.3 สกัด `CircularRevealTransition` สำหรับ Focus Mode**
+- [x] **2.2.3 สกัด `CircularRevealTransition` สำหรับ Focus Mode**
   - **ไฟล์ใหม่:** [lib/core/widgets/master_calendar/circular_reveal_transition.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/master_calendar/circular_reveal_transition.dart)
   - ย้าย `_CircularRevealClipper` และ `AnimatedBuilder` ที่ทำเอฟเฟกต์วงกลมขยาย (Focus Diary) ออกมา
 
-- [ ] **2.2.4 ประกอบคืน `CoreMasterCalendar`**
+- [x] **2.2.4 ประกอบคืน `CoreMasterCalendar`**
   - นำ `DayCellWidget`, `SelectionFrameOverlay`, `CircularRevealTransition` มาประกอบกลับ
   - ตรวจสอบให้แน่ใจว่า Callback และ State ทั้งหมดยังทำงานต่อเนื่องไร้รอยต่อ
 
@@ -78,12 +78,12 @@
 - **ไฟล์เดิม:** [lib/features/auth/presentation/views/login_view.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/presentation/views/login_view.dart)
 - **ปัญหา (refactoring_plan ข้อ 2.1 และ 3.8):** มีการสร้าง `AuthRepositoryImpl` ในตัวตรงๆ ปนกันระหว่าง Castle Visual Presentation, Controller State, Validation, และ Supabase Async Execution
 
-- [ ] **2.3.1 แยก Castle Decorative Elements ออกจาก Form Logic**
+- [x] **2.3.1 แยก Castle Decorative Elements ออกจาก Form Logic**
   - **ไฟล์ใหม่:** [lib/features/auth/presentation/widgets/castle_auth_layout.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/presentation/widgets/castle_auth_layout.dart)
   - สกัดส่วนวาดฉากปราสาท หอคอย เมฆ หรือ Mascot ออกมาเป็นเลเยอร์ฉากหลังที่สะอาดตา
   - ห่อหุ้มด้วย `RepaintBoundary` เพื่อ Zero Repaint ตามแนวทาง Render Layer Separation
 
-- [ ] **2.3.2 สร้าง `authRepositoryProvider` และ `AuthNotifier` (Riverpod AsyncNotifier)**
+- [x] **2.3.2 สร้าง `authRepositoryProvider` และ `AuthNotifier` (Riverpod AsyncNotifier)**
   - **ไฟล์ใหม่:** [lib/features/auth/presentation/providers/auth_notifier_provider.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/presentation/providers/auth_notifier_provider.dart)
   - **สิ่งที่ต้องทำ:**
     1. สร้าง `authRemoteDataSourceProvider` และ `authRepositoryProvider`:
@@ -107,7 +107,7 @@
        - `resetPassword(email)`
     3. ประกาศ `authNotifierProvider = AsyncNotifierProvider<AuthNotifier, void>(AuthNotifier.new);`
 
-- [ ] **2.3.3 ปรับปรุง `LoginView` ให้เหลือเฉพาะ Presentation Shell**
+- [x] **2.3.3 ปรับปรุง `LoginView` ให้เหลือเฉพาะ Presentation Shell**
   - แปลง `LoginView` ให้เรียก `ref.read(authNotifierProvider.notifier).signInWithEmail(...)`
   - ติดตามสถานะ Loading ด้วย `ref.watch(authNotifierProvider).isLoading` แทนการจัดการ boolean `_isLoading` เองแบบ manual
   - ตรวจสอบว่า [test/login_view_test.dart](file:///c:/MyGame/MasterActivityApp/test/login_view_test.dart) ยังคง Render ผ่าน 100%
@@ -116,7 +116,7 @@
 
 ### 📌 Task 2.4: สกัด Shared Form Components ระหว่าง Event Modal & Create Todo
 
-- [ ] **2.4.1 สกัด `CalendarBookSelector`**
+- [x] **2.4.1 สกัด `CalendarBookSelector`**
   - **ไฟล์ใหม่:** [lib/core/widgets/event_modal/calendar_book_selector.dart](file:///c:/MyGame/MasterActivityApp/lib/core/widgets/event_modal/calendar_book_selector.dart)
   - นำตัวเลือกเล่มปฏิทินที่ซ้ำกันระหว่าง `event_detail_card_content.dart` และ `create_todo_form.dart` มารวมเป็นชิ้นเดียว
   - ให้ทั้งสองฟอร์มเรียกใช้ร่วมกัน (DRY Principle)
@@ -125,27 +125,27 @@
 
 ### 📌 Task 2.5: การตรวจสอบความถูกต้อง (Verification & Checkpoint)
 
-- [ ] **2.5.1 รัน Static Analysis**
+- [x] **2.5.1 รัน Static Analysis**
   ```powershell
   flutter analyze
   ```
   *ต้องได้: `No issues found!`*
 
-- [ ] **2.5.2 รัน Widget Tests เฉพาะทาง**
+- [x] **2.5.2 รัน Widget Tests เฉพาะทาง**
   ```powershell
   flutter test test/login_view_test.dart test/cozy_date_time_bar_test.dart test/calendar_profile_test.dart
   ```
 
-- [ ] **2.5.3 รันชุดการทดสอบทั้งหมด**
+- [x] **2.5.3 รันชุดการทดสอบทั้งหมด**
   ```powershell
   flutter test
   ```
   *ต้องผ่าน 32/32 tests (100%)*
 
-- [ ] **2.5.4 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
+- [x] **2.5.4 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
   - ติ๊กถูกหัวข้อ 2.1 (God Class)
 
-- [ ] **2.5.5 Git Commit**
+- [x] **2.5.5 Git Commit**
   ```bash
   git add .
   git commit -m "refactor(presentation): deconstruct god classes into focused composable widgets (phase 2)"

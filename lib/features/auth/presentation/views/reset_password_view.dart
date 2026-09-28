@@ -7,9 +7,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/castle_theme.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/castle_cat_mascot.dart';
+import '../widgets/castle_cottage_body.dart';
 import '../widgets/castle_foundation_stones.dart';
 import '../widgets/castle_roof_section.dart';
-import '../widgets/painters/cottage_decor_painters.dart';
 
 /// 🗝️ Cozy Storybook Reset Password Screen
 /// Presented automatically when user arrives from a Supabase Password Recovery link.
@@ -202,337 +202,248 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 316,
-                              decoration: const BoxDecoration(
-                                color: AppColors.wallPaper,
-                                border: Border(
-                                  left: BorderSide(color: AppColors.woodDark, width: 3.5),
-                                  right: BorderSide(color: AppColors.woodDark, width: 3.5),
-                                ),
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  // Left Timber Beam
-                                  Positioned(
-                                    top: 0,
-                                    bottom: 0,
-                                    left: 0,
-                                    child: Container(
-                                      width: 10,
-                                      decoration: const BoxDecoration(
-                                        border: Border(
-                                          right: BorderSide(color: AppColors.woodDark, width: 2),
+                            CastleCottageBody(
+                              lanternSwayAnim: _lanternSwayAnim,
+                              form: Form(
+                                key: _formKey,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      'ตั้งรหัสผ่านใหม่ 🗝️',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.fredoka(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.woodDark,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'ระบุรหัสผ่านใหม่เพื่อความปลอดภัยของบ้านคุณ',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.prompt(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: const Color(0xFF8C7767),
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 14),
+
+                                    // New Password
+                                    _buildFieldHeader('รหัสผ่านใหม่'),
+                                    const SizedBox(height: 4),
+                                    TextFormField(
+                                      controller: _passwordController,
+                                      focusNode: _passwordFocus,
+                                      obscureText: _isPasswordHidden,
+                                      textInputAction: TextInputAction.next,
+                                      onFieldSubmitted: (_) =>
+                                          _confirmPasswordFocus.requestFocus(),
+                                      style: GoogleFonts.prompt(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.woodDark,
+                                      ),
+                                      decoration: InputDecoration(
+                                        isDense: true,
+                                        filled: true,
+                                        fillColor: Colors.white,
+                                        contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        hintText: 'อย่างน้อย 6 ตัวอักษร',
+                                        hintStyle: GoogleFonts.prompt(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w400,
+                                          color: const Color(0xFFB5A89B),
+                                        ),
+                                        prefixIcon: const Padding(
+                                          padding: EdgeInsets.only(left: 10, right: 8),
+                                          child: FaIcon(
+                                            FontAwesomeIcons.lock,
+                                            size: 13.5,
+                                            color: Color(0xFF9C8573),
+                                          ),
+                                        ),
+                                        prefixIconConstraints:
+                                            const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        suffixIcon: IconButton(
+                                          icon: FaIcon(
+                                            _isPasswordHidden
+                                                ? FontAwesomeIcons.eye
+                                                : FontAwesomeIcons.eyeSlash,
+                                            size: 14,
+                                            color: const Color(0xFF9C8573),
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _isPasswordHidden = !_isPasswordHidden,
+                                          ),
+                                        ),
+                                        suffixIconConstraints:
+                                            const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+                                        focusedBorder:
+                                            _fieldBorder(atmosphere.primary, 2.2),
+                                        errorBorder:
+                                            _fieldBorder(const Color(0xFFE63946), 2.0),
+                                        focusedErrorBorder:
+                                            _fieldBorder(const Color(0xFFE63946), 2.2),
+                                      ),
+                                      validator: (val) {
+                                        if (val == null || val.trim().isEmpty) {
+                                          return 'กรุณากรอกรหัสผ่านใหม่';
+                                        }
+                                        if (val.trim().length < 6) {
+                                          return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+
+                                    const SizedBox(height: 10),
+
+                                    // Confirm Password
+                                    _buildFieldHeader('ยืนยันรหัสผ่านใหม่อีกครั้ง'),
+                                    const SizedBox(height: 4),
+                                    TextFormField(
+                                      controller: _confirmPasswordController,
+                                      focusNode: _confirmPasswordFocus,
+                                      obscureText: _isConfirmPasswordHidden,
+                                      textInputAction: TextInputAction.done,
+                                      onFieldSubmitted: (_) => _handleSavePassword(),
+                                      style: GoogleFonts.prompt(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.woodDark,
+                                      ),
+                                      decoration: InputDecoration(
+                                        isDense: true,
+                                        filled: true,
+                                        fillColor: Colors.white,
+                                        contentPadding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 10,
+                                        ),
+                                        hintText: 'พิมพ์รหัสผ่านซ้ำอีกครั้ง',
+                                        hintStyle: GoogleFonts.prompt(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w400,
+                                          color: const Color(0xFFB5A89B),
+                                        ),
+                                        prefixIcon: const Padding(
+                                          padding: EdgeInsets.only(left: 10, right: 8),
+                                          child: FaIcon(
+                                            FontAwesomeIcons.lock,
+                                            size: 13.5,
+                                            color: Color(0xFF9C8573),
+                                          ),
+                                        ),
+                                        prefixIconConstraints:
+                                            const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        suffixIcon: IconButton(
+                                          icon: FaIcon(
+                                            _isConfirmPasswordHidden
+                                                ? FontAwesomeIcons.eye
+                                                : FontAwesomeIcons.eyeSlash,
+                                            size: 14,
+                                            color: const Color(0xFF9C8573),
+                                          ),
+                                          onPressed: () => setState(
+                                            () => _isConfirmPasswordHidden =
+                                                !_isConfirmPasswordHidden,
+                                          ),
+                                        ),
+                                        suffixIconConstraints:
+                                            const BoxConstraints(minWidth: 32, minHeight: 32),
+                                        enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+                                        focusedBorder:
+                                            _fieldBorder(atmosphere.primary, 2.2),
+                                        errorBorder:
+                                            _fieldBorder(const Color(0xFFE63946), 2.0),
+                                        focusedErrorBorder:
+                                            _fieldBorder(const Color(0xFFE63946), 2.2),
+                                      ),
+                                      validator: (val) {
+                                        if (val == null || val.trim().isEmpty) {
+                                          return 'กรุณากรอกยืนยันรหัสผ่าน';
+                                        }
+                                        if (val.trim() != _passwordController.text.trim()) {
+                                          return 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+
+                                    const SizedBox(height: 16),
+
+                                    // Save Button
+                                    ElevatedButton(
+                                      onPressed: _isLoading ? null : _handleSavePassword,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: AppColors.woodWarm,
+                                        foregroundColor: AppColors.woodDark,
+                                        elevation: 3,
+                                        padding: const EdgeInsets.symmetric(vertical: 11),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(14),
+                                          side: const BorderSide(
+                                            color: AppColors.woodDark,
+                                            width: 2,
+                                          ),
                                         ),
                                       ),
-                                      child: const CustomPaint(painter: TimberPlankPainter()),
-                                    ),
-                                  ),
-
-                                  // Right Timber Beam
-                                  Positioned(
-                                    top: 0,
-                                    bottom: 0,
-                                    right: 0,
-                                    child: Container(
-                                      width: 10,
-                                      decoration: const BoxDecoration(
-                                        border: Border(
-                                          left: BorderSide(color: AppColors.woodDark, width: 2),
-                                        ),
-                                      ),
-                                      child: const CustomPaint(painter: TimberPlankPainter()),
-                                    ),
-                                  ),
-
-                                  // Ivy Vines
-                                  const Positioned(
-                                    top: 8,
-                                    left: 1,
-                                    child: CustomPaint(
-                                      size: Size(14, 90),
-                                      painter: IvyVinesPainter(),
-                                    ),
-                                  ),
-
-                                  // Lantern
-                                  Positioned(
-                                    top: 24,
-                                    right: 11,
-                                    child: RepaintBoundary(
-                                      child: AnimatedBuilder(
-                                        animation: _lanternSwayAnim,
-                                        builder: (context, _) {
-                                          return Transform.rotate(
-                                            angle: _lanternSwayAnim.value,
-                                            alignment: Alignment.topCenter,
-                                            child: const CustomPaint(
-                                              size: Size(20, 38),
-                                              painter: HangingLanternPainter(
-                                                woodDark: AppColors.woodDark,
-                                                woodFrame: AppColors.woodFrame,
-                                                glassColor: AppColors.butterToast,
-                                                glowColor: AppColors.brassGold,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ),
-
-                                  // Core Form
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      left: 20,
-                                      right: 20,
-                                      top: 16,
-                                      bottom: 18,
-                                    ),
-                                    child: Form(
-                                      key: _formKey,
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          Text(
-                                            'ตั้งรหัสผ่านใหม่ 🗝️',
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.fredoka(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w700,
-                                              color: AppColors.woodDark,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            'ระบุรหัสผ่านใหม่เพื่อความปลอดภัยของบ้านคุณ',
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.prompt(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w500,
-                                              color: const Color(0xFF8C7767),
-                                            ),
-                                          ),
-
-                                          const SizedBox(height: 14),
-
-                                          // New Password
-                                          _buildFieldHeader('รหัสผ่านใหม่'),
-                                          const SizedBox(height: 4),
-                                          TextFormField(
-                                            controller: _passwordController,
-                                            focusNode: _passwordFocus,
-                                            obscureText: _isPasswordHidden,
-                                            textInputAction: TextInputAction.next,
-                                            onFieldSubmitted: (_) =>
-                                                _confirmPasswordFocus.requestFocus(),
-                                            style: GoogleFonts.prompt(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.woodDark,
-                                            ),
-                                            decoration: InputDecoration(
-                                              isDense: true,
-                                              filled: true,
-                                              fillColor: Colors.white,
-                                              contentPadding: const EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 10,
-                                              ),
-                                              hintText: 'อย่างน้อย 6 ตัวอักษร',
-                                              hintStyle: GoogleFonts.prompt(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w400,
-                                                color: const Color(0xFFB5A89B),
-                                              ),
-                                              prefixIcon: const Padding(
-                                                padding: EdgeInsets.only(left: 10, right: 8),
-                                                child: FaIcon(
-                                                  FontAwesomeIcons.lock,
-                                                  size: 13.5,
-                                                  color: Color(0xFF9C8573),
+                                      child: _isLoading
+                                          ? const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.5,
+                                                valueColor: AlwaysStoppedAnimation<Color>(
+                                                  AppColors.woodDark,
                                                 ),
                                               ),
-                                              prefixIconConstraints:
-                                                  const BoxConstraints(minWidth: 32, minHeight: 32),
-                                              suffixIcon: IconButton(
-                                                icon: FaIcon(
-                                                  _isPasswordHidden
-                                                      ? FontAwesomeIcons.eye
-                                                      : FontAwesomeIcons.eyeSlash,
+                                            )
+                                          : Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                const FaIcon(
+                                                  FontAwesomeIcons.key,
                                                   size: 14,
-                                                  color: const Color(0xFF9C8573),
-                                                ),
-                                                onPressed: () => setState(
-                                                  () => _isPasswordHidden = !_isPasswordHidden,
-                                                ),
-                                              ),
-                                              suffixIconConstraints:
-                                                  const BoxConstraints(minWidth: 32, minHeight: 32),
-                                              enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
-                                              focusedBorder:
-                                                  _fieldBorder(atmosphere.primary, 2.2),
-                                              errorBorder:
-                                                  _fieldBorder(const Color(0xFFE63946), 2.0),
-                                              focusedErrorBorder:
-                                                  _fieldBorder(const Color(0xFFE63946), 2.2),
-                                            ),
-                                            validator: (val) {
-                                              if (val == null || val.trim().isEmpty) {
-                                                return 'กรุณากรอกรหัสผ่านใหม่';
-                                              }
-                                              if (val.trim().length < 6) {
-                                                return 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-
-                                          const SizedBox(height: 10),
-
-                                          // Confirm Password
-                                          _buildFieldHeader('ยืนยันรหัสผ่านใหม่อีกครั้ง'),
-                                          const SizedBox(height: 4),
-                                          TextFormField(
-                                            controller: _confirmPasswordController,
-                                            focusNode: _confirmPasswordFocus,
-                                            obscureText: _isConfirmPasswordHidden,
-                                            textInputAction: TextInputAction.done,
-                                            onFieldSubmitted: (_) => _handleSavePassword(),
-                                            style: GoogleFonts.prompt(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppColors.woodDark,
-                                            ),
-                                            decoration: InputDecoration(
-                                              isDense: true,
-                                              filled: true,
-                                              fillColor: Colors.white,
-                                              contentPadding: const EdgeInsets.symmetric(
-                                                horizontal: 12,
-                                                vertical: 10,
-                                              ),
-                                              hintText: 'พิมพ์รหัสผ่านซ้ำอีกครั้ง',
-                                              hintStyle: GoogleFonts.prompt(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w400,
-                                                color: const Color(0xFFB5A89B),
-                                              ),
-                                              prefixIcon: const Padding(
-                                                padding: EdgeInsets.only(left: 10, right: 8),
-                                                child: FaIcon(
-                                                  FontAwesomeIcons.lock,
-                                                  size: 13.5,
-                                                  color: Color(0xFF9C8573),
-                                                ),
-                                              ),
-                                              prefixIconConstraints:
-                                                  const BoxConstraints(minWidth: 32, minHeight: 32),
-                                              suffixIcon: IconButton(
-                                                icon: FaIcon(
-                                                  _isConfirmPasswordHidden
-                                                      ? FontAwesomeIcons.eye
-                                                      : FontAwesomeIcons.eyeSlash,
-                                                  size: 14,
-                                                  color: const Color(0xFF9C8573),
-                                                ),
-                                                onPressed: () => setState(
-                                                  () => _isConfirmPasswordHidden =
-                                                      !_isConfirmPasswordHidden,
-                                                ),
-                                              ),
-                                              suffixIconConstraints:
-                                                  const BoxConstraints(minWidth: 32, minHeight: 32),
-                                              enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
-                                              focusedBorder:
-                                                  _fieldBorder(atmosphere.primary, 2.2),
-                                              errorBorder:
-                                                  _fieldBorder(const Color(0xFFE63946), 2.0),
-                                              focusedErrorBorder:
-                                                  _fieldBorder(const Color(0xFFE63946), 2.2),
-                                            ),
-                                            validator: (val) {
-                                              if (val == null || val.trim().isEmpty) {
-                                                return 'กรุณากรอกยืนยันรหัสผ่าน';
-                                              }
-                                              if (val.trim() != _passwordController.text.trim()) {
-                                                return 'รหัสผ่านทั้งสองช่องไม่ตรงกัน';
-                                              }
-                                              return null;
-                                            },
-                                          ),
-
-                                          const SizedBox(height: 16),
-
-                                          // Save Button
-                                          ElevatedButton(
-                                            onPressed: _isLoading ? null : _handleSavePassword,
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.woodWarm,
-                                              foregroundColor: AppColors.woodDark,
-                                              elevation: 3,
-                                              padding: const EdgeInsets.symmetric(vertical: 11),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(14),
-                                                side: const BorderSide(
                                                   color: AppColors.woodDark,
-                                                  width: 2,
                                                 ),
-                                              ),
-                                            ),
-                                            child: _isLoading
-                                                ? const SizedBox(
-                                                    width: 20,
-                                                    height: 20,
-                                                    child: CircularProgressIndicator(
-                                                      strokeWidth: 2.5,
-                                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                                        AppColors.woodDark,
-                                                      ),
-                                                    ),
-                                                  )
-                                                : Row(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    children: [
-                                                      const FaIcon(
-                                                        FontAwesomeIcons.key,
-                                                        size: 14,
-                                                        color: AppColors.woodDark,
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Text(
-                                                        'บันทึกรหัสผ่านใหม่',
-                                                        style: GoogleFonts.prompt(
-                                                          fontSize: 13.5,
-                                                          fontWeight: FontWeight.w800,
-                                                          color: AppColors.woodDark,
-                                                        ),
-                                                      ),
-                                                    ],
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  'บันทึกรหัสผ่านใหม่',
+                                                  style: GoogleFonts.prompt(
+                                                    fontSize: 13.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: AppColors.woodDark,
                                                   ),
-                                          ),
-
-                                          const SizedBox(height: 8),
-
-                                          // Skip / Cancel
-                                          TextButton(
-                                            onPressed: _isLoading ? null : _handleSkip,
-                                            child: Text(
-                                              'ข้ามไปก่อน เข้าสู่ระบบด้วยรหัสผ่านเดิม',
-                                              style: GoogleFonts.prompt(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w600,
-                                                color: const Color(0xFF9C8573),
-                                                decoration: TextDecoration.underline,
-                                              ),
+                                                ),
+                                              ],
                                             ),
-                                          ),
-                                        ],
+                                    ),
+
+                                    const SizedBox(height: 8),
+
+                                    // Skip / Cancel
+                                    TextButton(
+                                      onPressed: _isLoading ? null : _handleSkip,
+                                      child: Text(
+                                        'ข้ามไปก่อน เข้าสู่ระบบด้วยรหัสผ่านเดิม',
+                                        style: GoogleFonts.prompt(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: const Color(0xFF9C8573),
+                                          decoration: TextDecoration.underline,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
 

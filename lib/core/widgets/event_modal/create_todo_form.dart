@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
 import '../common/cozy_shake_widget.dart';
 import '../mini_calendar_on_shelf/calendar_shelf.dart';
+import 'calendar_book_selector.dart';
 import 'cozy_color_palette_picker.dart';
 import 'cozy_date_time_bar.dart';
 import 'cozy_icon_picker.dart';
@@ -219,51 +220,10 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
           const SizedBox(height: 10),
 
           // 🪵 3. เลือกหมวดหมู่ปฏิทิน (อิงตาม calendars ที่ผู้ใช้สร้าง)
-          const Text(
-            'หมวดหมู่ปฏิทิน',
-            style: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF3D405B)),
-          ),
-          const SizedBox(height: 5),
-          SizedBox(
-            height: 32,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              itemCount: _calendarBooks.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 6),
-              itemBuilder: (context, index) {
-                final book = _calendarBooks[index];
-                final isSelected = (_selectedBookIndex == index);
-                final Color bColor = book['color'] as Color;
-
-                return GestureDetector(
-                  onTap: () => _onBookSelected(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isSelected ? bColor : const Color(0xFFFAF6EE),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: isSelected ? bColor : const Color(0xFFE5DDD3)),
-                      boxShadow: isSelected
-                          ? [BoxShadow(color: bColor.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 1))]
-                          : null,
-                    ),
-                    child: Center(
-                      child: Text(
-                        book['title'] as String,
-                        style: TextStyle(
-                          fontFamily: 'Prompt',
-                          fontSize: 11,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                          color: isSelected ? Colors.white : const Color(0xFF3D405B),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+          CalendarBookSelector(
+            books: _calendarBooks,
+            selectedIndex: _selectedBookIndex,
+            onBookSelected: _onBookSelected,
           ),
 
           const SizedBox(height: 10),
