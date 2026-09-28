@@ -92,7 +92,7 @@
 
 ### 📌 Task 1.3: แยก `CalendarRepository` ออกเป็น 3 Repositories เฉพาะทาง + `SyncService`
 
-- [ ] **1.3.1 สร้าง Abstract Interfaces ใน Domain Layer**
+- [x] **1.3.1 สร้าง Abstract Interfaces ใน Domain Layer**
   - สร้างไฟล์แยกใน `lib/features/calendar/domain/repositories/`:
     1. **`event_repository.dart`**:
        ```dart
@@ -125,7 +125,7 @@
        ```
     4. ปรับ `calendar_repository.dart` เดิมให้ implement หรือ extend ทั้ง 3 interface (เป็น Facade Composite ชั่วคราว) เพื่อให้โค้ดเก่าในโปรเจกต์ยังคอมไพล์ผ่าน ไม่พังกระทันหัน
 
-- [ ] **1.3.2 สร้าง Concrete Implementations ใน Data Layer**
+- [x] **1.3.2 สร้าง Concrete Implementations ใน Data Layer**
   - สร้างไฟล์ใน `lib/features/calendar/data/repositories/`:
     - `event_repository_impl.dart` (implement `EventRepository`)
     - `shelf_repository_impl.dart` (implement `ShelfRepository`)
@@ -133,14 +133,14 @@
   - ย้ายตรรกะจาก `calendar_repository_impl.dart` มายังแต่ละคลาสอย่างเป็นระเบียบ
   - แยก `SyncService` (`lib/features/calendar/data/services/sync_service.dart`) เพื่อทำหน้าที่ Background Sync กับ Supabase โดยดึงข้อมูลผ่าน repositories ทั้ง 3
 
-- [ ] **1.3.3 จัดการ In-Memory `FocusCanvasRepository` ให้ปลอดภัย**
+- [x] **1.3.3 จัดการ In-Memory `FocusCanvasRepository` ให้ปลอดภัย**
   - **ไฟล์:** [lib/core/models/focus_canvas_element_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/focus_canvas_element_model.dart)
   - **เหตุผล:** Model file ไม่ควรมี Repository logic ที่ใช้ `static Map`
   - **สิ่งที่ต้องทำ:**
     - ตรวจสอบ `test/calendar_database_test.dart` ที่เรียก `FocusCanvasRepository.clearAll()`
     - เก็บ `FocusCanvasRepository` เป็น in-memory fallback สำหรับ test ไว้ แต่ deprecate และต่อเชื่อม `FocusRepositoryImpl` ให้เป็นตัวจัดเก็บข้อมูลหลัก
 
-- [ ] **1.3.4 จัดการและ Deprecate `PostitNote` รวมศูนย์สู่ `FocusCanvasElement`**
+- [x] **1.3.4 จัดการและ Deprecate `PostitNote` รวมศูนย์สู่ `FocusCanvasElement`**
   - **ไฟล์:** [lib/core/models/postit_note_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/postit_note_model.dart)
   - **ปัญหา (refactoring_plan ข้อ 2.4 และ 6.3):** `PostitNote` เป็น legacy duplicate model ที่ไม่มี `toMap()`/`fromMap()`, ไม่มี `userId` และไม่เชื่อมโยงกับฐานข้อมูล SQLite/Supabase ขณะที่ `FocusCanvasElement` มีครบทุกฟิลด์ตามตาราง `focus_elements`
   - **สิ่งที่ต้องทำ:**

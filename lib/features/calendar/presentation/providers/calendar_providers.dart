@@ -41,6 +41,34 @@ final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
   );
 });
 
+/// 🔄 Background Sync Service Provider
+final syncServiceProvider = Provider<SyncService>((ref) {
+  final localDs = ref.watch(calendarLocalDataSourceProvider);
+  final remoteDs = ref.watch(calendarRemoteDataSourceProvider);
+  final networkInfo = ref.watch(networkInfoProvider);
+  return SyncService(
+    localDataSource: localDs,
+    remoteDataSource: remoteDs,
+    networkInfo: networkInfo,
+  );
+});
+
+/// 📅 Event Repository Provider
+final eventRepositoryProvider = Provider<EventRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
+/// 🪵 Shelf Repository Provider
+final shelfRepositoryProvider = Provider<ShelfRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
+/// ✨ Focus Repository Provider
+final focusRepositoryProvider = Provider<FocusRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
+
 /// Revision counter — increment เพื่อบอกให้ Provider โหลดข้อมูลใหม่
 final eventStoreRevisionProvider = StateProvider<int>((ref) => 0);
 
@@ -86,7 +114,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.updateShelfCalendar(index, item, calendarId: calendarId);
+      await repo.updateShelfCalendarByIndex(index, item, calendarId: calendarId);
     } catch (_) {}
   }
 
@@ -103,7 +131,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.deleteShelfCalendar(index, calendarId: calendarId);
+      await repo.deleteShelfCalendarByIndex(index, calendarId: calendarId);
     } catch (_) {}
   }
 
@@ -125,7 +153,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.reorderShelfCalendars(oldIndex, newIndex);
+      await repo.reorderShelfCalendarsByIndex(oldIndex, newIndex);
     } catch (_) {}
   }
 

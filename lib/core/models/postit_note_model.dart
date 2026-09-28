@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// 📌 Model เก็บข้อมูลของแผ่นโพสต์อิทประจำวัน
+@Deprecated('Use FocusCanvasElement instead')
 class PostitNote {
   final String id;
   final DateTime date;
@@ -44,6 +45,7 @@ class PostitNote {
 }
 
 /// 💾 In-Memory Repository สำหรับจำพิกัดจุดศูนย์กลางและรายการโพสต์อิทในแต่ละวัน
+@Deprecated('Use FocusRepository / FocusCanvasElement instead')
 class PostitRepository {
   static final Map<String, List<PostitNote>> _store = {};
 

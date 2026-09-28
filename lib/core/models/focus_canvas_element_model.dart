@@ -111,6 +111,7 @@ class FocusCanvasElement {
 }
 
 /// 💾 In-Memory Repository สำหรับจำองค์ประกอบในแต่ละวัน (O(1) Integer Map)
+@Deprecated('Use FocusRepository / FocusRepositoryImpl instead. Retained for in-memory test fallback.')
 class FocusCanvasRepository {
   static final Map<int, List<FocusCanvasElement>> _store = {};
 
