@@ -61,10 +61,11 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
   }
 
   Future<void> _loadHoliday(DateTime date) async {
-    Holiday? holiday = HolidayService.instance.getHolidayForDate(date);
+    final holidayService = ref.read(holidayServiceProvider);
+    Holiday? holiday = holidayService.getHolidayForDate(date);
     try {
-      final list = await HolidayService.instance.getHolidays(date.year);
-      holiday = HolidayService.instance.getHolidayForDate(date, list) ?? holiday;
+      final list = await holidayService.getHolidays(date.year);
+      holiday = holidayService.getHolidayForDate(date, list) ?? holiday;
     } catch (_) {}
     if (mounted) setState(() => _holiday = holiday);
   }

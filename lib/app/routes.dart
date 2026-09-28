@@ -11,14 +11,17 @@ import '../features/calendar/presentation/views/calendar_view.dart';
 /// - หากยังไม่ล็อกอิน (`!isAuthenticated`) ➔ ดีดไปหน้า `/login`
 /// - หากล็อกอินสำเร็จ (`isAuthenticated`) ➔ ส่งตรงไปยัง `/calendar`
 final routerProvider = Provider<GoRouter>((ref) {
+  // 1. ฟังเฉพาะ Listenable สำหรับสั่ง Refresh ไม่ re-create GoRouter ทั้งตัว
   final authRefresh = ref.watch(authRefreshListenableProvider);
-  final isAuthenticated = ref.watch(isAuthenticatedProvider);
-  final isPasswordRecovery = ref.watch(isPasswordRecoveryFlowProvider);
 
   return GoRouter(
     initialLocation: '/calendar',
     refreshListenable: authRefresh,
     redirect: (context, state) {
+      // 2. อ่านค่าแบบ lazy ตอนเกิด Event Redirect (ไม่ผูก watch ใน routerProvider ป้องกัน Router Re-creation)
+      final isAuthenticated = ref.read(isAuthenticatedProvider);
+      final isPasswordRecovery = ref.read(isPasswordRecoveryFlowProvider);
+
       final isResettingPassword = state.matchedLocation == '/reset-password';
       final isLoggingIn = state.matchedLocation == '/login';
 

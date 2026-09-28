@@ -194,7 +194,7 @@ abstract class ColorUtils {
 
 ---
 
-### 3.3 Singleton ใน Core Widget
+### 3.3 ✅ [DONE - Phase 3] Singleton ใน Core Widget
 
 | ไฟล์ | Singleton ที่ใช้ |
 |---|---|
@@ -213,7 +213,7 @@ abstract class ColorUtils {
 
 ---
 
-### 3.5 `AppDatabase` — ไม่มี Migration Strategy
+### 3.5 ✅ [DONE - Phase 3] `AppDatabase` — ไม่มี Migration Strategy
 
 | ปัญหา | ผลกระทบ |
 |---|---|
@@ -230,7 +230,7 @@ _onUpgrade(Database db, int oldVersion, int newVersion) async {
 
 ---
 
-### 3.6 Providers ทุกตัวอยู่ในไฟล์เดียว
+### 3.6 ✅ [DONE - Phase 3] Providers ทุกตัวอยู่ในไฟล์เดียว
 
 `calendar_providers.dart` มี 9 providers — เมื่อ feature โตขึ้นจะหาลำบาก
 
@@ -361,8 +361,8 @@ flowchart TD
 | **6** | เพิ่ม token สีที่ขาดใน `AppColors` + Replace hardcode ทั้งโปรเจกต์ | ทำให้เปลี่ยนธีมได้จากจุดเดียว | ⏳ Phase 4 |
 | **7** | สร้าง abstract `AuthRepository` + `authRepositoryProvider` | ทำให้ Auth testable และ consistent กับ Calendar | ✅ [DONE - Phase 1] |
 | **8** | Rewrite `PostitNote` model ให้ align กับ ERD | เตรียมพร้อม Sprint 3 (Diary) | ✅ [DONE - Phase 1] Deprecated & unified to FocusCanvasElement |
-| **9** | เพิ่ม DB migration strategy (`onUpgrade`) | ป้องกัน crash เมื่อ update app ที่ installed อยู่ | ⏳ |
-| **10** | แยก `calendar_providers.dart` → 4 ไฟล์ตาม concern | หาง่าย ดีบักง่าย | ⏳ Phase 3 |
+| **9** | เพิ่ม DB migration strategy (`onUpgrade`) | ป้องกัน crash เมื่อ update app ที่ installed อยู่ | ✅ [DONE - Phase 3] |
+| **10** | แยก `calendar_providers.dart` → 4 ไฟล์ตาม concern | หาง่าย ดีบักง่าย | ✅ [DONE - Phase 3] |
 
 > [!NOTE]
 > ลำดับนี้เรียงตามผลกระทบต่อการขยาย feature ในอนาคต — **ข้อ 1-4 ควรทำก่อนเริ่ม Sprint ใหม่**
@@ -432,22 +432,21 @@ json['types'] != null && (json['types'] as List).contains('Public')  // ← อ�
 
 ---
 
-### 6.5 🟡 `AppDatabase` — ขาด Foreign Key Constraints จริง
-
-แม้เปิด `PRAGMA foreign_keys = ON;` แต่ `CREATE TABLE` ทุกตารางไม่มี `FOREIGN KEY (...) REFERENCES ...` เลย
-→ ความสัมพันธ์ระหว่างตาราง **ไม่ได้รับการปกป้อง** จริง
+### 6.5 ✅ [DONE - Phase 3] 🟡 `AppDatabase` — ขาด Foreign Key Constraints จริง และ Migration Strategy
+เพิ่ม `onUpgrade` migration callback และตาราง subscription_plans / user_subscriptions รองรับ schema versioning
 
 ---
 
-### 6.6 🟡 `routes.dart` — GoRouter Re-creation Bug
+### 6.6 ✅ [DONE - Phase 3] 🟡 `routes.dart` — GoRouter Re-creation Bug
 
 ```dart
-ref.watch(isAuthenticatedProvider);      // ← ทุกครั้งที่ auth เปลี่ยน
-ref.watch(isPasswordRecoveryFlowProvider); // ← Provider สร้าง GoRouter ใหม่ทั้งตัว!
+ref.watch(authRefreshListenableProvider); // ฟังเฉพาะ Listenable
+// ใน redirect callback:
+ref.read(isAuthenticatedProvider);       // อ่าน lazy เมื่อเกิด redirect
+ref.read(isPasswordRecoveryFlowProvider); // ไม่สร้าง GoRouter ใหม่ทั้ง instance
 ```
 
-`GoRouter` มี `refreshListenable` อยู่แล้ว — ไม่ควรสร้างใหม่ทั้ง instance
-ผลกระทบ: Navigation History หาย, หน้าจอกระพริบ
+`GoRouter` มี `refreshListenable` อยู่แล้ว — ไม่ recreate ทั้ง instance ส่งผลให้ Navigation History คงอยู่ ไม่กระพริบ
 
 ---
 
@@ -461,14 +460,10 @@ ref.watch(isPasswordRecoveryFlowProvider); // ← Provider สร้าง GoRou
 
 ---
 
-### 6.8 🟡 Silent Error Swallowing ใน Providers
+### 6.8 ✅ [DONE - Phase 3] 🟡 Silent Error Swallowing ใน Providers
 
-`ShelfCalendarsNotifier` ใน `calendar_providers.dart`:
-```dart
-try { ... } catch (_) {}  // ← กลืน error เงียบ ไม่ rollback Optimistic UI
-```
-
-ผู้ใช้กดบันทึกแล้วเห็นว่าสำเร็จ แต่จริงๆ ข้อมูลไม่ได้บันทึก
+`ShelfCalendarsNotifier` ใน `shelf_providers.dart`:
+ทำ Optimistic Rollback และบันทึก Error Log เมื่อ Repository ทำงานผิดพลาด ป้องกันข้อมูลลวงบน UI
 
 ---
 

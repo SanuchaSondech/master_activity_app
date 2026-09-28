@@ -57,8 +57,9 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
   }
 
   Future<void> _loadHolidays(int year) async {
+    final holidayService = ref.read(holidayServiceProvider);
     try {
-      final holidayList = await HolidayService.instance.getHolidays(year);
+      final holidayList = await holidayService.getHolidays(year);
       if (mounted) {
         setState(() {
           _holidays = holidayList;
@@ -67,7 +68,7 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
     } catch (e) {
       if (mounted) {
         // ใช้ข้อมูลวันหยุดจาก Cache ในเครื่องโดยอัตโนมัติ
-        final cached = HolidayService.instance.getHolidayHashMap(year).values.toList();
+        final cached = holidayService.getHolidayHashMap(year).values.toList();
         setState(() {
           _holidays = cached;
         });
@@ -125,12 +126,15 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
   Widget build(BuildContext context) {
     final repo = ref.watch(calendarRepositoryProvider);
     final revision = ref.watch(eventStoreRevisionProvider);
+    final holidayService = ref.watch(holidayServiceProvider);
+    final holidayMap = holidayService.getHolidayHashMap(_focusedMonth.year, _holidays);
     _revisionNotifier.value = revision;
 
     return CoreMasterCalendar(
       focusedMonth: _focusedMonth,
       selectedDate: _selectedDate,
       holidays: _holidays,
+      holidayMap: holidayMap,
       onPreviousMonth: _handlePreviousMonth,
       onNextMonth: _handleNextMonth,
       onToday: _handleToday,

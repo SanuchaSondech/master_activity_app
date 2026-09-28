@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../../models/calendar_event_model.dart';
 import '../../models/focus_canvas_element_model.dart';
 import '../../models/holiday_model.dart';
-import '../../services/holiday_service.dart';
 import '../../utils/calendar_matrix_helper.dart';
 import 'calendar_diary_focus_view.dart';
 import 'calendar_header.dart';
@@ -195,8 +194,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
 
     final int todayHash = CalendarMatrixHelper.toDateHash(DateTime.now());
     final int selectedHash = CalendarMatrixHelper.toDateHash(widget.selectedDate);
-    final Map<int, Holiday> effectiveHolidayMap = widget.holidayMap ??
-        HolidayService.instance.getHolidayHashMap(widget.focusedMonth.year);
+    final Map<int, Holiday> effectiveHolidayMap = widget.holidayMap ?? const {};
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -331,8 +329,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
                                   final cell = cells[cellIndex];
                                   final bool isToday = (cell.dateHash == todayHash);
                                   final bool isSelected = (cell.dateHash == selectedHash);
-                                  final Holiday? holiday = holidayMap[cell.dateHash] ??
-                                      HolidayService.instance.getHolidayForDate(cell.date, widget.holidays);
+                                  final Holiday? holiday = holidayMap[cell.dateHash];
                                   final bool isSunday = (colIndex == 0);
 
                                   return SizedBox(
