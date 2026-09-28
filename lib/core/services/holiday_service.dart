@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import '../models/holiday_model.dart';
 import '../utils/calendar_matrix_helper.dart';
@@ -164,3 +165,6 @@ class HolidayService {
     return null;
   }
 }
+
+/// 🌐 Provider สำหรับส่งต่อ HolidayService ผ่าน Riverpod Dependency Injection
+final holidayServiceProvider = Provider<HolidayService>((ref) => HolidayService.instance);
