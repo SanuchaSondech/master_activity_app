@@ -184,22 +184,22 @@
 
 ### 📌 Task 1.6: การตรวจสอบความถูกต้อง (Verification & Checkpoint)
 
-- [ ] **1.6.1 รัน Static Analysis**
+- [x] **1.6.1 รัน Static Analysis**
   ```powershell
   flutter analyze
   ```
   *ต้องได้: `No issues found!`*
 
-- [ ] **1.6.2 รันชุดการทดสอบทั้งหมด**
+- [x] **1.6.2 รันชุดการทดสอบทั้งหมด**
   ```powershell
   flutter test
   ```
   *ต้องผ่าน 32/32 tests (100%)*
 
-- [ ] **1.6.3 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
+- [x] **1.6.3 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
   - ติ๊กถูกหัวข้อ 2.2, 2.3, 2.5, 3.2, 6.1, 6.2 (FocusCanvasRepository), 6.3 (PostitNote), 6.4 (Holiday serialization), 6.7 (Auth domain+impl separation)
 
-- [ ] **1.6.4 Git Commit**
+- [x] **1.6.4 Git Commit**
   ```bash
   git add .
   git commit -m "refactor(arch): decouple repositories and fix dependency directions (phase 1)"
