@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/widgets/event_modal/event_modal.dart';
-import '../../../../core/widgets/mini_calendar_on_shelf/calendar_shelf.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 
 /// 🗂️ Modal แสดงการ์ดรายละเอียดกิจกรรม (Feature Launcher)
 /// ทำหน้าที่เป็น Simple Launcher สำหรับเปิด `EventDetailCardContent` จาก `core/widgets/event_modal/`

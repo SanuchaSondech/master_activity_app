@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
 import '../../theme/base/app_theme_colors_extension.dart';
-import '../mini_calendar_on_shelf/calendar_shelf.dart';
+import '../../models/calendar_shelf_item_model.dart';
 import 'cozy_modal_scaffold.dart';
 import 'event_detail_display.dart';
 import 'event_edit_form.dart';

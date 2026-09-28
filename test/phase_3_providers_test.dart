@@ -42,15 +42,6 @@ class MockCalendarRepository implements CalendarRepository {
   Future<void> reorderShelfCalendars(List<String> orderedCalendarIds) async {}
 
   @override
-  Future<void> deleteShelfCalendarByIndex(int index, {String? calendarId}) async {}
-
-  @override
-  Future<void> reorderShelfCalendarsByIndex(int oldIndex, int newIndex) async {}
-
-  @override
-  Future<void> updateShelfCalendarByIndex(int index, CalendarShelfItem item, {String? calendarId}) async {}
-
-  @override
   Future<void> addEvent(CalendarEvent event) async {}
 
   @override

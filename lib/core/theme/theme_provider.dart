@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_theme_bundle.dart';
 import 'base/app_theme_colors.dart';
-import 'castle_theme.dart';
 import 'theme_registry.dart';
 
 export 'app_theme_bundle.dart';
@@ -114,31 +113,3 @@ final appThemeColorsProvider = Provider<AppThemeColors>((ref) {
   return bundle.light;
 });
 
-// =========================================================================
-// Backward Compatibility with AtmosphereThemeNotifier (Phase 1-3 Support)
-// =========================================================================
-
-/// StateNotifier สำหรับจัดการธีมบรรยากาศที่ถูกเลือกในปัจจุบัน (รองรับโค้ดเดิม)
-class AtmosphereThemeNotifier extends StateNotifier<AppAtmosphereTheme> {
-  final Ref _ref;
-
-  AtmosphereThemeNotifier(this._ref) : super(CastleAtmosphereTheme.terracotta);
-
-  /// เปลี่ยนธีมตาม AppAtmosphereTheme instance
-  void setTheme(AppAtmosphereTheme theme) {
-    state = theme;
-    _ref.read(selectedThemeKeyProvider.notifier).setThemeKey(theme.key);
-  }
-
-  /// เปลี่ยนธีมตามคีย์ เช่น 'terracotta', 'sage', 'sky-blue'
-  void setThemeByKey(String key) {
-    state = CastleAtmosphereTheme.fromKey(key);
-    _ref.read(selectedThemeKeyProvider.notifier).setThemeKey(key);
-  }
-}
-
-/// Provider สำหรับเรียกดูและสลับธีมบรรยากาศทั่วทั้งแอปพลิเคชัน (Legacy Bridge)
-final atmosphereThemeProvider =
-    StateNotifierProvider<AtmosphereThemeNotifier, AppAtmosphereTheme>((ref) {
-  return AtmosphereThemeNotifier(ref);
-});

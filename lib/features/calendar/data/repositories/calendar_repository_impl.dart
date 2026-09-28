@@ -116,37 +116,6 @@ class CalendarRepositoryImpl implements CalendarRepository {
   Future<void> reorderShelfCalendars(List<String> orderedCalendarIds) =>
       _shelfRepo.reorderShelfCalendars(orderedCalendarIds);
 
-  // Legacy fallback methods for index-based callers
-  @override
-  Future<void> updateShelfCalendarByIndex(int index, CalendarShelfItem item, {String? calendarId}) async {
-    final list = await getShelfCalendars();
-    final targetId = calendarId ?? (index >= 0 && index < list.length ? list[index].id : item.id);
-    if (targetId != null) {
-      await updateShelfCalendar(targetId, item);
-    }
-  }
-
-  @override
-  Future<void> deleteShelfCalendarByIndex(int index, {String? calendarId}) async {
-    final list = await getShelfCalendars();
-    final targetId = calendarId ?? (index >= 0 && index < list.length ? list[index].id : null);
-    if (targetId != null) {
-      await deleteShelfCalendar(targetId);
-    }
-  }
-
-  @override
-  Future<void> reorderShelfCalendarsByIndex(int oldIndex, int newIndex) async {
-    final list = List<CalendarShelfItem>.from(await getShelfCalendars());
-    if (oldIndex < 0 || oldIndex >= list.length) return;
-    if (newIndex < 0 || newIndex >= list.length) return;
-    if (oldIndex == newIndex) return;
-    final moved = list.removeAt(oldIndex);
-    list.insert(newIndex, moved);
-    final ids = list.map((c) => c.id ?? '').where((id) => id.isNotEmpty).toList();
-    await reorderShelfCalendars(ids);
-  }
-
   // ===========================================================================
   // ✨ 3. FocusRepository Delegation
   // ===========================================================================

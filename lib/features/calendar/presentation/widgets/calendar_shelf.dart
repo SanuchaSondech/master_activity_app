@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_style.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 import '../providers/calendar_providers.dart';
 import 'edit_calendar_modal.dart';
@@ -98,7 +99,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                   style: const TextStyle(fontFamily: 'Prompt', fontSize: 13),
                 ),
                 behavior: SnackBarBehavior.floating,
-                backgroundColor: AppColors.textPrimary,
+                backgroundColor: context.colors.textPrimary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 duration: const Duration(seconds: 2),
               ),
