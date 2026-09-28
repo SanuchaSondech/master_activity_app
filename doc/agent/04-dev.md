@@ -62,10 +62,14 @@ Task/Design Spec/Schema กำกวมจนตัดสินใจเขี�
 - **เพดานขนาดไฟล์ (~300-400 บรรทัด)**: เมื่อ Widget, Form หรือ Modal มีขนาดยาวเกิน 300–400 บรรทัด หรือเริ่มมีมากกว่า 1 ความรับผิดชอบ (เช่น ทั้งแสดงผล, ทั้งฟอร์มแก้ไข, ทั้ง validation) ต้องแยกชิ้นส่วนย่อย (Sub-components) ออกเป็นไฟล์แยกทันที
 - **รวมศูนย์การแปลงสีด้วย `ColorUtils`**: การแปลง `Color` เป็น Hex string หรือการ Parse Hex กลับเป็น `Color` ต้องเรียกใช้ `ColorUtils.parse()` และ `ColorUtils.toHex()` จาก `lib/core/utils/color_utils.dart` เสมอ ห้ามเขียนฟังก์ชันแปลงสีซ้ำซ้อนใน Model หรือ Widget
 
-### 8. 🛡️ สถาปัตยกรรม State Management & Database Hardening (Phase 3 Rules)
-- **Modular Providers & Barrel Exports**: Provider ขนาดใหญ่ที่คุมหลายโดเมน (เช่น Event, Shelf, Focus, Sync) ต้องแยกไฟล์ตาม Concern และใช้ Barrel File (`export`) ป้องกัน Import ภายนอกแตก
-- **Optimistic UI with Rollback (No Silent Error Swallowing)**: เมื่ออัปเดต state แบบ optimistic ล่วงหน้า หาก remote/local repository บันทึกล้มเหลว ต้อง Rollback กลับสู่ `previousState` ทันที และห้ามใช้บล็อก `catch (_) {}` เปล่าที่กลืน Error โดยไม่แจ้งเตือน
-- **Database Schema Migration Safety (`onUpgrade`)**: ทุกการเปลี่ยนแปลง SQLite Schema ใน `AppDatabase` ต้องจัดการผ่าน `onUpgrade` โดยเช็คเลข `oldVersion` เสมอ ห้าม Drop Table หรือทำลายข้อมูลเดิม
+### 8. 🛡️ สถาปัตยกรรม State Management & Database Hardening
+- **Modular Providers & Barrel Exports**: Provider ขนาดใหญ่ที่คุมหลายโดเมน (Event, Shelf, Focus, Sync) ต้องแยกไฟล์ตาม Concern และใช้ Barrel File (`export`) เพื่อให้ Widget ภายนอกนำเข้าได้ต่อเนื่องโดยไม่เกิด Breaking Changes
+- **Decoupled Notifiers**: StateNotifier / AsyncNotifier เฉพาะด้าน ต้องผูกกับ Sub-repository โดยตรง (เช่น `ShelfCalendarsNotifier` ผูกกับ `shelfRepositoryProvider`) ไม่ผูกตรงกับ Composite Facade เพื่อรักษาความสามารถในการทำ Isolated Unit Test
+- **Optimistic UI with Rollback (No Silent Error Swallowing)**: เมื่ออัปเดต state แบบ optimistic ล่วงหน้า หาก remote/local repository บันทึกล้มเหลว ต้อง Rollback กลับสู่ `previousState` ทันที และห้ามใช้บล็อก `catch (_) {}` เปล่าที่กลืน Error โดยไม่ log แจ้งเตือน
+- **Database Schema Migration Safety (`onUpgrade` + Parity ใน `_createTables`)**:
+  - การเปลี่ยนแปลง SQLite Schema ใน `AppDatabase` ต้องเพิ่มใน `onUpgrade` โดยเช็คเลข `oldVersion` เสมอ ห้าม Drop Table หรือทำลายข้อมูลเดิม
+  - **กฎความเท่าเทียม (Parity Rule)**: ทุกตารางและ Index ใหม่ที่เพิ่มใน `onUpgrade` **ต้องเพิ่มลงใน `_createTables` เสมอ** เพื่อรองรับผู้ใช้ที่ติดตั้งแอปใหม่ (Fresh Install) ซึ่ง `onUpgrade` จะไม่ถูกเรียก
+  - เมธอด `clearAll()` (สำหรับ Logout/Reset) ต้องครอบคลุมการล้างข้อมูลในตารางใหม่ด้วยเสมอ
 - **Router Zero-Flicker (`refreshListenable`)**: ห้ามใช้ `ref.watch(authProvider)` ใน body ของ `routerProvider` เพราะจะทำให้ instantiate `GoRouter` ใหม่ทุกครั้งที่ Auth state เปลี่ยน (Route stack หาย/หน้าจอกระพริบ) ให้ใช้ `refreshListenable` คู่กับ `ref.read` ใน `redirect` callback แทน
 - **ขจัด Singleton แฝงใน Core Widget**: Core Widgets ต้องรับ Service/Data ผ่าน Parameter หรือ DI เสมอ ห้ามเรียก Singleton (เช่น `HolidayService.instance`) โดยตรงใน Core Widget
 
