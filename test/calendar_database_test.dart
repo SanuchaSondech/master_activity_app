@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:master_activity_app/core/models/calendar_event_model.dart';
 import 'package:master_activity_app/core/models/calendar_style.dart';
 import 'package:master_activity_app/core/models/focus_canvas_element_model.dart';
-import 'package:master_activity_app/core/widgets/mini_calendar_on_shelf/calendar_shelf.dart';
+import 'package:master_activity_app/core/models/calendar_shelf_item_model.dart';
 import 'package:uuid/uuid.dart';
 
 void main() {

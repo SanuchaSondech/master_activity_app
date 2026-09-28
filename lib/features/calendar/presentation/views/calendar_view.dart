@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/master_calendar/calendar_workspace_viewport.dart';
+import '../widgets/calendar_workspace_viewport.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../widgets/rustic_log_appbar.dart';
 

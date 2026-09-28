@@ -69,7 +69,7 @@ flowchart TD
 
 ---
 
-### 2.2 Repository Interface กว้างเกินไป — ขยาย Feature แล้วพัง
+### 2.2 ✅ [DONE - Phase 1] Repository Interface กว้างเกินไป — ขยาย Feature แล้วพัง
 
 > **ปัญหา:** `CalendarRepository` interface เดียวรับผิดชอบ 3 entity (Event, Shelf, Focus)
 > เมื่อเพิ่ม method ใหม่ใน interface → ต้องแก้ implementation ทุกตัว → regression risk สูง
@@ -99,7 +99,7 @@ SyncService            →  SyncServiceImpl (ใช้ทั้ง 3 repo ข้
 
 ---
 
-### 2.3 Auth ไม่มี Abstract Interface
+### 2.3 ✅ [DONE - Phase 1] Auth ไม่มี Abstract Interface
 
 | ไฟล์ | ปัญหา |
 |---|---|
@@ -125,7 +125,7 @@ Model นี้ถูกใช้ใน `diary_postit_modal.dart` และ `foc
 
 ---
 
-### 2.5 Dependency Direction ผิด — Core นำเข้า Features
+### 2.5 ✅ [DONE - Phase 1] Dependency Direction ผิด — Core นำเข้า Features
 
 | ไฟล์ | ปัญหา |
 |---|---|
@@ -177,7 +177,7 @@ Color(0xFFC7BEB5)  // → ควรเป็น AppColors.textDisabled (ยั�
 
 ---
 
-### 3.2 Duplicated Logic — `parseColor` / `colorToHex`
+### 3.2 ✅ [DONE - Phase 1] Duplicated Logic — `parseColor` / `colorToHex`
 
 ฟังก์ชันแปลง `String` → `Color` และกลับกัน ถูกเขียนซ้ำใน **3 ที่**:
 - `calendar_event_model.dart`
@@ -351,18 +351,18 @@ flowchart TD
 
 ## ลำดับความสำคัญในการ Refactor
 
-| ลำดับ | งาน | เหตุผล |
-|---|---|---|
-| **1** | แยก `CalendarRepository` → 3 repository (Event, Shelf, Focus) + SyncService | ลดความซับซ้อนของ data layer ทั้งหมด ทำให้ดีบักง่าย |
-| **2** | แยก `event_detail_card_content.dart` (780 บรรทัด) → 3 ไฟล์ | ไฟล์ใหญ่ที่สุดในโปรเจกต์ ต้องแตะทุกครั้งที่แก้ event |
-| **3** | แยก `core_master_calendar.dart` (626 บรรทัด) → 4 ไฟล์ | หัวใจของแอป ถ้าพังคือแอปทั้งหมดพัง |
-| **4** | ย้าย `CalendarWorkspaceViewport` ออกจาก core (แก้ dependency direction) | Core ห้ามนำเข้า Features |
-| **5** | สร้าง `color_utils.dart` + ย้าย `CalendarShelfItem` ไป `models/` | ลด code duplication |
-| **6** | เพิ่ม token สีที่ขาดใน `AppColors` + Replace hardcode ทั้งโปรเจกต์ | ทำให้เปลี่ยนธีมได้จากจุดเดียว |
-| **7** | สร้าง abstract `AuthRepository` + `authRepositoryProvider` | ทำให้ Auth testable และ consistent กับ Calendar |
-| **8** | Rewrite `PostitNote` model ให้ align กับ ERD | เตรียมพร้อม Sprint 3 (Diary) |
-| **9** | เพิ่ม DB migration strategy (`onUpgrade`) | ป้องกัน crash เมื่อ update app ที่ installed อยู่ |
-| **10** | แยก `calendar_providers.dart` → 4 ไฟล์ตาม concern | หาง่าย ดีบักง่าย |
+| ลำดับ | งาน | เหตุผล | สถานะ |
+|---|---|---|---|
+| **1** | แยก `CalendarRepository` → 3 repository (Event, Shelf, Focus) + SyncService | ลดความซับซ้อนของ data layer ทั้งหมด ทำให้ดีบักง่าย | ✅ [DONE - Phase 1] |
+| **2** | แยก `event_detail_card_content.dart` (780 บรรทัด) → 3 ไฟล์ | ไฟล์ใหญ่ที่สุดในโปรเจกต์ ต้องแตะทุกครั้งที่แก้ event | ⏳ Phase 2 |
+| **3** | แยก `core_master_calendar.dart` (626 บรรทัด) → 4 ไฟล์ | หัวใจของแอป ถ้าพังคือแอปทั้งหมดพัง | ⏳ Phase 2 |
+| **4** | ย้าย `CalendarWorkspaceViewport` ออกจาก core (แก้ dependency direction) | Core ห้ามนำเข้า Features | ✅ [DONE - Phase 1] |
+| **5** | สร้าง `color_utils.dart` + ย้าย `CalendarShelfItem` ไป `models/` | ลด code duplication | ✅ [DONE - Phase 1] |
+| **6** | เพิ่ม token สีที่ขาดใน `AppColors` + Replace hardcode ทั้งโปรเจกต์ | ทำให้เปลี่ยนธีมได้จากจุดเดียว | ⏳ Phase 4 |
+| **7** | สร้าง abstract `AuthRepository` + `authRepositoryProvider` | ทำให้ Auth testable และ consistent กับ Calendar | ✅ [DONE - Phase 1] |
+| **8** | Rewrite `PostitNote` model ให้ align กับ ERD | เตรียมพร้อม Sprint 3 (Diary) | ✅ [DONE - Phase 1] Deprecated & unified to FocusCanvasElement |
+| **9** | เพิ่ม DB migration strategy (`onUpgrade`) | ป้องกัน crash เมื่อ update app ที่ installed อยู่ | ⏳ |
+| **10** | แยก `calendar_providers.dart` → 4 ไฟล์ตาม concern | หาง่าย ดีบักง่าย | ⏳ Phase 3 |
 
 > [!NOTE]
 > ลำดับนี้เรียงตามผลกระทบต่อการขยาย feature ในอนาคต — **ข้อ 1-4 ควรทำก่อนเริ่ม Sprint ใหม่**
@@ -372,7 +372,7 @@ flowchart TD
 
 ## 6. ปัญหาเชิงลึกเพิ่มเติมจากการตรวจสอบรอบ 2 {#6-deep-dive}
 
-### 6.1 🔴 Systemic Dependency Inversion — `CalendarShelfItem` อยู่ผิดที่ทั้งระบบ
+### 6.1 ✅ [DONE - Phase 1] 🔴 Systemic Dependency Inversion — `CalendarShelfItem` อยู่ผิดที่ทั้งระบบ
 
 `CalendarShelfItem` (Data Model) ถูกนิยามใน `core/widgets/mini_calendar_on_shelf/calendar_shelf.dart`
 ส่งผลให้ **ทั้ง 5 ไฟล์ข้ามชั้น** ต้อง import Widget เข้ามาใน Domain/Data:
@@ -389,7 +389,7 @@ flowchart TD
 
 ---
 
-### 6.2 🔴 `FocusCanvasRepository` อยู่ในไฟล์ Model
+### 6.2 ✅ [DONE - Phase 1] 🔴 `FocusCanvasRepository` อยู่ในไฟล์ Model
 
 [focus_canvas_element_model.dart](file:///C:/MyGame/MasterActivityApp/lib/core/models/focus_canvas_element_model.dart) — ไฟล์เดียวบรรจุทั้ง:
 - `enum FocusElementType`
@@ -405,7 +405,7 @@ flowchart TD
 
 ---
 
-### 6.3 🟡 `PostitNote` vs `FocusCanvasElement` — Legacy Duplicate
+### 6.3 ✅ [DONE - Phase 1] 🟡 `PostitNote` vs `FocusCanvasElement` — Legacy Duplicate
 
 | เปรียบเทียบ | `PostitNote` | `FocusCanvasElement` |
 |---|---|---|
@@ -418,7 +418,7 @@ flowchart TD
 
 ---
 
-### 6.4 🟡 `Holiday.fromJson()` / `toJson()` — Asymmetric Serialization Bug
+### 6.4 ✅ [DONE - Phase 1] 🟡 `Holiday.fromJson()` / `toJson()` — Asymmetric Serialization Bug
 
 ```dart
 // toJson() บันทึก:
@@ -451,7 +451,7 @@ ref.watch(isPasswordRecoveryFlowProvider); // ← Provider สร้าง GoRou
 
 ---
 
-### 6.7 🟡 `auth_repository.dart` — Domain + Implementation ปนกัน
+### 6.7 ✅ [DONE - Phase 1] 🟡 `auth_repository.dart` — Domain + Implementation ปนกัน
 
 ไฟล์เดียวใน `domain/repositories/` บรรจุทั้ง:
 - `abstract class AuthRepository` (interface)

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/network/network_info.dart';
 import '../../../../core/network/supabase_client_provider.dart';
-import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 import '../../data/datasources/local/calendar_local_datasource.dart';
 import '../../data/datasources/remote/calendar_remote_datasource.dart';
 import '../../data/repositories/calendar_repository_impl.dart';
@@ -40,6 +40,34 @@ final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
     networkInfo: networkInfo,
   );
 });
+
+/// 🔄 Background Sync Service Provider
+final syncServiceProvider = Provider<SyncService>((ref) {
+  final localDs = ref.watch(calendarLocalDataSourceProvider);
+  final remoteDs = ref.watch(calendarRemoteDataSourceProvider);
+  final networkInfo = ref.watch(networkInfoProvider);
+  return SyncService(
+    localDataSource: localDs,
+    remoteDataSource: remoteDs,
+    networkInfo: networkInfo,
+  );
+});
+
+/// 📅 Event Repository Provider
+final eventRepositoryProvider = Provider<EventRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
+/// 🪵 Shelf Repository Provider
+final shelfRepositoryProvider = Provider<ShelfRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
+/// ✨ Focus Repository Provider
+final focusRepositoryProvider = Provider<FocusRepository>((ref) {
+  return ref.watch(calendarRepositoryProvider);
+});
+
 
 /// Revision counter — increment เพื่อบอกให้ Provider โหลดข้อมูลใหม่
 final eventStoreRevisionProvider = StateProvider<int>((ref) => 0);
@@ -86,7 +114,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.updateShelfCalendar(index, item, calendarId: calendarId);
+      await repo.updateShelfCalendarByIndex(index, item, calendarId: calendarId);
     } catch (_) {}
   }
 
@@ -103,7 +131,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.deleteShelfCalendar(index, calendarId: calendarId);
+      await repo.deleteShelfCalendarByIndex(index, calendarId: calendarId);
     } catch (_) {}
   }
 
@@ -125,7 +153,7 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
     try {
       final repo = ref.read(calendarRepositoryProvider);
-      await repo.reorderShelfCalendars(oldIndex, newIndex);
+      await repo.reorderShelfCalendarsByIndex(oldIndex, newIndex);
     } catch (_) {}
   }
 

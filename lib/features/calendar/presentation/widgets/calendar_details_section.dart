@@ -10,6 +10,7 @@ import '../../../../core/widgets/calendar_details/calendar_details.dart';
 import '../../../../core/widgets/common/cozy_loading_shimmer.dart';
 import '../providers/calendar_providers.dart';
 import 'create_todo_modal.dart';
+import 'event_detail_card_modal.dart';
 
 /// 📝 คอมโพเนนต์แสดงรายละเอียดกิจกรรมประจำวัน (Daily Event Details Section)
 /// ประกอบจากชิ้นส่วนย่อยใน `core/widgets/calendar_details/` และเชื่อมต่อ Riverpod Architecture
@@ -270,6 +271,14 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onUpdateEvent: _updateEvent,
                       onDeleteEvent: () => _deleteEvent(event),
                       availableCalendars: shelfCalendars,
+                      onTapCard: (ctx, evt) => EventDetailCardModal.show(
+                        ctx,
+                        event: evt,
+                        onToggleComplete: (e) => _toggleEventCompletion(e),
+                        onUpdateEvent: _updateEvent,
+                        onDeleteEvent: (e) => _deleteEvent(e),
+                        availableCalendars: shelfCalendars,
+                      ),
                     );
                   },
                 );

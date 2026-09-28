@@ -25,7 +25,7 @@
 
 ### 📌 Task 1.1: แก้ไข Systemic Dependency Inversion ของ `CalendarShelfItem` และสร้าง `ColorUtils`
 
-- [ ] **1.1.1 สร้างไฟล์โมเดลแยกสำหรับ `CalendarShelfItem`**
+- [x] **1.1.1 สร้างไฟล์โมเดลแยกสำหรับ `CalendarShelfItem`**
   - **ไฟล์เป้าหมายใหม่:** [lib/core/models/calendar_shelf_item_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/calendar_shelf_item_model.dart)
   - **เหตุผล:** ปัจจุบัน `CalendarShelfItem` อยู่ในไฟล์วิดเจ็ต `calendar_shelf.dart` ทำให้ Domain (`calendar_repository.dart`) และ Data (`calendar_repository_impl.dart`, datasources) ต้อง Import Widget เข้าไปใน Domain/Data Layer ซึ่งผิดหลัก Clean Architecture
   - **สิ่งที่ต้องทำ:**
@@ -34,7 +34,7 @@
     3. คง constructor, `copyWith`, `toMap()`, `fromMap()` ไว้ครบถ้วน
     4. ใน `calendar_shelf.dart` ให้เพิ่ม `export '../../models/calendar_shelf_item_model.dart';` เพื่อให้ Widget อื่นๆ ที่เคย import จากเดิมไม่พังทันที
 
-- [ ] **1.1.2 สร้าง `ColorUtils` ลดความซ้ำซ้อนของฟังก์ชันแปลงสี**
+- [x] **1.1.2 สร้าง `ColorUtils` ลดความซ้ำซ้อนของฟังก์ชันแปลงสี**
   - **ไฟล์เป้าหมายใหม่:** [lib/core/utils/color_utils.dart](file:///c:/MyGame/MasterActivityApp/lib/core/utils/color_utils.dart)
   - **เหตุผล:** ฟังก์ชันแปลง String เป็น Color (`#RRGGBB` หรือ `#AARRGGBB`) และแปลง Color กลับเป็น Hex String ถูกเขียนซ้ำใน 3 โมเดล (`calendar_event_model.dart`, `focus_canvas_element_model.dart`, `calendar_shelf_item_model.dart`)
   - **สิ่งที่ต้องทำ:**
@@ -65,7 +65,7 @@
     ```
     นำ `ColorUtils.parse` และ `ColorUtils.toHex` ไปใช้ใน `calendar_shelf_item_model.dart`, `calendar_event_model.dart` และ `focus_canvas_element_model.dart`
 
-- [ ] **1.1.3 อัปเดต Import Path ทั่วทั้งโปรเจกต์**
+- [x] **1.1.3 อัปเดต Import Path ทั่วทั้งโปรเจกต์**
   - เปลี่ยน import ใน:
     - [lib/features/calendar/domain/repositories/calendar_repository.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/domain/repositories/calendar_repository.dart)
     - [lib/features/calendar/data/repositories/calendar_repository_impl.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/data/repositories/calendar_repository_impl.dart)
@@ -78,7 +78,7 @@
 
 ### 📌 Task 1.2: ย้าย `CalendarWorkspaceViewport` ออกจาก Core (แก้ Dependency Direction)
 
-- [ ] **1.2.1 ย้ายไฟล์ไปยังโฟลเดอร์ Presentation ของ Feature Calendar**
+- [x] **1.2.1 ย้ายไฟล์ไปยังโฟลเดอร์ Presentation ของ Feature Calendar**
   - **ไฟล์ปัจจุบัน:** `lib/core/widgets/master_calendar/calendar_workspace_viewport.dart`
   - **ย้ายไปที่:** [lib/features/calendar/presentation/widgets/calendar_workspace_viewport.dart](file:///c:/MyGame/MasterActivityApp/lib/features/calendar/presentation/widgets/calendar_workspace_viewport.dart)
   - **เหตุผล:** ไฟล์นี้ใน Core นำเข้า Widgets เฉพาะของ Feature Calendar ถึง 4 ไฟล์ (`calendar_details_section.dart`, `calendar_shelf.dart`, `focus_toolbox_dock.dart`, `master_calendar.dart`) ซึ่งขัดกับหลักการ "Core ห้ามขึ้นต่อ Features"
@@ -92,7 +92,7 @@
 
 ### 📌 Task 1.3: แยก `CalendarRepository` ออกเป็น 3 Repositories เฉพาะทาง + `SyncService`
 
-- [ ] **1.3.1 สร้าง Abstract Interfaces ใน Domain Layer**
+- [x] **1.3.1 สร้าง Abstract Interfaces ใน Domain Layer**
   - สร้างไฟล์แยกใน `lib/features/calendar/domain/repositories/`:
     1. **`event_repository.dart`**:
        ```dart
@@ -125,7 +125,7 @@
        ```
     4. ปรับ `calendar_repository.dart` เดิมให้ implement หรือ extend ทั้ง 3 interface (เป็น Facade Composite ชั่วคราว) เพื่อให้โค้ดเก่าในโปรเจกต์ยังคอมไพล์ผ่าน ไม่พังกระทันหัน
 
-- [ ] **1.3.2 สร้าง Concrete Implementations ใน Data Layer**
+- [x] **1.3.2 สร้าง Concrete Implementations ใน Data Layer**
   - สร้างไฟล์ใน `lib/features/calendar/data/repositories/`:
     - `event_repository_impl.dart` (implement `EventRepository`)
     - `shelf_repository_impl.dart` (implement `ShelfRepository`)
@@ -133,14 +133,14 @@
   - ย้ายตรรกะจาก `calendar_repository_impl.dart` มายังแต่ละคลาสอย่างเป็นระเบียบ
   - แยก `SyncService` (`lib/features/calendar/data/services/sync_service.dart`) เพื่อทำหน้าที่ Background Sync กับ Supabase โดยดึงข้อมูลผ่าน repositories ทั้ง 3
 
-- [ ] **1.3.3 จัดการ In-Memory `FocusCanvasRepository` ให้ปลอดภัย**
+- [x] **1.3.3 จัดการ In-Memory `FocusCanvasRepository` ให้ปลอดภัย**
   - **ไฟล์:** [lib/core/models/focus_canvas_element_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/focus_canvas_element_model.dart)
   - **เหตุผล:** Model file ไม่ควรมี Repository logic ที่ใช้ `static Map`
   - **สิ่งที่ต้องทำ:**
     - ตรวจสอบ `test/calendar_database_test.dart` ที่เรียก `FocusCanvasRepository.clearAll()`
     - เก็บ `FocusCanvasRepository` เป็น in-memory fallback สำหรับ test ไว้ แต่ deprecate และต่อเชื่อม `FocusRepositoryImpl` ให้เป็นตัวจัดเก็บข้อมูลหลัก
 
-- [ ] **1.3.4 จัดการและ Deprecate `PostitNote` รวมศูนย์สู่ `FocusCanvasElement`**
+- [x] **1.3.4 จัดการและ Deprecate `PostitNote` รวมศูนย์สู่ `FocusCanvasElement`**
   - **ไฟล์:** [lib/core/models/postit_note_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/postit_note_model.dart)
   - **ปัญหา (refactoring_plan ข้อ 2.4 และ 6.3):** `PostitNote` เป็น legacy duplicate model ที่ไม่มี `toMap()`/`fromMap()`, ไม่มี `userId` และไม่เชื่อมโยงกับฐานข้อมูล SQLite/Supabase ขณะที่ `FocusCanvasElement` มีครบทุกฟิลด์ตามตาราง `focus_elements`
   - **สิ่งที่ต้องทำ:**
@@ -152,7 +152,7 @@
 
 ### 📌 Task 1.4: แยก Abstract Contract ของ `AuthRepository`
 
-- [ ] **1.4.1 แยก Domain Contract กับ Supabase Implementation**
+- [x] **1.4.1 แยก Domain Contract กับ Supabase Implementation**
   - **ไฟล์ปัจจุบัน:** [lib/features/auth/domain/repositories/auth_repository.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/domain/repositories/auth_repository.dart)
   - **ไฟล์เป้าหมายใหม่:** [lib/features/auth/data/repositories/auth_repository_impl.dart](file:///c:/MyGame/MasterActivityApp/lib/features/auth/data/repositories/auth_repository_impl.dart)
   - **สิ่งที่ต้องทำ:**
@@ -170,7 +170,7 @@
 
 ### 📌 Task 1.5: แก้ไขบั๊ก Asymmetric Serialization ใน `Holiday` Model
 
-- [ ] **1.5.1 แก้ไข `fromJson` ให้อ่านทั้ง `isOfficial` ตรงและจาก `types`**
+- [x] **1.5.1 แก้ไข `fromJson` ให้อ่านทั้ง `isOfficial` ตรงและจาก `types`**
   - **ไฟล์เป้าหมาย:** [lib/core/models/holiday_model.dart](file:///c:/MyGame/MasterActivityApp/lib/core/models/holiday_model.dart)
   - **ปัญหา:** `toJson()` เซฟเป็น `'isOfficial': isOfficial` แต่ `fromJson()` อ่านเฉพาะ `json['types']` ทำให้เมื่อโหลดจาก Cache ค่า `isOfficial` จะกลายเป็น `false` ตลอด
   - **สิ่งที่ต้องทำ:**
@@ -184,22 +184,22 @@
 
 ### 📌 Task 1.6: การตรวจสอบความถูกต้อง (Verification & Checkpoint)
 
-- [ ] **1.6.1 รัน Static Analysis**
+- [x] **1.6.1 รัน Static Analysis**
   ```powershell
   flutter analyze
   ```
   *ต้องได้: `No issues found!`*
 
-- [ ] **1.6.2 รันชุดการทดสอบทั้งหมด**
+- [x] **1.6.2 รันชุดการทดสอบทั้งหมด**
   ```powershell
   flutter test
   ```
   *ต้องผ่าน 32/32 tests (100%)*
 
-- [ ] **1.6.3 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
+- [x] **1.6.3 อัปเดต Checkbox ใน `doc/refactoring_plan.md`**
   - ติ๊กถูกหัวข้อ 2.2, 2.3, 2.5, 3.2, 6.1, 6.2 (FocusCanvasRepository), 6.3 (PostitNote), 6.4 (Holiday serialization), 6.7 (Auth domain+impl separation)
 
-- [ ] **1.6.4 Git Commit**
+- [x] **1.6.4 Git Commit**
   ```bash
   git add .
   git commit -m "refactor(arch): decouple repositories and fix dependency directions (phase 1)"
