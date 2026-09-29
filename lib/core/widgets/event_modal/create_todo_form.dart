@@ -203,153 +203,164 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
           const SizedBox(height: 10),
 
-          // 📝 2. ช่องใส่ชื่อกิจกรรม (จำเป็น)
-          TextField(
-            controller: _titleController,
-            autofocus: true,
-            style: TextStyle(fontFamily: 'Prompt', fontSize: 14, color: colors.textPrimary, fontWeight: FontWeight.bold),
-            decoration: InputDecoration(
-              hintText: 'ชื่อกิจกรรมหรือสิ่งที่ต้องทำ... *',
-              hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 13, color: colors.textDisabled),
-              filled: true,
-              fillColor: colors.surface,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.8)),
-            ),
-          ),
+          // 📜 2. ส่วนกรอกข้อมูล เลื่อนได้นุ่มนวลภายในกล่องเมื่อเปิดรายการพิเศษ (Scrollable Form Body)
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 📝 ช่องใส่ชื่อกิจกรรม (จำเป็น)
+                  TextField(
+                    controller: _titleController,
+                    autofocus: true,
+                    style: TextStyle(fontFamily: 'Prompt', fontSize: 14, color: colors.textPrimary, fontWeight: FontWeight.bold),
+                    decoration: InputDecoration(
+                      hintText: 'ชื่อกิจกรรมหรือสิ่งที่ต้องทำ... *',
+                      hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 13, color: colors.textDisabled),
+                      filled: true,
+                      fillColor: colors.surface,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.8)),
+                    ),
+                  ),
 
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          // 🪵 3. เลือกหมวดหมู่ปฏิทิน (อิงตาม calendars ที่ผู้ใช้สร้าง)
-          CalendarBookSelector(
-            books: _calendarBooks,
-            selectedIndex: _selectedBookIndex,
-            onBookSelected: _onBookSelected,
-          ),
+                  // 🪵 3. เลือกหมวดหมู่ปฏิทิน (อิงตาม calendars ที่ผู้ใช้สร้าง)
+                  CalendarBookSelector(
+                    books: _calendarBooks,
+                    selectedIndex: _selectedBookIndex,
+                    onBookSelected: _onBookSelected,
+                  ),
 
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          // ⏰ 4. แผงวันที่และเวลา (พ.ศ. ภาษาไทย + 24 ชั่วโมง)
-          CozyDateTimeBar(
-            date: _selectedDate,
-            onDateChanged: (d) {
-              _clearError();
-              setState(() => _selectedDate = d);
-            },
-            isAllDay: _isAllDay,
-            onAllDayChanged: (val) {
-              _clearError();
-              setState(() => _isAllDay = val);
-            },
-            startTime: _startTime,
-            onStartTimeChanged: (t) {
-              _clearError();
-              setState(() => _startTime = t);
-            },
-            endTime: _endTime,
-            onEndTimeChanged: (t) {
-              _clearError();
-              setState(() => _endTime = t);
-            },
-            primaryColor: _selectedColor,
-          ),
+                  // ⏰ 4. แผงวันที่และเวลา (พ.ศ. ภาษาไทย + 24 ชั่วโมง)
+                  CozyDateTimeBar(
+                    date: _selectedDate,
+                    onDateChanged: (d) {
+                      _clearError();
+                      setState(() => _selectedDate = d);
+                    },
+                    isAllDay: _isAllDay,
+                    onAllDayChanged: (val) {
+                      _clearError();
+                      setState(() => _isAllDay = val);
+                    },
+                    startTime: _startTime,
+                    onStartTimeChanged: (t) {
+                      _clearError();
+                      setState(() => _startTime = t);
+                    },
+                    endTime: _endTime,
+                    onEndTimeChanged: (t) {
+                      _clearError();
+                      setState(() => _endTime = t);
+                    },
+                    primaryColor: _selectedColor,
+                  ),
 
-          const SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
-          // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips)
-          Wrap(
-            spacing: 6,
-            runSpacing: 4,
-            children: [
-              CozyOptionalChip(
-                label: _selectedCategory != null ? '#$_selectedCategory' : '+ หมวดหมู่ย่อย',
-                isActive: _showTagPicker || _selectedCategory != null,
-                primaryColor: _selectedColor,
-                onTap: () {
-                  _clearError();
-                  setState(() => _showTagPicker = !_showTagPicker);
-                },
+                  // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips)
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      CozyOptionalChip(
+                        label: _selectedCategory != null ? '#$_selectedCategory' : '+ หมวดหมู่ย่อย',
+                        isActive: _showTagPicker || _selectedCategory != null,
+                        primaryColor: _selectedColor,
+                        onTap: () {
+                          _clearError();
+                          setState(() => _showTagPicker = !_showTagPicker);
+                        },
+                      ),
+                      CozyOptionalChip(
+                        label: '✨ ${_selectedIcon ?? 'ไอคอน'}',
+                        isActive: _showIconPicker,
+                        primaryColor: _selectedColor,
+                        onTap: () {
+                          _clearError();
+                          setState(() => _showIconPicker = !_showIconPicker);
+                        },
+                      ),
+                      CozyOptionalChip(
+                        label: '🎨 สี',
+                        isActive: _showColorPicker,
+                        primaryColor: _selectedColor,
+                        onTap: () {
+                          _clearError();
+                          setState(() => _showColorPicker = !_showColorPicker);
+                        },
+                      ),
+                    ],
+                  ),
+
+                  if (_showTagPicker) ...[
+                    const SizedBox(height: 8),
+                    CozyTagSelector(
+                      selectedCategory: _selectedCategory,
+                      onCategorySelected: (cat) {
+                        _clearError();
+                        setState(() => _selectedCategory = cat);
+                      },
+                      primaryColor: _selectedColor,
+                    ),
+                  ],
+
+                  if (_showIconPicker) ...[
+                    const SizedBox(height: 8),
+                    CozyIconPicker(
+                      selectedIcon: _selectedIcon,
+                      onIconSelected: (ic) {
+                        _clearError();
+                        setState(() => _selectedIcon = ic);
+                      },
+                      primaryColor: _selectedColor,
+                    ),
+                  ],
+
+                  if (_showColorPicker) ...[
+                    const SizedBox(height: 8),
+                    CozyColorPalettePicker(
+                      selectedColor: _selectedColor,
+                      onColorSelected: (c) {
+                        _clearError();
+                        setState(() => _selectedColor = c);
+                      },
+                    ),
+                  ],
+
+                  const SizedBox(height: 10),
+
+                  // 📝 6. รายละเอียด/โน้ตเพิ่มเติม (ไม่บังคับ - วางล่างสุดก่อนปุ่มบันทึก)
+                  TextField(
+                    controller: _descriptionController,
+                    maxLines: 2,
+                    style: TextStyle(fontFamily: 'Prompt', fontSize: 12, color: colors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: '📝 รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
+                      hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: colors.textDisabled),
+                      filled: true,
+                      fillColor: colors.surface,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
+                    ),
+                  ),
+                ],
               ),
-              CozyOptionalChip(
-                label: '✨ ${_selectedIcon ?? 'ไอคอน'}',
-                isActive: _showIconPicker,
-                primaryColor: _selectedColor,
-                onTap: () {
-                  _clearError();
-                  setState(() => _showIconPicker = !_showIconPicker);
-                },
-              ),
-              CozyOptionalChip(
-                label: '🎨 สี',
-                isActive: _showColorPicker,
-                primaryColor: _selectedColor,
-                onTap: () {
-                  _clearError();
-                  setState(() => _showColorPicker = !_showColorPicker);
-                },
-              ),
-            ],
+            ),
           ),
-
-          if (_showTagPicker) ...[
-            const SizedBox(height: 8),
-            CozyTagSelector(
-              selectedCategory: _selectedCategory,
-              onCategorySelected: (cat) {
-                _clearError();
-                setState(() => _selectedCategory = cat);
-              },
-              primaryColor: _selectedColor,
-            ),
-          ],
-
-          if (_showIconPicker) ...[
-            const SizedBox(height: 8),
-            CozyIconPicker(
-              selectedIcon: _selectedIcon,
-              onIconSelected: (ic) {
-                _clearError();
-                setState(() => _selectedIcon = ic);
-              },
-              primaryColor: _selectedColor,
-            ),
-          ],
-
-          if (_showColorPicker) ...[
-            const SizedBox(height: 8),
-            CozyColorPalettePicker(
-              selectedColor: _selectedColor,
-              onColorSelected: (c) {
-                _clearError();
-                setState(() => _selectedColor = c);
-              },
-            ),
-          ],
 
           const SizedBox(height: 10),
 
-          // 📝 6. รายละเอียด/โน้ตเพิ่มเติม (ไม่บังคับ - วางล่างสุดก่อนปุ่มบันทึก)
-          TextField(
-            controller: _descriptionController,
-            maxLines: 2,
-            style: TextStyle(fontFamily: 'Prompt', fontSize: 12, color: colors.textPrimary),
-            decoration: InputDecoration(
-              hintText: '📝 รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
-              hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: colors.textDisabled),
-              filled: true,
-              fillColor: colors.surface,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // 🔘 7. ปุ่มบันทึกกิจกรรม พร้อมอนิเมชั่นสั่นเมื่อ Error (CozyShakeWidget)
+          // 🔘 7. ปุ่มบันทึกกิจกรรม (Pinned Footer) พร้อมอนิเมชั่นสั่นเมื่อ Error (CozyShakeWidget)
           CozyShakeWidget(
             key: _shakeKey,
             child: SizedBox(

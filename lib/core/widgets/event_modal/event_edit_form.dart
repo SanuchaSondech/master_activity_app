@@ -205,7 +205,14 @@ class _EventEditFormState extends State<EventEditForm> {
 
         const SizedBox(height: 10),
 
-        // 📝 2. ช่องใส่ชื่อกิจกรรม
+        // 📜 2. ส่วนกรอกข้อมูล เลื่อนได้นุ่มนวล (Scrollable Body)
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 📝 2. ช่องใส่ชื่อกิจกรรม
         TextField(
           controller: _titleController,
           autofocus: true,
@@ -373,10 +380,14 @@ class _EventEditFormState extends State<EventEditForm> {
             ),
           ),
         ),
+      ],
+    ),
+  ),
+),
 
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
 
-        // 🔘 7. ปุ่มยกเลิก และปุ่มบันทึก
+        // 🔘 3. ปุ่มยกเลิก และปุ่มบันทึก (Pinned Footer)
         CozyShakeWidget(
           key: _shakeKey,
           child: Row(

@@ -58,12 +58,14 @@ class CozyMorphModalRoute<T> extends PageRoute<T> {
     final calculatedHeight = (targetHeight ?? defaultHeight).clamp(240.0, availableHeight - 32.0);
     final calculatedWidth = (screenSize.width * 0.90).clamp(320.0, 420.0);
 
-    // Calculate center offset with keyboard awareness
-    final centerY = (availableHeight / 2).clamp(calculatedHeight / 2 + 16.0, screenSize.height - calculatedHeight / 2 - 16.0);
-    final targetRect = Rect.fromCenter(
-      center: Offset(screenSize.width / 2, centerY),
-      width: calculatedWidth,
-      height: calculatedHeight,
+    // Calculate safe top offset with keyboard awareness
+    final double rawTop = (availableHeight - calculatedHeight) / 2;
+    final double top = rawTop < 16.0 ? 16.0 : rawTop;
+    final targetRect = Rect.fromLTWH(
+      (screenSize.width - calculatedWidth) / 2,
+      top,
+      calculatedWidth,
+      calculatedHeight,
     );
 
     final curve = animation.status == AnimationStatus.reverse
