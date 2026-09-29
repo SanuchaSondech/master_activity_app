@@ -1,0 +1,12 @@
+<svg viewBox="0 0 32 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- ขอบปากถังขยะด้านบนเปิดโล่ง (Top Rim Opening - No Lid) -->
+  <path d="M 4 2.5 L 28 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  
+  <!-- ตัวถังขยะสอบลงล่างพร้อมมุมโค้งมน (Tapered Trash Can Body) -->
+  <path d="M 5.5 2.5 L 8 23 C 8.3 25 10 26.5 12 26.5 L 20 26.5 C 22 26.5 23.7 25 24 23 L 26.5 2.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  
+  <!-- เส้นลอนแนวตั้ง 3 เส้นบนตัวถังขยะ (Vertical Ribs) -->
+  <path d="M 12 7 L 13 22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 16 7 L 16 22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M 20 7 L 19 22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

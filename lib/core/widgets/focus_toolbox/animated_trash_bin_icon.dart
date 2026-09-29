@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../theme/base/app_theme_colors_extension.dart';
+import '../../utils/app_assets.dart';
 
 /// Animated Trash Bin Icon with pivoting lid (-28 deg) and dust puff particles
 class AnimatedTrashBinIcon extends StatefulWidget {
@@ -101,39 +103,29 @@ class _AnimatedTrashBinIconState extends State<AnimatedTrashBinIcon>
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // 1. Trash bin body
+                  // 1. Trash bin body (without built-in lid)
                   Positioned(
-                    bottom: 3,
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 38,
-                      color: binColor,
+                    bottom: 5,
+                    child: SvgPicture.asset(
+                      AppAssets.icon.trashBinBody,
+                      width: 32,
+                      height: 28,
+                      colorFilter: ColorFilter.mode(binColor, BlendMode.srcIn),
                     ),
                   ),
 
                   // 2. Trash lid pivot (pivots from bottom left)
                   Positioned(
-                    top: 5,
-                    left: 8,
+                    top: 11.5,
+                    left: 7,
                     child: Transform.rotate(
                       angle: _lidAngle.value,
                       alignment: Alignment.bottomLeft,
-                      child: Container(
-                        width: 32,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: binColor,
-                          borderRadius: BorderRadius.circular(2.5),
-                          boxShadow: widget.isHovered
-                              ? [
-                                  BoxShadow(
-                                    color: activeColor.withValues(alpha: 0.4),
-                                    blurRadius: 4,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ]
-                              : null,
-                        ),
+                      child: SvgPicture.asset(
+                        AppAssets.icon.trashBinLid,
+                        width: 34,
+                        height: 8,
+                        colorFilter: ColorFilter.mode(binColor, BlendMode.srcIn),
                       ),
                     ),
                   ),

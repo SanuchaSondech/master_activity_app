@@ -85,6 +85,9 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
   int _selectedCol = 0;
   int _animDurationMs = 220;
 
+  // 👈👉 ตัวแปรสำหรับตรวจจับระยะการปัดซ้าย-ขวาเพื่อเปลี่ยนเดือน
+  double _horizontalDragDistance = 0.0;
+
   @override
   void initState() {
     super.initState();
@@ -216,12 +219,26 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
-              // 📅 ชั้นที่ 1: ปฏิทิน Matrix 7x6 ปกติ
-              _buildMatrixView(
-                cells: cells,
-                todayHash: todayHash,
-                selectedHash: selectedHash,
-                holidayMap: effectiveHolidayMap,
+              // 📅 ชั้นที่ 1: ปฏิทิน Matrix 7x6 ปกติ (รองรับ Fade Transition เมื่อเปลี่ยนเดือน)
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: child,
+                  );
+                },
+                child: KeyedSubtree(
+                  key: ValueKey('matrix_${widget.focusedMonth.year}_${widget.focusedMonth.month}'),
+                  child: _buildMatrixView(
+                    cells: cells,
+                    todayHash: todayHash,
+                    selectedHash: selectedHash,
+                    holidayMap: effectiveHolidayMap,
+                  ),
+                ),
               ),
 
               // 📖 ชั้นที่ 2: Focus Mode ขยายวงกลมทึบด้วย CircularRevealTransition
@@ -260,8 +277,29 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
     required Map<int, Holiday> holidayMap,
   }) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: (_) {
+        _horizontalDragDistance = 0.0;
+      },
+      onHorizontalDragUpdate: (details) {
+        _horizontalDragDistance += details.delta.dx;
+      },
+      onHorizontalDragEnd: (details) {
+        if (_showDiary) return;
+        final velocity = details.primaryVelocity ?? 0.0;
+        if (velocity < -120 || _horizontalDragDistance < -45) {
+          // 👈 ปัดไปทางซ้าย -> ไปเดือนถัดไป (Next Month)
+          HapticFeedback.lightImpact();
+          widget.onNextMonth();
+        } else if (velocity > 120 || _horizontalDragDistance > 45) {
+          // 👉 ปัดไปทางขวา -> ไปเดือนก่อนหน้า (Previous Month)
+          HapticFeedback.lightImpact();
+          widget.onPreviousMonth();
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -379,6 +417,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
           ),
         ],
       ),
+    ),
     );
   }
 }

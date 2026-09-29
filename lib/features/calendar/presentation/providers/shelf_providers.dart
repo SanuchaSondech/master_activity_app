@@ -43,30 +43,42 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
   Future<void> updateCalendar(int index, CalendarShelfItem item, {String? calendarId}) async {
     final previousState = state.valueOrNull ?? [];
     final updated = List<CalendarShelfItem>.from(previousState);
-    if (index >= 0 && index < updated.length) {
-      updated[index] = item;
-    } else if (calendarId != null) {
-      final idx = updated.indexWhere((c) => c.id == calendarId);
-      if (idx != -1) updated[idx] = item;
-    }
-    state = AsyncData(updated);
+    final targetId = calendarId ?? item.id;
+    int targetIdx = -1;
 
-    try {
-      final repo = ref.read(shelfRepositoryProvider);
-      final list = await repo.getShelfCalendars();
-      final targetId = calendarId ?? (index >= 0 && index < list.length ? list[index].id : item.id);
-      if (targetId != null) {
-        await repo.updateShelfCalendar(targetId, item);
-      }
-    } catch (e, st) {
-      developer.log(
-        'Failed to update shelf calendar, rolling back optimistic update',
-        name: 'ShelfCalendarsNotifier',
-        error: e,
-        stackTrace: st,
+    // 🛡️ ป้องกันบั๊กสลับลำดับแล้วกดยืนยัน: ต้องค้นหาจาก ID เป็นหลักเสมอ เพราะตำแหน่ง index อาจเปลี่ยนไปแล้วจากการ reorder
+    if (targetId != null) {
+      targetIdx = updated.indexWhere((c) => c.id == targetId);
+    }
+    if (targetIdx == -1 && index >= 0 && index < updated.length) {
+      targetIdx = index;
+    }
+
+    if (targetIdx != -1) {
+      final existingItem = updated[targetIdx];
+      final safeItem = item.copyWith(
+        id: item.id ?? existingItem.id,
+        orderIndex: existingItem.orderIndex,
       );
-      state = AsyncData(previousState);
-      rethrow;
+      updated[targetIdx] = safeItem;
+      state = AsyncData(updated);
+
+      try {
+        final repo = ref.read(shelfRepositoryProvider);
+        final finalTargetId = targetId ?? safeItem.id;
+        if (finalTargetId != null) {
+          await repo.updateShelfCalendar(finalTargetId, safeItem);
+        }
+      } catch (e, st) {
+        developer.log(
+          'Failed to update shelf calendar, rolling back optimistic update',
+          name: 'ShelfCalendarsNotifier',
+          error: e,
+          stackTrace: st,
+        );
+        state = AsyncData(previousState);
+        rethrow;
+      }
     }
   }
 
@@ -74,17 +86,17 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
   Future<void> deleteCalendar(int index, {String? calendarId}) async {
     final previousState = state.valueOrNull ?? [];
     final updated = List<CalendarShelfItem>.from(previousState);
-    if (index >= 0 && index < updated.length) {
+    final targetId = calendarId ?? (index >= 0 && index < previousState.length ? previousState[index].id : null);
+
+    if (targetId != null) {
+      updated.removeWhere((c) => c.id == targetId);
+    } else if (index >= 0 && index < updated.length) {
       updated.removeAt(index);
-    } else if (calendarId != null) {
-      updated.removeWhere((c) => c.id == calendarId);
     }
     state = AsyncData(updated);
 
     try {
       final repo = ref.read(shelfRepositoryProvider);
-      final list = await repo.getShelfCalendars();
-      final targetId = calendarId ?? (index >= 0 && index < list.length ? list[index].id : null);
       if (targetId != null) {
         await repo.deleteShelfCalendar(targetId);
       }

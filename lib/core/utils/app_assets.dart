@@ -71,9 +71,11 @@ class ShelfAssets {
 
   static const String woodConst = 'assets/svg/shelf.svg';
   static const String hangingRopeConst = 'assets/svg/hanging_rope.svg';
+  static const String longSleepingCatConst = 'assets/svg/shelf/long_sleeping_cat.svg';
 
   String get wood => woodConst;
   String get hangingRope => hangingRopeConst;
+  String get longSleepingCat => longSleepingCatConst;
 }
 
 /// 📅 กลุ่มปฏิทิน
@@ -164,8 +166,12 @@ class IconAssets {
   const IconAssets();
 
   static const String catLogoConst = 'assets/svg/icons/cat_logo.svg';
+  static const String trashBinBodyConst = 'assets/svg/icons/trash_bin_body.svg';
+  static const String trashBinLidConst = 'assets/svg/icons/trash_bin_lid.svg';
 
   String get catLogo => catLogoConst;
+  String get trashBinBody => trashBinBodyConst;
+  String get trashBinLid => trashBinLidConst;
 }
 
 /// 🪵 กลุ่ม AppBar ขอนไม้และมาสคอต
