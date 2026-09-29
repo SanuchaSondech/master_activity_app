@@ -247,9 +247,9 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                     else
                       const SizedBox(height: 108),
 
-                    // 🐱 น้องแมวตัวยาวนอนบังหิ้งตอนโหลดข้อมูล (เมื่อโหลดเสร็จจะสไลด์ออกทางขวาอย่างนุ่มนวล)
+                    // 🐱 น้องแมวตัวยาวนอนบังหิ้งตอนโหลดข้อมูล (เมื่อโหลดเสร็จจะสไลด์ออกทางซ้ายอย่างนุ่มนวล)
                     Positioned(
-                      bottom: 4,
+                      bottom: 24,
                       left: 0,
                       right: 0,
                       child: ShelfSleepingCatCover(

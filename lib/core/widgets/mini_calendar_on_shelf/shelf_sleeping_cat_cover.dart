@@ -69,7 +69,7 @@ class _ShelfSleepingCatCoverState extends State<ShelfSleepingCatCover>
 
     _slideAnimation = Tween<Offset>(
       begin: Offset.zero,
-      end: const Offset(1.3, 0.0), // สไลด์หลบไปทางขวามือออกนอกจอ
+      end: const Offset(-1.4, 0.0), // สไลด์หลบไปทางซ้ายมือออกนอกจอ (ตามทิศทางหัวแมวที่หันไปทางซ้าย)
     ).animate(CurvedAnimation(
       parent: _slideOutController,
       curve: Curves.easeInOutCubic,
@@ -106,6 +106,17 @@ class _ShelfSleepingCatCoverState extends State<ShelfSleepingCatCover>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.isLoading && !widget.isLoading && !_isDismissed) {
       _triggerSlideOut();
+    } else if (!oldWidget.isLoading && widget.isLoading) {
+      if (mounted) {
+        setState(() {
+          _isDismissed = false;
+        });
+        _slideOutController.reset();
+        final isTestMode = Platform.environment.containsKey('FLUTTER_TEST');
+        if (!isTestMode) {
+          _breatheController.repeat(reverse: true);
+        }
+      }
     }
   }
 
@@ -151,7 +162,7 @@ class _ShelfSleepingCatCoverState extends State<ShelfSleepingCatCover>
               );
             },
             child: SizedBox(
-              height: 70,
+              height: 64,
               width: double.infinity,
               child: Center(
                 child: SvgPicture.asset(
