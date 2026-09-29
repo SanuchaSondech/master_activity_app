@@ -261,7 +261,7 @@ lib/
 - `authRepositoryProvider` (`Provider<AuthRepository>`): Defined in `lib/features/auth/presentation/providers/auth_state_provider.dart`
 - `authNotifierProvider` (`AsyncNotifierProvider<AuthNotifier, void>`): Defined in `lib/features/auth/presentation/providers/auth_notifier_provider.dart`
 
-### 🧩 UI Decomposition (Phase 2 Architectural Components)
+### 🧩 UI Decomposition & Motion Design System
 - `EventDetailCardContent` Orchestrator (reduced from 786 to 142 lines)
   - `EventDetailDisplay` (`lib/core/widgets/event_modal/event_detail_display.dart`)
   - `EventEditForm` (`lib/core/widgets/event_modal/event_edit_form.dart`)
@@ -274,6 +274,11 @@ lib/
   - `CastleAuthLayout` (`lib/features/auth/presentation/widgets/castle_auth_layout.dart`)
   - `StorybookDialog` (`lib/features/auth/presentation/widgets/storybook_dialog.dart`)
   - `AuthNotifier` (`lib/features/auth/presentation/providers/auth_notifier_provider.dart`)
+- **Motion Design System v2.0 (Phase 1: Modal Morphing & Delight System)**:
+  - `CozyMorphModalRoute` (`lib/core/widgets/motion/cozy_morph_modal_route.dart`): Origin-aware modal transition (`RectTween` + `Curves.easeOutBack` / `Curves.easeInCubic`) with dynamic modal height (`targetHeight`).
+  - `CozyDelightButton` (`lib/core/widgets/motion/cozy_delight_button.dart`): Tactile button with text absorption and 6-star diamond particle burst (`SparkleBurstPainter`).
+  - `motion.dart` (`lib/core/widgets/motion/motion.dart`): Motion library barrel export.
+  - Active Modals Connected: `EventDetailCardModal` (330dp / 490dp), `CreateTodoModal` (440dp), `DiaryPostitModal` (380dp), `EditCalendarModal` (460dp).
 
 ### 🔑 Environment Variables Configured (`.env` / `.env.example`)
 - `SUPABASE_URL`

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/widgets/event_modal/event_modal.dart';
 import '../../../../core/models/calendar_shelf_item_model.dart';
+import '../../../../core/widgets/motion/motion.dart';
 
-/// 📝 Modal สร้าง Todo / กิจกรรมใหม่ (Feature Launcher)
+/// Modal สร้าง Todo / กิจกรรมใหม่ (Feature Launcher)
 /// ทำหน้าที่เป็น Simple Launcher สำหรับเปิด `CreateTodoForm` จาก `core/widgets/event_modal/`
 class CreateTodoModal extends StatelessWidget {
   final DateTime initialDate;
@@ -17,31 +18,32 @@ class CreateTodoModal extends StatelessWidget {
     this.availableCalendars,
   });
 
-  /// 🚀 ฟังก์ชันเปิด Modal สำเร็จรูป เรียกใช้ได้ทันทีในบรรทัดเดียว
+  /// ฟังก์ชันเปิด Modal จากจุดกดจริง (Origin-Aware Morphing)
   static Future<void> show(
     BuildContext context, {
     required DateTime initialDate,
     required ValueChanged<CalendarEvent> onCreated,
     List<CalendarShelfItem>? availableCalendars,
+    Rect? sourceRect,
   }) {
-    return showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Dismiss',
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 250),
-      pageBuilder: (context, anim1, anim2) => CreateTodoModal(
-        initialDate: initialDate,
-        onCreated: onCreated,
-        availableCalendars: availableCalendars,
+    final screenSize = MediaQuery.of(context).size;
+    final fallbackRect = Rect.fromCenter(
+      center: Offset(screenSize.width - 60, screenSize.height - 120),
+      width: 60,
+      height: 36,
+    );
+    final originRect = sourceRect ?? fallbackRect;
+
+    return Navigator.of(context).push(
+      CozyMorphModalRoute<void>(
+        sourceRect: originRect,
+        targetHeight: 440.0,
+        builder: (ctx) => CreateTodoModal(
+          initialDate: initialDate,
+          onCreated: onCreated,
+          availableCalendars: availableCalendars,
+        ),
       ),
-      transitionBuilder: (context, anim1, anim2, child) {
-        final curved = CurvedAnimation(parent: anim1, curve: Curves.easeOutBack);
-        return ScaleTransition(
-          scale: curved,
-          child: FadeTransition(opacity: anim1, child: child),
-        );
-      },
     );
   }
 

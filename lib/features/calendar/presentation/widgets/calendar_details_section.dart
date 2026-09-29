@@ -115,7 +115,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     }
   }
 
-  Future<void> _handleOpenCreateTodo() async {
+  Future<void> _handleOpenCreateTodo([Rect? sourceRect]) async {
     if (widget.onAddEvent != null) {
       widget.onAddEvent!();
       return;
@@ -127,6 +127,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       context,
       initialDate: widget.selectedDate,
       availableCalendars: shelfCalendars,
+      sourceRect: sourceRect,
       onCreated: (newEvent) async {
         await ref.read(calendarRepositoryProvider).addEvent(newEvent);
         ref.read(eventStoreRevisionProvider.notifier).state++;
@@ -280,13 +281,14 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onUpdateEvent: _updateEvent,
                       onDeleteEvent: () => _deleteEvent(event),
                       availableCalendars: shelfCalendars,
-                      onTapCard: (ctx, evt) => EventDetailCardModal.show(
+                      onTapCard: (ctx, evt, [sourceRect]) => EventDetailCardModal.show(
                         ctx,
                         event: evt,
                         onToggleComplete: (e) => _updateEvent(e),
                         onUpdateEvent: _updateEvent,
                         onDeleteEvent: (e) => _deleteEvent(e),
                         availableCalendars: shelfCalendars,
+                        sourceRect: sourceRect,
                       ),
                     );
                   },
