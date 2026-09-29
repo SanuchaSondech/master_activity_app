@@ -18,7 +18,7 @@ class MasterActivityApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'Master Activity App',
+      title: 'My Activity',
       debugShowCheckedModeBanner: false,
       theme: themeBundle.toThemeData(isDark: false), // ธีมสว่างตามที่เลือก
       darkTheme: themeBundle.toThemeData(isDark: true), // ธีมมืดตามที่เลือก

@@ -20,7 +20,7 @@ class FocusToolboxDock extends StatefulWidget {
   const FocusToolboxDock({
     super.key,
     required this.currentElementCount,
-    this.maxQuota = 3,
+    this.maxQuota = 4,
     required this.onAddElement,
     required this.onDeleteSelected,
     this.hasSelection = false,

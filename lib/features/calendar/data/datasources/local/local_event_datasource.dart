@@ -125,10 +125,14 @@ class LocalEventDataSource {
         .where((c) => c['action'] == 'INSERT')
         .map((c) => c['record_id'] as String)
         .toSet();
+    final pendingUpdatedIds = pendingEventChanges
+        .where((c) => c['action'] == 'UPDATE')
+        .map((c) => c['record_id'] as String)
+        .toSet();
 
     await db.transaction((txn) async {
       final serverIds = serverEvents.map((e) => e.id).toSet();
-      final keepIds = {...serverIds, ...pendingInsertedIds}.toList();
+      final keepIds = {...serverIds, ...pendingInsertedIds, ...pendingUpdatedIds}.toList();
 
       if (forDate != null) {
         final dateStr =
@@ -170,7 +174,7 @@ class LocalEventDataSource {
       }
 
       for (final ev in serverEvents) {
-        if (pendingDeletedIds.contains(ev.id)) {
+        if (pendingDeletedIds.contains(ev.id) || pendingUpdatedIds.contains(ev.id)) {
           continue;
         }
         final map = ev.toMap(userId: userId);

@@ -182,60 +182,66 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         mainAxisSize: MainAxisSize.max,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ⎯ แถบดึงขยาย (Interactive Pull Handle) รองรับทั้งการแตะ (Tap) และลากขึ้น-ลง (Drag/Swipe)
-          Center(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
+          // ⎯ ส่วนหัวและแถบดึงขยาย (Interactive Header & Pull Handle)
+          // Hitbox ครอบคลุมทั้งส่วนหัวด้านบนของ Todolist เพื่อให้แตะหรือปัด (Swipe Up/Down) ได้ง่าย
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              widget.onToggleExpand?.call();
+            },
+            onVerticalDragStart: (_) => _dragAccumulated = 0.0,
+            onVerticalDragUpdate: (details) {
+              _dragAccumulated += details.primaryDelta ?? 0.0;
+            },
+            onVerticalDragEnd: (details) {
+              final double velocity = details.primaryVelocity ?? 0.0;
+              // ลากขึ้น (Swipe/Drag Up) -> ขยาย
+              if (velocity < -120 || _dragAccumulated < -20) {
+                HapticFeedback.mediumImpact();
+                if (widget.onExpandChanged != null) {
+                  widget.onExpandChanged!(true);
+                } else if (!widget.isExpanded) {
+                  widget.onToggleExpand?.call();
+                }
+              }
+              // ลากลง (Swipe/Drag Down) -> หดกลับ
+              else if (velocity > 120 || _dragAccumulated > 20) {
                 HapticFeedback.lightImpact();
-                widget.onToggleExpand?.call();
-              },
-              onVerticalDragStart: (_) => _dragAccumulated = 0.0,
-              onVerticalDragUpdate: (details) {
-                _dragAccumulated += details.primaryDelta ?? 0.0;
-              },
-              onVerticalDragEnd: (details) {
-                final double velocity = details.primaryVelocity ?? 0.0;
-                // ลากขึ้น (Swipe/Drag Up) -> ขยาย
-                if (velocity < -120 || _dragAccumulated < -20) {
-                  HapticFeedback.mediumImpact();
-                  if (widget.onExpandChanged != null) {
-                    widget.onExpandChanged!(true);
-                  } else if (!widget.isExpanded) {
-                    widget.onToggleExpand?.call();
-                  }
+                if (widget.onExpandChanged != null) {
+                  widget.onExpandChanged!(false);
+                } else if (widget.isExpanded) {
+                  widget.onToggleExpand?.call();
                 }
-                // ลากลง (Swipe/Drag Down) -> หดกลับ
-                else if (velocity > 120 || _dragAccumulated > 20) {
-                  HapticFeedback.lightImpact();
-                  if (widget.onExpandChanged != null) {
-                    widget.onExpandChanged!(false);
-                  } else if (widget.isExpanded) {
-                    widget.onToggleExpand?.call();
-                  }
-                }
-              },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-                child: Container(
-                  width: 38,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    color: colors.border,
-                    borderRadius: BorderRadius.circular(3),
+              }
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+                    child: Container(
+                      width: 38,
+                      height: 4.5,
+                      decoration: BoxDecoration(
+                        color: colors.border,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 4),
+                CalendarDetailsHeader(
+                  formattedDate: formattedDate,
+                  isToday: isToday,
+                  onAddEvent: _handleOpenCreateTodo,
+                  onToggleExpand: widget.onToggleExpand,
+                  isExpanded: widget.isExpanded,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-
-          CalendarDetailsHeader(
-            formattedDate: formattedDate,
-            isToday: isToday,
-            onAddEvent: _handleOpenCreateTodo,
-            onToggleExpand: widget.onToggleExpand,
-            isExpanded: widget.isExpanded,
           ),
 
           const SizedBox(height: 8),
@@ -277,7 +283,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onTapCard: (ctx, evt) => EventDetailCardModal.show(
                         ctx,
                         event: evt,
-                        onToggleComplete: (e) => _toggleEventCompletion(e),
+                        onToggleComplete: (e) => _updateEvent(e),
                         onUpdateEvent: _updateEvent,
                         onDeleteEvent: (e) => _deleteEvent(e),
                         availableCalendars: shelfCalendars,

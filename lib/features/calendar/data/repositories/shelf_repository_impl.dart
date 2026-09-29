@@ -106,6 +106,10 @@ class ShelfRepositoryImpl implements ShelfRepository {
   Future<void> addShelfCalendar(CalendarShelfItem item) async {
     final uid = _currentUserId;
     if (uid == null) return;
+    if (_shelfMemoryCache.length >= 3) {
+      debugPrint('⚠️ ไม่สามารถสร้างปฏิทินเกิน 3 เล่มในแพ็กเกจฟรี');
+      return;
+    }
 
     final String calId = (item.id != null && item.id!.isNotEmpty) ? item.id! : _uuid.v4();
     final safeItem = item.copyWith(

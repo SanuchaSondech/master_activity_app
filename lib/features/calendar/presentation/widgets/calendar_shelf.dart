@@ -112,6 +112,23 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
 
   /// ➕ จัดการการกดปุ่มสร้างปฏิทินใหม่ (Create Calendar)
   void _handleAddCalendar(List<CalendarShelfItem> calendars) {
+    if (calendars.length >= 3) {
+      final colors = context.colors;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'สร้างปฏิทินครบ 3 เล่มแล้ว (จำกัดสูงสุด 3 เล่มสำหรับแพ็กเกจฟรี) 📅',
+            style: TextStyle(fontFamily: 'Prompt', fontSize: 13),
+          ),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: colors.accent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
     final newIndex = calendars.length;
     const defaultColor = AppColors.primary;
     const defaultStyle = CalendarStyle.basic1;

@@ -212,7 +212,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 // 🧰 2. โหมด Focus: ถาดเครื่องมือของส่วนกลาง
                 secondChild: FocusToolboxDock(
                   currentElementCount: _focusElementCount,
-                  maxQuota: 3,
+                  maxQuota: 4,
                   hasSelection: _selectedFocusElementId != null,
                   isDragging: _isDraggingElement,
                   isDropTargetActive: _isDropTargetActive,

@@ -60,22 +60,25 @@ class CalendarEventCard extends StatelessWidget {
           children: [
             // 🔘 Interactive Checkbox
             GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: onToggleCompletion,
-              child: Container(
-                width: 20,
-                height: 20,
-                margin: const EdgeInsets.only(top: 2, right: 8),
-                decoration: BoxDecoration(
-                  color: event.isCompleted ? event.color : Colors.transparent,
-                  borderRadius: BorderRadius.circular(5),
-                  border: Border.all(
-                    color: event.isCompleted ? event.color : const Color(0xFFB0A8A0),
-                    width: 1.5,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2, right: 10, bottom: 6, left: 2),
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: event.isCompleted ? event.color : Colors.transparent,
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: event.isCompleted ? event.color : const Color(0xFFB0A8A0),
+                      width: 1.5,
+                    ),
                   ),
+                  child: event.isCompleted
+                      ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                      : null,
                 ),
-                child: event.isCompleted
-                    ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
-                    : null,
               ),
             ),
 
