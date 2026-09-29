@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
+import 'animated_trash_bin_icon.dart';
 
-/// 🗑️ แถบถังขยะ / ถาดเรืองแสงสำหรับลบและเก็บคืนชิ้นส่วน (Trash Drop Bar)
+/// แถบถังขยะ / ถาดเรืองแสงสำหรับลบและเก็บคืนชิ้นส่วน (Trash Drop Bar)
 /// แสดงผลเต็มพื้นที่ของถาดเครื่องมือทันทีที่มีการกดค้างลากชิ้นส่วน (Drag to Delete)
 class FocusToolboxDropTray extends StatelessWidget {
   final bool isHovered;
+  final bool isDropped;
 
-  const FocusToolboxDropTray({super.key, required this.isHovered});
+  const FocusToolboxDropTray({
+    super.key,
+    required this.isHovered,
+    this.isDropped = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,27 +39,22 @@ class FocusToolboxDropTray extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedScale(
-              scale: isHovered ? 1.25 : 1.0,
+              scale: isHovered ? 1.15 : 1.0,
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutBack,
-              child: Icon(
-                isHovered
-                    ? Icons.delete_forever_rounded
-                    : Icons.delete_outline_rounded,
-                size: 38,
-                color: isHovered
-                    ? const Color(0xFFD32F2F)
-                    : const Color(0xFFE57373),
+              child: AnimatedTrashBinIcon(
+                isHovered: isHovered,
+                isDropped: isDropped,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               isHovered
                   ? 'ปล่อยนิ้วเพื่อลบชิ้นส่วนนี้'
                   : 'ลากลงมาที่นี่เพื่อลบ',
               style: TextStyle(
                 fontFamily: 'Prompt',
-                fontSize: isHovered ? 14 : 13,
+                fontSize: isHovered ? 13.5 : 12.5,
                 fontWeight: FontWeight.bold,
                 color: isHovered
                     ? const Color(0xFFD32F2F)

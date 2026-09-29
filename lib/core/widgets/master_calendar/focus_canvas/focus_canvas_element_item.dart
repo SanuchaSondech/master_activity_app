@@ -58,33 +58,37 @@ class FocusCanvasElementItem extends StatelessWidget {
       onLongPressMoveUpdate: onLongPressMoveUpdate,
       onLongPressEnd: (_) => onLongPressEnd(),
       child: AnimatedScale(
-        scale: isDragging ? 1.05 : (isSelected ? 1.02 : 1.0),
+        scale: isDragging ? 1.08 : (isSelected ? 1.02 : 1.0),
         duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutBack,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: element.width,
-              height: element.height,
-              padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
-              decoration: BoxDecoration(
-                color: element.color ?? const Color(0xFFFEF9C3),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: isEditing
-                      ? const Color(0xFFE07A5F)
-                      : (isSelected ? const Color(0xFF3D405B) : const Color(0xFFE5DDD3)),
-                  width: (isEditing || isSelected) ? 1.8 : 1.0,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: isDragging ? Colors.black26 : const Color(0x14000000),
-                    blurRadius: isDragging ? 12 : 5,
-                    offset: isDragging ? const Offset(2, 6) : const Offset(1, 2),
+        curve: Curves.elasticOut,
+        child: AnimatedRotation(
+          turns: isDragging ? (3.5 / 360) : 0.0,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutQuad,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: element.width,
+                height: element.height,
+                padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+                decoration: BoxDecoration(
+                  color: element.color ?? const Color(0xFFFEF9C3),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isEditing
+                        ? const Color(0xFFE07A5F)
+                        : (isSelected ? const Color(0xFF3D405B) : const Color(0xFFE5DDD3)),
+                    width: (isEditing || isSelected) ? 1.8 : 1.0,
                   ),
-                ],
-              ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: isDragging ? Colors.black.withValues(alpha: 0.28) : const Color(0x14000000),
+                      blurRadius: isDragging ? 16 : 5,
+                      offset: isDragging ? const Offset(0, 12) : const Offset(1, 2),
+                    ),
+                  ],
+                ),
               child: isEditing && textController != null && focusNode != null
                   ? TextField(
                       controller: textController,
@@ -159,6 +163,7 @@ class FocusCanvasElementItem extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -175,27 +180,41 @@ class FocusCanvasElementItem extends StatelessWidget {
       child: AnimatedScale(
         scale: isDragging ? 1.25 : (isSelected ? 1.15 : 1.0),
         duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutBack,
-        child: Container(
-          width: element.width,
-          height: element.height,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.18) : Colors.transparent,
-            border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
-          ),
-          child: Center(
-            child: isSvg
-                ? SvgPicture.asset(
-                    iconOrAsset,
-                    width: element.width * 0.9,
-                    height: element.height * 0.9,
-                    fit: BoxFit.contain,
-                  )
-                : Text(
-                    iconOrAsset,
-                    style: TextStyle(fontSize: element.width * 0.55),
-                  ),
+        curve: Curves.elasticOut,
+        child: AnimatedRotation(
+          turns: isDragging ? (3.5 / 360) : 0.0,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutQuad,
+          child: Container(
+            width: element.width,
+            height: element.height,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.18) : Colors.transparent,
+              border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
+              boxShadow: isDragging
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 14,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Center(
+              child: isSvg
+                  ? SvgPicture.asset(
+                      iconOrAsset,
+                      width: element.width * 0.9,
+                      height: element.height * 0.9,
+                      fit: BoxFit.contain,
+                    )
+                  : Text(
+                      iconOrAsset,
+                      style: TextStyle(fontSize: element.width * 0.55),
+                    ),
+            ),
           ),
         ),
       ),
@@ -215,16 +234,29 @@ class FocusCanvasElementItem extends StatelessWidget {
       child: AnimatedScale(
         scale: isDragging ? 1.08 : (isSelected ? 1.04 : 1.0),
         duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutBack,
-        child: Container(
-          width: element.width,
-          height: element.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.12) : Colors.transparent,
-            border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
-          ),
-          child: Stack(
+        curve: Curves.elasticOut,
+        child: AnimatedRotation(
+          turns: isDragging ? (3.5 / 360) : 0.0,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutQuad,
+          child: Container(
+            width: element.width,
+            height: element.height,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.12) : Colors.transparent,
+              border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
+              boxShadow: isDragging
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 14,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : null,
+            ),
+            child: Stack(
             clipBehavior: Clip.none,
             children: [
               Center(
@@ -274,6 +306,7 @@ class FocusCanvasElementItem extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

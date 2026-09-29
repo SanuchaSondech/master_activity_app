@@ -167,8 +167,47 @@ class FocusToolboxPalette extends StatelessWidget {
         final item = stickers[index];
         final asset = item['asset']!;
 
-        return GestureDetector(
+        return _CornerPeelStickerSlot(
+          asset: asset,
           onTap: () => onAddSticker(asset),
+        );
+      },
+    );
+  }
+}
+
+/// Sticker item that curls its corner when pressed (Corner Peel, 120ms)
+class _CornerPeelStickerSlot extends StatefulWidget {
+  final String asset;
+  final VoidCallback onTap;
+
+  const _CornerPeelStickerSlot({
+    required this.asset,
+    required this.onTap,
+  });
+
+  @override
+  State<_CornerPeelStickerSlot> createState() => _CornerPeelStickerSlotState();
+}
+
+class _CornerPeelStickerSlotState extends State<_CornerPeelStickerSlot> {
+  bool _isPeeling = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPeeling = true),
+      onTapUp: (_) => setState(() => _isPeeling = false),
+      onTapCancel: () => setState(() => _isPeeling = false),
+      onTap: widget.onTap,
+      child: AnimatedScale(
+        scale: _isPeeling ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: AnimatedRotation(
+          turns: _isPeeling ? (4.0 / 360) : 0.0,
+          duration: const Duration(milliseconds: 120),
+          alignment: Alignment.bottomRight,
           child: Container(
             width: 48,
             padding: const EdgeInsets.all(4),
@@ -176,13 +215,22 @@ class FocusToolboxPalette extends StatelessWidget {
               color: const Color(0xFFFAF6EE),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5DDD3), width: 1.2),
+              boxShadow: _isPeeling
+                  ? [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 6,
+                        offset: const Offset(1, 3),
+                      ),
+                    ]
+                  : null,
             ),
             child: Center(
-              child: SvgPicture.asset(asset, width: 28, height: 28),
+              child: SvgPicture.asset(widget.asset, width: 28, height: 28),
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -389,7 +389,6 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                             focusNode: _focusNode,
                             onTap: () {
                               setState(() {
-                                _bringToFront(element.id);
                                 _selectedElementId = element.id;
                                 if (element.type == FocusElementType.postit) {
                                   _editingElementId = element.id;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:master_activity_app/core/theme/base/app_theme_colors_extension.dart';
 import 'package:master_activity_app/core/theme/builtin/basic_light_colors.dart';
+import 'package:master_activity_app/core/widgets/focus_toolbox/animated_trash_bin_icon.dart';
 import 'package:master_activity_app/core/widgets/motion/motion.dart';
 
 Widget buildTestApp({required Widget child}) {
@@ -123,6 +124,41 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 200)); // Finish opening
       expect(find.text('Modal Active'), findsOneWidget);
+    });
+  });
+
+  group('AnimatedTrashBinIcon & DustPuffPainter Tests', () {
+    testWidgets('AnimatedTrashBinIcon renders and reacts to isHovered', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: AnimatedTrashBinIcon(isHovered: false),
+          ),
+        ),
+      );
+
+      expect(find.byType(AnimatedTrashBinIcon), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: AnimatedTrashBinIcon(isHovered: true),
+          ),
+        ),
+      );
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byType(AnimatedTrashBinIcon), findsOneWidget);
+    });
+
+    test('DustPuffPainter shouldRepaint returns correct values', () {
+      final p1 = DustPuffPainter(progress: 0.2);
+      final p2 = DustPuffPainter(progress: 0.2);
+      final p3 = DustPuffPainter(progress: 0.7);
+
+      expect(p1.shouldRepaint(p2), isFalse);
+      expect(p1.shouldRepaint(p3), isTrue);
     });
   });
 }
