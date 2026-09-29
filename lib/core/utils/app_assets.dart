@@ -166,8 +166,8 @@ class IconAssets {
   const IconAssets();
 
   static const String catLogoConst = 'assets/svg/icons/cat_logo.svg';
-  static const String trashBinBodyConst = 'assets/svg/icons/trash_bin_body.svg';
-  static const String trashBinLidConst = 'assets/svg/icons/trash_bin_lid.svg';
+  static const String trashBinBodyConst = 'assets/svg/icons/trash_bin/trash_bin_body.svg';
+  static const String trashBinLidConst = 'assets/svg/icons/trash_bin/trash_bin_lid.svg';
 
   String get catLogo => catLogoConst;
   String get trashBinBody => trashBinBodyConst;
