@@ -279,6 +279,18 @@ lib/
   - `CozyDelightButton` (`lib/core/widgets/motion/cozy_delight_button.dart`): Tactile button with text absorption and 6-star diamond particle burst (`SparkleBurstPainter`).
   - `motion.dart` (`lib/core/widgets/motion/motion.dart`): Motion library barrel export.
   - Active Modals Connected: `EventDetailCardModal` (330dp / 490dp), `CreateTodoModal` (440dp), `DiaryPostitModal` (380dp), `EditCalendarModal` (460dp).
+- **Motion Design System v2.0 (Phase 2: Focus Canvas & Toolbox Tactile Motion)**:
+  - Z-Index stability: Non-active elements keep original order; active elements bring to front only on drag start (`_handleDragStart`), prevented accidental reordering on tap.
+  - Tactile lift & drop: Scale 1.08x, Tilt 3.5°, and elevated dual-shadow on long press pan.
+  - `AnimatedTrashBinIcon` (`lib/core/widgets/focus_toolbox/animated_trash_bin_icon.dart`): Interactive trash bin with -28° lid open on drag hover, snap close, and `DustPuffPainter` particle cloud on item deletion.
+  - Sticker corner peel micro-interaction in toolbox palette.
+- **Motion Design System v2.0 (Phase 3: Ambient Atmosphere Loops & Gateway Transitions)**:
+  - `AutoPauseAnimationMixin` (`lib/core/widgets/motion/auto_pause_animation_mixin.dart`): Three-level energy saving lifecycle observer pausing ambient Tickers on `AppLifecycleState != resumed`.
+  - `RusticLogAppBar` (`lib/features/calendar/presentation/widgets/rustic_log_appbar.dart`): Ambient cat breathing (3200ms `Curves.easeInOutSine`), ivy branch breeze loop (4800ms `Curves.easeInOutSine`), and tap purr/sway micro-interactions.
+  - Balcony Cat Tail Sway: Ambient cat tail swaying (-8° to +12°, 4000ms `Curves.easeInOut`) in `CatMascotPainter` and `CastleCatMascotWidget`.
+  - Jelly Tab Switch: Squash & stretch tab switcher (`Cubic(0.34, 1.56, 0.64, 1.0)`, 350ms) in `CastleAuthForm`.
+  - Reset Password Flying Envelope: Submit button folding into envelope and soaring up-right into the sky (`Curves.easeInOutBack`, 400ms) in `ResetPasswordView`.
+  - Storybook Gateway Transition: Smooth camera zoom (0.94 -> 1.0) and fade transition (600ms `Curves.easeOutCubic`) entering `/calendar` in `lib/app/routes.dart`.
 
 ### 🔑 Environment Variables Configured (`.env` / `.env.example`)
 - `SUPABASE_URL`

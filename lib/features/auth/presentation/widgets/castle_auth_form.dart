@@ -54,8 +54,11 @@ class CastleAuthForm extends StatefulWidget {
 class _CastleAuthFormState extends State<CastleAuthForm> {
   bool _isGooglePressed = false;
 
-  // 🎛️ Storybook Jelly Mode Switcher (Spring Bouncing Pill)
+  // 🎛️ Storybook Jelly Mode Switcher (Tactile Squash & Stretch Jelly Pill)
   Widget _buildJellySwitcher() {
+    const jellyCurve = Cubic(0.34, 1.56, 0.64, 1.0);
+    const jellyDuration = Duration(milliseconds: 350);
+
     return Container(
       height: 44,
       decoration: BoxDecoration(
@@ -73,10 +76,10 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
       padding: const EdgeInsets.all(3),
       child: Stack(
         children: [
-          // Spring Bouncing Pill
+          // Spring Bouncing Pill with Overshoot & Jelly Physics
           AnimatedAlign(
-            duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutBack,
+            duration: jellyDuration,
+            curve: jellyCurve,
             alignment: widget.isSignUp ? Alignment.centerRight : Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: 0.5,

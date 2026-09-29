@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/castle_theme.dart';
+import '../../../../core/widgets/motion/auto_pause_animation_mixin.dart';
 import '../providers/auth_notifier_provider.dart';
 import '../widgets/castle_auth_layout.dart';
 import '../widgets/storybook_dialog.dart';
@@ -19,7 +20,7 @@ class LoginView extends ConsumerStatefulWidget {
 }
 
 class _LoginViewState extends ConsumerState<LoginView>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver, AutoPauseAnimationMixin<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -46,6 +47,7 @@ class _LoginViewState extends ConsumerState<LoginView>
 
   // Animation Controllers
   late final AnimationController _idleAnimController;
+  late final AnimationController _catTailAnimController;
   late final AnimationController _blinkAnimController;
   late final AnimationController _pawAnimController;
   late final AnimationController _catTapAnimController;
@@ -53,11 +55,19 @@ class _LoginViewState extends ConsumerState<LoginView>
 
   // Animations
   late final Animation<double> _catBreatheAnim;
+  late final Animation<double> _catTailAnim;
   late final Animation<double> _smokePuffAnim;
   late final Animation<double> _lanternSwayAnim;
   late final Animation<double> _pawTransitionAnim;
   late final Animation<double> _catJumpAnim;
   late final Animation<double> _modeTransitionAnim;
+
+  @override
+  List<AnimationController> get ambientControllers => [
+        _idleAnimController,
+        _catTailAnimController,
+        _blinkAnimController,
+      ];
 
   @override
   void initState() {
@@ -67,7 +77,10 @@ class _LoginViewState extends ConsumerState<LoginView>
     _idleAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3800),
-    )..repeat(reverse: true);
+    );
+    if (!isFlutterTest) {
+      _idleAnimController.repeat(reverse: true);
+    }
 
     _catBreatheAnim = Tween<double>(begin: 0.0, end: 1.8).animate(
       CurvedAnimation(parent: _idleAnimController, curve: Curves.easeInOutSine),
@@ -81,11 +94,27 @@ class _LoginViewState extends ConsumerState<LoginView>
       CurvedAnimation(parent: _idleAnimController, curve: Curves.easeInOutSine),
     );
 
+    // 1.5 Balcony Cat Tail Sway (4.0s loop: -8° to +12°)
+    _catTailAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    );
+    if (!isFlutterTest) {
+      _catTailAnimController.repeat(reverse: true);
+    }
+
+    _catTailAnim = Tween<double>(begin: -0.14, end: 0.21).animate(
+      CurvedAnimation(parent: _catTailAnimController, curve: Curves.easeInOut),
+    );
+
     // 2. Natural Blinking Loop (4.2s cycle)
     _blinkAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4200),
-    )..repeat();
+    );
+    if (!isFlutterTest) {
+      _blinkAnimController.repeat();
+    }
 
     // 3. Smooth Paw State Transition (320ms snappy spring)
     _pawAnimController = AnimationController(
@@ -153,6 +182,7 @@ class _LoginViewState extends ConsumerState<LoginView>
   @override
   void dispose() {
     _idleAnimController.dispose();
+    _catTailAnimController.dispose();
     _blinkAnimController.dispose();
     _pawAnimController.dispose();
     _catTapAnimController.dispose();
@@ -416,6 +446,7 @@ class _LoginViewState extends ConsumerState<LoginView>
                           prevCatState: _prevCatState,
                           catBreatheAnim: _catBreatheAnim,
                           catJumpAnim: _catJumpAnim,
+                          catTailAnim: _catTailAnim,
                           blinkAnim: _blinkAnimController,
                           pawTransitionAnim: _pawTransitionAnim,
                           onCatTapped: () => _catTapAnimController.forward(from: 0.0),

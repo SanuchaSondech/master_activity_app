@@ -27,6 +27,7 @@ class CastleCatMascotWidget extends StatefulWidget {
   final Animation<double> blinkAnim;
   final Animation<double> pawTransitionAnim;
   final Animation<double> jumpAnim;
+  final Animation<double>? tailAnim;
   final VoidCallback? onCatTapped;
 
   const CastleCatMascotWidget({
@@ -38,6 +39,7 @@ class CastleCatMascotWidget extends StatefulWidget {
     required this.blinkAnim,
     required this.pawTransitionAnim,
     required this.jumpAnim,
+    this.tailAnim,
     this.onCatTapped,
   });
 
@@ -99,6 +101,7 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
           widget.blinkAnim,
           widget.pawTransitionAnim,
           widget.jumpAnim,
+          if (widget.tailAnim != null) widget.tailAnim!,
         ]),
         builder: (context, _) {
           final breatheY = widget.breatheAnim.value;
@@ -117,6 +120,7 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
           final rightPawOffset = Offset.lerp(prevTarget.right, currentTarget.right, pawProgress)!;
           final showBeans = currentTarget.showBeans && pawProgress > 0.4;
           final headExtraY = (widget.catState == 3) ? 2.5 : 0.0;
+          final tailAngle = widget.tailAnim?.value ?? 0.0;
 
           return GestureDetector(
             onTap: _triggerHeart,
@@ -139,6 +143,7 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
                       rightPawOffset: rightPawOffset,
                       showPinkBeans: showBeans,
                       lookingDown: widget.catState == 3,
+                      tailAngle: tailAngle,
                     ),
                   ),
                 ),

@@ -14,6 +14,7 @@ class CatMascotPainter extends CustomPainter {
   final Offset rightPawOffset;
   final bool showPinkBeans;
   final bool lookingDown;
+  final double tailAngle;
 
   CatMascotPainter({
     required this.woodDark,
@@ -25,6 +26,7 @@ class CatMascotPainter extends CustomPainter {
     required this.rightPawOffset,
     required this.showPinkBeans,
     required this.lookingDown,
+    this.tailAngle = 0.0,
   });
 
   @override
@@ -64,6 +66,27 @@ class CatMascotPainter extends CustomPainter {
     canvas.drawLine(Offset(cx, cy - 24), Offset(cx, cy - 17), mullionPaint);
     canvas.drawLine(Offset(cx - 24, cy), Offset(cx - 17, cy), mullionPaint);
     canvas.drawLine(Offset(cx + 17, cy), Offset(cx + 24, cy), mullionPaint);
+
+    // 🐾 2.5 Balcony Cat Tail (Swaying tail behind window sill: -8° to +12°)
+    canvas.save();
+    // Pivot at base of tail near right edge of inner sill
+    canvas.translate(cx + 14, cy + 18);
+    canvas.rotate(tailAngle);
+    final tailPath = Path()
+      ..moveTo(0, 0)
+      ..cubicTo(4, -8, 8, -14, 5, -19)
+      ..cubicTo(3, -22, -1, -21, 0, -18)
+      ..cubicTo(2, -14, -1, -8, -3, 0)
+      ..close();
+    canvas.drawPath(tailPath, Paint()..color = atmosphere.catFur);
+    canvas.drawPath(
+      tailPath,
+      Paint()
+        ..color = woodDark
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6,
+    );
+    canvas.restore();
 
     // 3. Cat Chest & Bib (Peeking from behind window sill)
     final chestPaint = Paint()..color = Colors.white;
@@ -305,6 +328,7 @@ class CatMascotPainter extends CustomPainter {
         old.rightPawOffset != rightPawOffset ||
         old.showPinkBeans != showPinkBeans ||
         old.lookingDown != lookingDown ||
+        old.tailAngle != tailAngle ||
         old.atmosphere != atmosphere;
   }
 }

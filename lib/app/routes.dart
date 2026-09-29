@@ -1,9 +1,42 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/views/login_view.dart';
 import '../features/auth/presentation/views/reset_password_view.dart';
 import '../features/calendar/presentation/views/calendar_view.dart';
+
+/// 🏰 นิยาม Page Transition สำหรับ go_router เมื่อ Auth สำเร็จ (Storybook Gateway Transition)
+/// ซูมผ่านประตู (Scale 0.94 -> 1.0) พร้อมปรับแสงสว่างนวลตาเข้าสู่ห้องปฏิทิน (600ms, easeOutCubic)
+CustomTransitionPage<void> buildCastleGatewayTransition({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 600),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      // 1. ซูมผ่านประตู (Scale 0.94 -> 1.0)
+      final scaleAnimation = Tween<double>(begin: 0.94, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+      );
+      // 2. ปรับแสงสว่างนวลตาต้อนรับเข้าห้อง
+      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: Curves.easeIn),
+      );
+
+      return FadeTransition(
+        opacity: fadeAnimation,
+        child: ScaleTransition(
+          scale: scaleAnimation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
 /// 🚦 Production Router Configuration (Auth-Gated Application)
 /// ควบคุมการนำทางและรักษาความปลอดภัยด้วย GoRouter + Riverpod:
@@ -62,11 +95,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ResetPasswordView(),
       ),
 
-      // 📅 หน้าปฏิทินและพื้นที่กิจกรรมหลัก (Workspace)
+      // 📅 หน้าปฏิทินและพื้นที่กิจกรรมหลัก (Workspace) พร้อม Storybook Gateway Transition (Zoom 0.94 -> 1.0 + Fade)
       GoRoute(
         path: '/calendar',
         name: 'calendar',
-        builder: (context, state) => const CalendarScreen(),
+        pageBuilder: (context, state) => buildCastleGatewayTransition(
+          context: context,
+          state: state,
+          child: const CalendarScreen(),
+        ),
       ),
 
       // หน้าแรก '/' ส่งต่อไปยัง /calendar
