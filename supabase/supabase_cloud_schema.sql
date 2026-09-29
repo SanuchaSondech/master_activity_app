@@ -1,11 +1,10 @@
 -- ==============================================================================
--- Migration: 20260903000001_initial_auth_and_calendar.sql
--- Description: Approved Initial Schema for Authentication, Profiles,
+-- Cloud Database Schema: supabase_cloud_schema.sql
+-- Description: Master Cloud Schema for Authentication, Profiles,
 --              Subscription Plans, Calendars (Shelf), Calendar Events,
 --              Focus Canvas Elements, and Server Deleted Records (Tombstones).
 -- Architecture: Offline-First Support (Client-Generated UUID, Delta Sync, Zero-Bloat)
--- Author: Database & Backend Engineer Agent
--- Review Status: Approved by Reviewer (05) on 2026-09-03
+-- Platform: Supabase PostgreSQL (Triggers, Functions, RLS Policies, Indexes)
 -- ==============================================================================
 
 -- 1. EXTENSIONS

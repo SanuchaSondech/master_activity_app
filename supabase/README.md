@@ -8,10 +8,9 @@
 
 ```
 supabase/
-├── migrations/
-│   └── 20260903000001_initial_auth_and_calendar.sql  # สคริปต์ Migration หลักบน Supabase Cloud
-├── sqlite_local_schema.sql                           # สคริปต์ Schema สำหรับ Local SQLite ในเครื่อง
-└── README.md                                         # เอกสารสรุปโครงสร้างฐานข้อมูล
+├── supabase_cloud_schema.sql  # พิมพ์เขียวฐานข้อมูลบน Cloud (PostgreSQL + RLS + Triggers + Enums)
+├── sqlite_local_schema.sql    # พิมพ์เขียวฐานข้อมูลในเครื่อง (SQLite Offline-First + Sync Queue)
+└── README.md                  # เอกสารสรุปโครงสร้างฐานข้อมูล
 ```
 
 ---
