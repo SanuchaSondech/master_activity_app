@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../../theme/base/app_theme_colors_extension.dart';
 
-/// 🏠 โครงสร้างมาตรฐานสำหรับ Modal ในแอป (Cozy Modal Scaffold)
 class CozyModalScaffold extends StatelessWidget {
   final Widget child;
   final double maxWidth;
   final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry margin;
 
   const CozyModalScaffold({
     super.key,
     required this.child,
     this.maxWidth = 400.0,
     this.padding = const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+    this.margin = EdgeInsets.zero,
   });
 
   @override
@@ -20,10 +21,11 @@ class CozyModalScaffold extends StatelessWidget {
     final colors = context.colors;
     return Center(
       child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Container(
           width: MediaQuery.of(context).size.width * 0.90,
           constraints: BoxConstraints(maxWidth: maxWidth),
-          margin: const EdgeInsets.symmetric(vertical: 24),
+          margin: margin,
           decoration: BoxDecoration(
             color: colors.background,
             borderRadius: BorderRadius.circular(22),

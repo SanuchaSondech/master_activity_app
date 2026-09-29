@@ -133,42 +133,46 @@ class CozyDateTimeBar extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              // สวิตช์ตลอดทั้งวัน
-              GestureDetector(
-                onTap: () => onAllDayChanged(!isAllDay),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'ตลอดวัน',
-                      style: TextStyle(
-                        fontFamily: 'Prompt',
-                        fontSize: 11,
-                        color: isAllDay ? primaryColor : colors.textSecondary,
-                        fontWeight: isAllDay ? FontWeight.bold : FontWeight.normal,
-                      ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () => onAllDayChanged(!isAllDay),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'ตลอดวัน',
+                          style: TextStyle(
+                            fontFamily: 'Prompt',
+                            fontSize: 11,
+                            color: isAllDay ? primaryColor : colors.textSecondary,
+                            fontWeight: isAllDay ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Transform.scale(
+                          scale: 0.75,
+                          child: Switch(
+                            value: isAllDay,
+                            onChanged: onAllDayChanged,
+                            activeThumbColor: primaryColor,
+                            activeTrackColor: primaryColor.withValues(alpha: 0.35),
+                            inactiveThumbColor: Colors.white,
+                            inactiveTrackColor: colors.border,
+                            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.selected)) {
+                                return Colors.transparent;
+                              }
+                              return colors.border;
+                            }),
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 4),
-                    Transform.scale(
-                      scale: 0.75,
-                      child: Switch(
-                        value: isAllDay,
-                        onChanged: onAllDayChanged,
-                        activeThumbColor: primaryColor,
-                        activeTrackColor: primaryColor.withValues(alpha: 0.35),
-                        inactiveThumbColor: Colors.white,
-                        inactiveTrackColor: colors.border,
-                        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-                          if (states.contains(WidgetState.selected)) {
-                            return Colors.transparent;
-                          }
-                          return colors.border;
-                        }),
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
@@ -202,7 +206,7 @@ class CozyDateTimeBar extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text('-', style: TextStyle(color: colors.textSecondary, fontWeight: FontWeight.bold)),
                 ),
                 GestureDetector(
@@ -225,14 +229,21 @@ class CozyDateTimeBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  _calculateDurationString(startTime, endTime),
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 10.5,
-                    color: colors.textSecondary,
-                    fontWeight: FontWeight.w500,
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      _calculateDurationString(startTime, endTime),
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: 10.5,
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ],

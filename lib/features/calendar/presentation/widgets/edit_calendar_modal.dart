@@ -47,7 +47,7 @@ class EditCalendarModal extends StatefulWidget {
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(
         sourceRect: originRect,
-        targetHeight: 460.0,
+        targetHeight: 520.0,
         builder: (ctx) => EditCalendarModal(
           item: item,
           index: index,
@@ -187,9 +187,10 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(20.0),
-        child: SingleChildScrollView(
-          child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
