@@ -398,14 +398,10 @@ class _EventEditFormState extends State<EventEditForm> {
             ),
           ),
         ),
-      ],
-    ),
-  ),
-),
 
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
 
-        // 🔘 3. ปุ่มยกเลิก และปุ่มบันทึก (Pinned Footer) พร้อมสูตรโค้งนอกโค้งใน R_inner = R_outer - Padding = 22 - 14 = 8
+        // 🔘 7. ปุ่มยกเลิก และปุ่มบันทึก (ตาม Flow บนลงล่าง ไม่ล็อกที่ขอบล่าง) พร้อมสูตรโค้งนอกโค้งใน R_inner = 8
         CozyShakeWidget(
           key: _shakeKey,
           child: Row(
@@ -478,6 +474,11 @@ class _EventEditFormState extends State<EventEditForm> {
             ),
           ),
         ],
+        const SizedBox(height: 4),
+      ],
+    ),
+  ),
+),
       ],
     );
   }

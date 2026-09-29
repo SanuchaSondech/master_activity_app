@@ -276,33 +276,32 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                     onColorSelected: (color) => setState(() => _selectedColor = color),
                   ),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 14),
+
+                  // 💾 3. ปุ่มบันทึกด้านล่างสุดตามลำดับขั้นตอน UX (เลื่อนตามเนื้อหา ไม่ล็อกขอบล่าง)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: _handleSave,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.buttonPrimaryText,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      child: const Text(
+                        'บันทึก',
+                        style: TextStyle(
+                          fontFamily: 'Prompt',
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                 ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // 💾 3. ปุ่มบันทึกด้านล่างสุดตามลำดับ UX (Pinned Footer)
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: ElevatedButton(
-              onPressed: _handleSave,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.primary,
-                foregroundColor: colors.buttonPrimaryText,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              child: const Text(
-                'บันทึก',
-                style: TextStyle(
-                  fontFamily: 'Prompt',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
               ),
             ),
           ),

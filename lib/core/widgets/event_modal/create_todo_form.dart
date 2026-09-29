@@ -377,59 +377,60 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
                     ),
                   ),
+
+                  const SizedBox(height: 12),
+
+                  // 🔘 7. ปุ่มบันทึกกิจกรรม (ตาม Flow บนลงล่าง ไม่ล็อกที่ขอบล่าง) พร้อมสูตรโค้งนอกโค้งใน R_inner = 8
+                  CozyShakeWidget(
+                    key: _shakeKey,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 40,
+                      child: ElevatedButton(
+                        onPressed: _submit,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _selectedColor,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: const Text(
+                          'บันทึกกิจกรรม',
+                          style: TextStyle(
+                            fontFamily: 'Prompt',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ⚠️ ข้อความแจ้งเตือน Error ใต้ปุ่ม (Inline Error Message)
+                  if (_errorMessage != null) ...[
+                    const SizedBox(height: 6),
+                    Center(
+                      child: AnimatedOpacity(
+                        opacity: _errorMessage != null ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Text(
+                          '* $_errorMessage',
+                          style: TextStyle(
+                            fontFamily: 'Prompt',
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: colors.danger,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 4),
                 ],
               ),
             ),
           ),
-
-          const SizedBox(height: 10),
-
-          // 🔘 7. ปุ่มบันทึกกิจกรรม (Pinned Footer) พร้อมสูตรโค้งนอกโค้งใน R_inner = R_outer - Padding = 22 - 14 = 8
-          CozyShakeWidget(
-            key: _shakeKey,
-            child: SizedBox(
-              width: double.infinity,
-              height: 40,
-              child: ElevatedButton(
-                onPressed: _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _selectedColor,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                ),
-                child: const Text(
-                  'บันทึกกิจกรรม',
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          // ⚠️ ข้อความแจ้งเตือน Error ใต้ปุ่ม (Inline Error Message)
-          if (_errorMessage != null) ...[
-            const SizedBox(height: 6),
-            Center(
-              child: AnimatedOpacity(
-                opacity: _errorMessage != null ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 200),
-                child: Text(
-                  '* $_errorMessage',
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: colors.danger,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );
