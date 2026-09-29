@@ -5,6 +5,7 @@ import '../../theme/base/app_theme_colors_extension.dart';
 /// 🏷️ ชิ้นส่วน Cozy Optional Action Chip แบบเลือกได้/ปิดได้
 /// สกัดออกมาใช้ร่วมกันระหว่าง EventEditForm และ CreateTodoForm
 class CozyOptionalChip extends StatelessWidget {
+  final IconData? icon;
   final String label;
   final bool isActive;
   final Color primaryColor;
@@ -12,6 +13,7 @@ class CozyOptionalChip extends StatelessWidget {
 
   const CozyOptionalChip({
     super.key,
+    this.icon,
     required this.label,
     required this.isActive,
     required this.primaryColor,
@@ -34,14 +36,27 @@ class CozyOptionalChip extends StatelessWidget {
             width: 1.0,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontFamily: 'Prompt',
-            fontSize: 10.5,
-            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-            color: isActive ? primaryColor : colors.textSecondary,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(
+                icon,
+                size: 13,
+                color: isActive ? primaryColor : colors.textSecondary,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Prompt',
+                fontSize: 10.5,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                color: isActive ? primaryColor : colors.textSecondary,
+              ),
+            ),
+          ],
         ),
       ),
     );

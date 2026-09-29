@@ -37,7 +37,7 @@ class CreateTodoModal extends StatelessWidget {
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(
         sourceRect: originRect,
-        targetHeight: 485.0,
+        targetHeight: 405.0,
         builder: (ctx) => CreateTodoModal(
           initialDate: initialDate,
           onCreated: onCreated,

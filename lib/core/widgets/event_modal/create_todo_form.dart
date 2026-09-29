@@ -176,7 +176,9 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Center(
-                      child: Text(_selectedIcon ?? '✨', style: const TextStyle(fontSize: 15)),
+                      child: _selectedIcon != null
+                          ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
+                          : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -221,9 +223,9 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       filled: true,
                       fillColor: colors.surface,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.8)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: colors.border)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: colors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: _selectedColor, width: 1.8)),
                     ),
                   ),
 
@@ -265,13 +267,14 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
                   const SizedBox(height: 10),
 
-                  // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips)
+                  // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips) - ใช้ Vector Icon สะอาดตาไม่ซ้ำซ้อน
                   Wrap(
                     spacing: 6,
                     runSpacing: 4,
                     children: [
                       CozyOptionalChip(
-                        label: _selectedCategory != null ? '#$_selectedCategory' : '+ หมวดหมู่ย่อย',
+                        icon: Icons.tag_rounded,
+                        label: _selectedCategory != null ? '#$_selectedCategory' : 'หมวดหมู่ย่อย',
                         isActive: _showTagPicker || _selectedCategory != null,
                         primaryColor: _selectedColor,
                         onTap: () {
@@ -280,7 +283,8 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                         },
                       ),
                       CozyOptionalChip(
-                        label: '✨ ${_selectedIcon ?? 'ไอคอน'}',
+                        icon: Icons.insert_emoticon_rounded,
+                        label: _selectedIcon ?? 'ไอคอน',
                         isActive: _showIconPicker,
                         primaryColor: _selectedColor,
                         onTap: () {
@@ -289,7 +293,8 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                         },
                       ),
                       CozyOptionalChip(
-                        label: '🎨 สี',
+                        icon: Icons.palette_outlined,
+                        label: 'สี',
                         isActive: _showColorPicker,
                         primaryColor: _selectedColor,
                         onTap: () {
@@ -343,14 +348,14 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                     maxLines: 2,
                     style: TextStyle(fontFamily: 'Prompt', fontSize: 12, color: colors.textPrimary),
                     decoration: InputDecoration(
-                      hintText: '📝 รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
+                      hintText: 'รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
                       hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: colors.textDisabled),
                       filled: true,
                       fillColor: colors.surface,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: colors.border)),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: colors.border)),
+                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: colors.border)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: _selectedColor, width: 1.5)),
                     ),
                   ),
                 ],
@@ -360,7 +365,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
           const SizedBox(height: 10),
 
-          // 🔘 7. ปุ่มบันทึกกิจกรรม (Pinned Footer) พร้อมอนิเมชั่นสั่นเมื่อ Error (CozyShakeWidget)
+          // 🔘 7. ปุ่มบันทึกกิจกรรม (Pinned Footer) พร้อมสูตรโค้งนอกโค้งใน R_inner = R_outer - Padding = 22 - 14 = 8
           CozyShakeWidget(
             key: _shakeKey,
             child: SizedBox(
@@ -371,7 +376,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _selectedColor,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 child: const Text(
                   'บันทึกกิจกรรม',

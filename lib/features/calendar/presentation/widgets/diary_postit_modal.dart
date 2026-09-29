@@ -144,7 +144,7 @@ class DiaryPostitModal extends StatelessWidget {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: colors.postitYellow, // สีเหลืองโพสต์อิท
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(8),
                           boxShadow: const [
                             BoxShadow(
                               color: Color(0x15000000),
@@ -235,7 +235,7 @@ class DiaryPostitModal extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: colors.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: colors.border, width: 1.2),
                     ),
                     child: Column(

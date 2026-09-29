@@ -47,7 +47,7 @@ class EditCalendarModal extends StatefulWidget {
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(
         sourceRect: originRect,
-        targetHeight: 520.0,
+        targetHeight: 440.0,
         builder: (ctx) => EditCalendarModal(
           item: item,
           index: index,
@@ -160,7 +160,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.danger,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             child: const Text('ลบปฏิทิน', style: TextStyle(fontFamily: 'Prompt', fontWeight: FontWeight.bold, color: Colors.white)),
           ),
@@ -246,15 +246,15 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                       fillColor: colors.surface,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: colors.border, width: 1),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: colors.border, width: 1),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: colors.primary, width: 1.5),
                       ),
                     ),
@@ -294,7 +294,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                 backgroundColor: colors.primary,
                 foregroundColor: colors.buttonPrimaryText,
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               child: const Text(
                 'บันทึก',
