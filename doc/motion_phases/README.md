@@ -1,7 +1,7 @@
 # 🎬 Master Activity — Motion Design Implementation Plan (Phases Index)
 
 > **คู่มือและแผนการดำเนินงานพัฒนาระบบ Motion Design System (v2.0 Production Ready)**  
-> แผนงานนี้แบ่งออกเป็น 6 เฟสย่อยอย่างชัดเจนตามสถาปัตยกรรม Clean Architecture และมาตรฐานวิศวกรรมซอฟต์แวร์ของโปรเจกต์
+> โครงสร้างแบ่งออกเป็น **3 เฟสใหญ่** โดยแต่ละเฟสมีความสมบูรณ์ในตัวเองตามหลัก **1 เฟส = 1 Git Commit**
 
 ---
 
@@ -15,29 +15,28 @@
 
 ---
 
-## 🗺️ แผนผังภาพรวมทั้ง 6 เฟส (Execution Roadmap)
+## 🗺️ แผนผังภาพรวม 3 เฟส (1 Phase = 1 Commit)
 
 ```mermaid
-flowchart LR
-    P1["Phase 1: Core Motion Foundation<br>(Mixin, Route, DelightButton)"] --> P2["Phase 2: Origin-Aware Modals<br>(Morphing All Modals)"]
-    P2 --> P3["Phase 3: Focus Canvas Physics<br>(Z-Index Fix & Lift/Drop)"]
-    P3 --> P4["Phase 4: Animated Trash Bin<br>(Lid Physics & Dust Burst)"]
-    P4 --> P5["Phase 5: Ambient Loops<br>(Cat, Ivy, AppBar & Ticker Pausing)"]
-    P5 --> P6["Phase 6: Auth & Gateway<br>(Jelly Tabs, Castle Gate, Mail Fly)"]
+flowchart TD
+    Phase1["Phase 1: Modal & Action Delight System<br>• Core Components (CozyMorphModalRoute, CozyDelightButton, Sparkle)<br>• เชื่อมต่อโมดอลจริงทั้ง 4 ตัว (Event, Todo, Postit, Calendar)<br>• 1 Commit: feat(motion): implement origin-aware modal morphing and delight button"]
+    
+    Phase2["Phase 2: Focus Canvas & Toolbox Tactile Motion<br>• แก้ไข Z-Index ไม่ให้โน้ตเด้งทับหมุด/สติกเกอร์<br>• ฟิสิกส์กดค้างยกชิ้นส่วนลอย (Lift 1.08x, Tilt 3.5°) + ปักหมุด Ripple<br>• ถังขยะมีชีวิต (ฝาเปิดอ้า 28° + ฝากระแทกปิดพร้อมควันระเบิด)<br>• 1 Commit: feat(motion): implement focus canvas tactile physics and animated trash bin"]
+    
+    Phase3["Phase 3: Atmosphere, Ambient Loops & Gate Transitions<br>• น้องแมวหายใจ/กระดิกหู + เถาไอวี่ไหวตามลมใน AppBar<br>• ระบบ Auto-Pause หยุดแอนิเมชันเมื่อพับจอ (ประหยัดแบตเตอรี่)<br>• สลับแท็บ Login สไตล์เยลลี่ + ซองจดหมายบิน + ประตูปราสาทเปิดซูมเข้าปฏิทิน<br>• 1 Commit: feat(motion): implement ambient atmosphere loops and gateway transitions"]
+
+    Phase1 --> Phase2 --> Phase3
 ```
 
 ---
 
 ## 📑 รายละเอียดแต่ละเฟส
 
-| เฟส | เอกสารกำกับงาน | ขอบเขตงานหลัก | ไฟล์เป้าหมายที่เกี่ยวข้อง |
+| เฟส | เอกสารกำกับงาน | ขอบเขตงานหลัก | แนะนำ Commit Message |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | [phase_1_core_motion_foundation.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_1_core_motion_foundation.md) | สร้าง Core Components กลาง: `AutoPauseAnimationMixin`, `CozyMorphModalRoute`, `CozyDelightButton` พร้อม `_SparkleBurstPainter` | `lib/core/widgets/motion/` |
-| **Phase 2** | [phase_2_origin_aware_modals.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_2_origin_aware_modals.md) | เชื่อมต่อ Origin-Aware Morphing เข้ากับโมดอลจริงทั้ง 4 ตัว จับพิกัด `sourceRect` พุ่งบานและหดกลับ | `event_detail_card_modal.dart`, `create_todo_modal.dart`, `diary_postit_modal.dart`, `edit_calendar_modal.dart` |
-| **Phase 3** | [phase_3_focus_canvas_physics_and_zindex.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_3_focus_canvas_physics_and_zindex.md) | แก้ไข Z-Index ห้าม `_bringToFront` ตอนแตะพิมพ์, ใส่ฟิสิกส์ยกชิ้นส่วนลอย (Lift to Drag), ปักหมุด Ripple | `calendar_diary_focus_view.dart`, `focus_canvas_element_item.dart`, `focus_toolbox_palette.dart` |
-| **Phase 4** | [phase_4_animated_trash_bin_and_drop_tray.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_4_animated_trash_bin_and_drop_tray.md) | ถังขยะลบชิ้นส่วนมีชีวิต: ฝาเปิดอ้า 28° เมื่อลากเข้าใกล้, ฝากระแทกปิดพร้อมควันระเบิด Dust Puff เมื่อปล่อยทิ้ง | `focus_toolbox_drop_tray.dart` |
-| **Phase 5** | [phase_5_ambient_loops_and_energy_saving.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_5_ambient_loops_and_energy_saving.md) | แอนิเมชันบรรยากาศ: แมวหายใจ/กระดิกหู, เถาไอวี่ไหวตามลม, ระบบหยุด Ticker ประหยัดแบตเตอรี่อัตโนมัติ | `rustic_log_appbar.dart`, `castle_roof_painter.dart` |
-| **Phase 6** | [phase_6_auth_and_gateway_transitions.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_6_auth_and_gateway_transitions.md) | แอนิเมชันหน้า Login/Reset: สลับแท็บสไตล์เยลลี่, ประตูปราสาทเปิดซูมก้าวข้ามสู่ห้องปฏิทิน, ซองจดหมายบิน | `login_view.dart`, `reset_password_view.dart`, `routes.dart` |
+| **Phase 1** | [phase_1_modal_and_action_delight_system.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_1_modal_and_action_delight_system.md) | โมดอลพุ่งบานจากจุดกดจริง (`CozyMorphModalRoute`), ปุ่ม Done ดูดข้อความระเบิดดาวทอง (`CozyDelightButton`), เชื่อมต่อโมดอลจริง 4 ตัว | `feat(motion): implement origin-aware modal morphing and delight button` |
+| **Phase 2** | [phase_2_focus_canvas_and_toolbox_tactile_motion.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_2_focus_canvas_and_toolbox_tactile_motion.md) | แก้ไข Z-Index แตะพิมพ์ไม่ทับหมุด, ฟิสิกส์ยกวางชิ้นส่วน (Lift & Drop), ถังขยะเปิดฝาอ้า 28° และกระแทกปิดพร้อมควันฝุ่นระเบิด | `feat(motion): implement focus canvas tactile physics and animated trash bin` |
+| **Phase 3** | [phase_3_ambient_atmosphere_and_gateway_transitions.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_3_ambient_atmosphere_and_gateway_transitions.md) | บรรยากาศมีชีวิตใน AppBar (แมวหายใจ, เถาวัลย์ไหว), ระบบ Auto-Pause หยุดลูปประหยัดแบต, สลับแท็บเยลลี่, ซองจดหมายบิน, ประตูปราสาทเปิดสู่ห้องปฏิทิน | `feat(motion): implement ambient atmosphere loops and gateway transitions` |
 
 ---
 
