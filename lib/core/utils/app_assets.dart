@@ -69,8 +69,8 @@ class AppAssets {
 class ShelfAssets {
   const ShelfAssets();
 
-  static const String woodConst = 'assets/svg/shelf.svg';
-  static const String hangingRopeConst = 'assets/svg/hanging_rope.svg';
+  static const String woodConst = 'assets/svg/shelf/shelf.svg';
+  static const String hangingRopeConst = 'assets/svg/shelf/hanging_rope.svg';
   static const String longSleepingCatConst = 'assets/svg/shelf/long_sleeping_cat.svg';
 
   String get wood => woodConst;
