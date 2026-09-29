@@ -2,7 +2,7 @@
 
 > **เอกสารอ้างอิงหลักที่ต้องอ่านก่อนเริ่มงาน (MANDATORY READS):**  
 > 1. 📘 **[doc/agent/04-dev.md](file:///c:/MyGame/MasterActivityApp/doc/agent/04-dev.md)** — หมวด SVG Assets vs CustomPainter, Render Layer Separation และ Tactile Micro-interactions  
-> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 8.1 (Focus Drop Tray ถังขยะมีชีวิต), หัวข้อ 8.2 (กฎเหล็ก Z-Index และการหยิบวางชิ้นส่วน), และหัวข้อ 10 (ตารางค่าทางเทคนิค)  
+> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 8 (ระบบลากทิ้งถังขยะ & ผืนผ้าใบ Focus Canvas — หัวข้อย่อย 8.1 วงจรแอนิเมชันถังขยะ และ 8.2 กฎเหล็ก Z-Index), หัวข้อ 9 (ตารางสำรวจไฟล์จริงในระบบ), และหัวข้อ 10 (ตารางสรุปค่าทางเทคนิคสำหรับ Developer Cheat Sheet)  
 > 3. 🌐 **[doc/ai_space_shared.md](file:///c:/MyGame/MasterActivityApp/doc/ai_space_shared.md)** — Shared Memory กลาง
 
 ---

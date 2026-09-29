@@ -2,7 +2,7 @@
 
 > **เอกสารอ้างอิงหลักที่ต้องอ่านก่อนเริ่มงาน (MANDATORY READS):**  
 > 1. 📘 **[doc/agent/04-dev.md](file:///c:/MyGame/MasterActivityApp/doc/agent/04-dev.md)** — หมวด Render Layer Separation, Test Pragmatism (FLUTTER_TEST detection) และ Router Zero-Flicker  
-> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 3 (Auto-Pause Lifecycle), หัวข้อ 6 (Auth Screen & Transitions), หัวข้อ 7 (Main Screen & AppBar), และหัวข้อ 10 (ตารางค่าทางเทคนิค)  
+> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 3 (สถาปัตยกรรมประหยัดพลังงาน 3 ระดับ Auto-Pause Lifecycle), หัวข้อ 6 (สเปกหน้าล็อกอิน & รีเซ็ตรหัสผ่าน Auth Motion Suite), หัวข้อ 7 (หน้าปฏิทินหลัก Main Calendar Workspace & AppBar), และหัวข้อ 10 (ตารางสรุปค่าทางเทคนิคสำหรับ Developer Cheat Sheet)  
 > 3. 🌐 **[doc/ai_space_shared.md](file:///c:/MyGame/MasterActivityApp/doc/ai_space_shared.md)** — Shared Memory กลาง
 
 ---
@@ -57,7 +57,7 @@
 ## 🛡️ Acceptance Criteria (เกณฑ์ผ่านงาน)
 - [ ] แมวหายใจและเถาวัลย์ไหวอย่างเป็นธรรมชาติ ไม่กระตุก และหยุดทำงานทันทีเมื่อพับแอป
 - [ ] สลับแท็บในหน้า Login มีความดึ๋งดั๋งแบบเยลลี่
-- [ ] ส่งคำขอรีเซ็ตรหัสผ่านแล้วมีซองจดหมายบินส่งนกพิราบนำสาร
+- [ ] ส่งคำขอรีเซ็ตรหัสผ่านแล้วมีแอนิเมชันปุ่มพับเป็นซองจดหมายติดปีกบินทะยานออกนอกจอ
 - [ ] เมื่อ Login สำเร็จ มีอนิเมชันก้าวข้ามประตูปราสาทเข้าสู่ปฏิทินอย่างนุ่มนวล
 - [ ] รันเทสต์ `flutter test` และ `flutter analyze` ผ่าน 100%
 
