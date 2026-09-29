@@ -110,7 +110,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
 
   /// ➕ เพิ่มชิ้นส่วนใหม่
   void addElement(FocusCanvasElement element) {
-    if (_elements.length >= 3) return;
+    if (_elements.length >= 4) return;
 
     setState(() {
       _elements.add(element);

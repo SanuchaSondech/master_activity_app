@@ -77,10 +77,12 @@ flutter:
     - assets/svg/icons/
     - assets/svg/icons/mini_calendar/
     - assets/svg/icons/mini_stand/
+    - assets/svg/icons/trash_bin/
     - assets/svg/markers/
     - assets/svg/pins/
     - assets/svg/stickers/
     - assets/svg/appbar/
+    - assets/svg/shelf/
     - assets/themes/
 
   # An image asset can refer to one or more resolution-specific "variants", see

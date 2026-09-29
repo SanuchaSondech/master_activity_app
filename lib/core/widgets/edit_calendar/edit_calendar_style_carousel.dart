@@ -48,7 +48,7 @@ class EditCalendarStyleCarousel extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFFFF8F5) : const Color(0xFFFAF6EE),
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: isSelected ? const Color(0xFFE07A5F) : const Color(0xFFE5DDD3),
                       width: isSelected ? 2.0 : 1.0,

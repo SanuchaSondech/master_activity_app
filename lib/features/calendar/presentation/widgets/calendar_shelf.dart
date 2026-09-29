@@ -25,16 +25,16 @@ class CalendarShelf extends ConsumerStatefulWidget {
 }
 
 class _CalendarShelfState extends ConsumerState<CalendarShelf> {
-  // 📌 สถานะเก็บว่ากำลังเลือกปฏิทินอันไหนอยู่ (เริ่มต้นเลือกทั้งหมด)
-  final Set<int> selectedIndices = {};
+  // 📌 สถานะเก็บ ID ของปฏิทินที่เลือกอยู่ (ป้องกันบั๊ก Index คลาดเคลื่อนเมื่อมีการ Reorder หรือ Delete)
+  final Set<String> _selectedIds = {};
   Set<String> _lastNotifiedTitles = {};
 
   void _notifyActiveCalendars(List<CalendarShelfItem> calendars) {
     final activeTitles = calendars.isEmpty
         ? <String>{}
-        : selectedIndices
-            .where((i) => i < calendars.length)
-            .map((i) => calendars[i].title)
+        : calendars
+            .where((c) => _selectedIds.contains(c.id ?? c.title))
+            .map((c) => c.title)
             .toSet();
 
     if (_lastNotifiedTitles.length != activeTitles.length ||
@@ -46,11 +46,13 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
 
   /// 🔘 จัดการการแตะเปิด/ปิด (Multi-Select)
   void _handleToggle(int index, List<CalendarShelfItem> calendars) {
+    if (index < 0 || index >= calendars.length) return;
+    final itemKey = calendars[index].id ?? calendars[index].title;
     setState(() {
-      if (selectedIndices.contains(index)) {
-        selectedIndices.remove(index);
+      if (_selectedIds.contains(itemKey)) {
+        _selectedIds.remove(itemKey);
       } else {
-        selectedIndices.add(index);
+        _selectedIds.add(itemKey);
       }
     });
     _notifyActiveCalendars(calendars);
@@ -89,7 +91,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                 calendarId: idToDelete,
               );
           setState(() {
-            selectedIndices.remove(index);
+            _selectedIds.remove(idToDelete ?? currentItem.title);
           });
           ref.read(eventStoreRevisionProvider.notifier).state++;
           if (mounted) {
@@ -153,7 +155,11 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
         );
         await ref.read(shelfCalendarsProvider.notifier).addCalendar(created);
         setState(() {
-          selectedIndices.add(calendars.length);
+          if (created.id != null) {
+            _selectedIds.add(created.id!);
+          } else {
+            _selectedIds.add(newTitle);
+          }
         });
       },
     );
@@ -185,44 +191,72 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                 final shelfAsync = ref.watch(shelfCalendarsProvider);
                 final calendars = shelfAsync.valueOrNull;
 
-                // ตอนโหลดข้อมูล: แสดงพื้นที่ว่างความสูง 108 px โดยหิ้งไม้ด้านล่างยังคงแสดงอยู่อย่างมั่นคง
-                if (calendars == null) {
-                  return const SizedBox(height: 108);
-                }
-
-                // ซิงค์ selectedIndices ให้สอดคล้องกับจำนวน calendars เสมอ
-                if (selectedIndices.isEmpty && calendars.isNotEmpty) {
-                  for (int i = 0; i < calendars.length; i++) {
-                    selectedIndices.add(i);
-                  }
-                } else {
-                  selectedIndices.removeWhere((i) => i >= calendars.length);
-                }
-
-                // แจ้งเตือน Parent Viewport (Filter) เฉพาะเมื่อมีการเปลี่ยนแปลงจริงเท่านั้น (หลีกเลี่ยง PostFrameCallback ทุกเฟรม)
-                final bool titlesChanged = calendars.isEmpty
-                    ? _lastNotifiedTitles.isNotEmpty
-                    : _lastNotifiedTitles.length != selectedIndices.length ||
-                        !_lastNotifiedTitles.containsAll(
-                          selectedIndices
-                              .where((i) => i < calendars.length)
-                              .map((i) => calendars[i].title),
-                        );
-
-                if (titlesChanged) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) {
-                      _notifyActiveCalendars(calendars);
+                if (calendars != null) {
+                  // ซิงค์ _selectedIds ให้ครอบคลุมปฏิทินเริ่มต้นทั้งหมด
+                  if (_selectedIds.isEmpty && calendars.isNotEmpty) {
+                    for (final c in calendars) {
+                      _selectedIds.add(c.id ?? c.title);
                     }
-                  });
+                  } else {
+                    final validKeys = calendars.map((c) => c.id ?? c.title).toSet();
+                    _selectedIds.removeWhere((id) => !validKeys.contains(id));
+                  }
+
+                  // แจ้งเตือน Parent Viewport (Filter) เฉพาะเมื่อมีการเปลี่ยนแปลงจริงเท่านั้น (หลีกเลี่ยง PostFrameCallback ทุกเฟรม)
+                  final activeTitles = calendars
+                      .where((c) => _selectedIds.contains(c.id ?? c.title))
+                      .map((c) => c.title)
+                      .toSet();
+
+                  final bool titlesChanged = calendars.isEmpty
+                      ? _lastNotifiedTitles.isNotEmpty
+                      : _lastNotifiedTitles.length != activeTitles.length ||
+                          !_lastNotifiedTitles.containsAll(activeTitles);
+
+                  if (titlesChanged) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted) {
+                        _notifyActiveCalendars(calendars);
+                      }
+                    });
+                  }
                 }
 
-                return ShelfCalendarRow(
-                  items: calendars,
-                  selectedIndices: selectedIndices,
-                  onToggleIndex: (index) => _handleToggle(index, calendars),
-                  onLongPressIndex: (index, [rect]) => _handleLongPress(index, calendars, rect),
-                  onAddCalendar: ([rect]) => _handleAddCalendar(calendars, rect),
+                final selectedIndices = <int>{};
+                if (calendars != null) {
+                  for (int i = 0; i < calendars.length; i++) {
+                    if (_selectedIds.contains(calendars[i].id ?? calendars[i].title)) {
+                      selectedIndices.add(i);
+                    }
+                  }
+                }
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.bottomCenter,
+                  children: [
+                    // 📅 แถวปฏิทิน (แสดงเมื่อโหลดข้อมูลเสร็จสิ้น)
+                    if (calendars != null)
+                      ShelfCalendarRow(
+                        items: calendars,
+                        selectedIndices: selectedIndices,
+                        onToggleIndex: (index) => _handleToggle(index, calendars),
+                        onLongPressIndex: (index, [rect]) => _handleLongPress(index, calendars, rect),
+                        onAddCalendar: ([rect]) => _handleAddCalendar(calendars, rect),
+                      )
+                    else
+                      const SizedBox(height: 108),
+
+                    // 🐱 น้องแมวตัวยาวนอนบังหิ้งตอนโหลดข้อมูล (เมื่อโหลดเสร็จจะสไลด์ออกทางซ้ายอย่างนุ่มนวล)
+                    Positioned(
+                      bottom: 24,
+                      left: 0,
+                      right: 0,
+                      child: ShelfSleepingCatCover(
+                        isLoading: calendars == null,
+                      ),
+                    ),
+                  ],
                 );
               },
             ),

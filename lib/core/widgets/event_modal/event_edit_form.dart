@@ -62,7 +62,8 @@ class _EventEditFormState extends State<EventEditForm> {
     _titleController = TextEditingController(text: widget.event.title);
     _descriptionController = TextEditingController(text: widget.event.description ?? '');
     _selectedColor = widget.event.color;
-    _selectedIcon = widget.event.icon;
+    final rawIcon = widget.event.icon;
+    _selectedIcon = (rawIcon == '🗓️' || rawIcon == '📅') ? null : rawIcon;
     _selectedCategory = widget.event.category;
     _eventDate = widget.event.date;
     _isAllDay = widget.event.isAllDay;
@@ -174,7 +175,12 @@ class _EventEditFormState extends State<EventEditForm> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
-                    child: Text(_selectedIcon ?? '✨', style: const TextStyle(fontSize: 15)),
+                    child: (_selectedIcon != null &&
+                            _selectedIcon!.isNotEmpty &&
+                            _selectedIcon != '🗓️' &&
+                            _selectedIcon != '📅')
+                        ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
+                        : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -205,7 +211,14 @@ class _EventEditFormState extends State<EventEditForm> {
 
         const SizedBox(height: 10),
 
-        // 📝 2. ช่องใส่ชื่อกิจกรรม
+        // 📜 2. ส่วนกรอกข้อมูล เลื่อนได้นุ่มนวล (Scrollable Body)
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 📝 2. ช่องใส่ชื่อกิจกรรม
         TextField(
           controller: _titleController,
           autofocus: true,
@@ -222,15 +235,15 @@ class _EventEditFormState extends State<EventEditForm> {
             fillColor: colors.surface,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: colors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: colors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: _selectedColor, width: 1.8),
             ),
           ),
@@ -274,15 +287,16 @@ class _EventEditFormState extends State<EventEditForm> {
 
         const SizedBox(height: 10),
 
-        // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips)
+        // ⚪ 5. ทางเลือกเพิ่มเติม (Optional Action Chips) - ใช้ Vector Icon สะอาดตาไม่ซ้ำซ้อน
         Wrap(
           spacing: 6,
           runSpacing: 4,
           children: [
             CozyOptionalChip(
+              icon: Icons.tag_rounded,
               label: _selectedCategory != null && _selectedCategory!.isNotEmpty
                   ? '#$_selectedCategory'
-                  : '+ หมวดหมู่ย่อย',
+                  : 'หมวดหมู่ย่อย',
               isActive: _showTagPicker || (_selectedCategory != null && _selectedCategory!.isNotEmpty),
               primaryColor: _selectedColor,
               onTap: () {
@@ -291,8 +305,18 @@ class _EventEditFormState extends State<EventEditForm> {
               },
             ),
             CozyOptionalChip(
-              label: '✨ ${_selectedIcon ?? 'ไอคอน'}',
-              isActive: _showIconPicker,
+              icon: Icons.insert_emoticon_rounded,
+              label: (_selectedIcon != null &&
+                      _selectedIcon!.isNotEmpty &&
+                      _selectedIcon != '🗓️' &&
+                      _selectedIcon != '📅')
+                  ? _selectedIcon!
+                  : 'ไอคอน',
+              isActive: _showIconPicker ||
+                  (_selectedIcon != null &&
+                      _selectedIcon!.isNotEmpty &&
+                      _selectedIcon != '🗓️' &&
+                      _selectedIcon != '📅'),
               primaryColor: _selectedColor,
               onTap: () {
                 _clearError();
@@ -300,7 +324,8 @@ class _EventEditFormState extends State<EventEditForm> {
               },
             ),
             CozyOptionalChip(
-              label: '🎨 สี',
+              icon: Icons.palette_outlined,
+              label: 'สี',
               isActive: _showColorPicker,
               primaryColor: _selectedColor,
               onTap: () {
@@ -354,21 +379,21 @@ class _EventEditFormState extends State<EventEditForm> {
           maxLines: 2,
           style: TextStyle(fontFamily: 'Prompt', fontSize: 12, color: colors.textPrimary),
           decoration: InputDecoration(
-            hintText: '📝 รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
+            hintText: 'รายละเอียดหรือโน้ตเพิ่มเติม (ถ้ามี)...',
             hintStyle: TextStyle(fontFamily: 'Prompt', fontSize: 11.5, color: colors.textHint),
             filled: true,
             fillColor: colors.surface,
             contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: colors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: colors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(color: _selectedColor, width: 1.5),
             ),
           ),
@@ -376,7 +401,7 @@ class _EventEditFormState extends State<EventEditForm> {
 
         const SizedBox(height: 12),
 
-        // 🔘 7. ปุ่มยกเลิก และปุ่มบันทึก
+        // 🔘 7. ปุ่มยกเลิก และปุ่มบันทึก (ตาม Flow บนลงล่าง ไม่ล็อกที่ขอบล่าง) พร้อมสูตรโค้งนอกโค้งใน R_inner = 8
         CozyShakeWidget(
           key: _shakeKey,
           child: Row(
@@ -388,7 +413,7 @@ class _EventEditFormState extends State<EventEditForm> {
                     onPressed: widget.onCancel,
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: colors.border),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       backgroundColor: colors.surface,
                     ),
                     child: Text(
@@ -412,7 +437,7 @@ class _EventEditFormState extends State<EventEditForm> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _selectedColor,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),
                     child: const Text(
                       'บันทึกกิจกรรม',
@@ -449,6 +474,11 @@ class _EventEditFormState extends State<EventEditForm> {
             ),
           ),
         ],
+        const SizedBox(height: 4),
+      ],
+    ),
+  ),
+),
       ],
     );
   }

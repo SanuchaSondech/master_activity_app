@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:master_activity_app/core/theme/base/app_theme_colors_extension.dart';
 import 'package:master_activity_app/core/theme/builtin/basic_light_colors.dart';
@@ -130,21 +131,17 @@ void main() {
   group('AnimatedTrashBinIcon & DustPuffPainter Tests', () {
     testWidgets('AnimatedTrashBinIcon renders and reacts to isHovered', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: AnimatedTrashBinIcon(isHovered: false),
-          ),
+        buildTestApp(
+          child: const AnimatedTrashBinIcon(isHovered: false),
         ),
       );
 
       expect(find.byType(AnimatedTrashBinIcon), findsOneWidget);
-      expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+      expect(find.byType(SvgPicture), findsNWidgets(2)); // Body + Lid SVGs
 
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: AnimatedTrashBinIcon(isHovered: true),
-          ),
+        buildTestApp(
+          child: const AnimatedTrashBinIcon(isHovered: true),
         ),
       );
 

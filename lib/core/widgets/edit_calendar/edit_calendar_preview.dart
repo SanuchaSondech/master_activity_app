@@ -53,7 +53,7 @@ class EditCalendarPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFFFAF6EE),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(color: const Color(0xFFE5DDD3), width: 1.5),
               boxShadow: const [
                 BoxShadow(

@@ -47,7 +47,7 @@ class EditCalendarModal extends StatefulWidget {
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(
         sourceRect: originRect,
-        targetHeight: 460.0,
+        targetHeight: 440.0,
         builder: (ctx) => EditCalendarModal(
           item: item,
           index: index,
@@ -160,7 +160,7 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.danger,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             child: const Text('ลบปฏิทิน', style: TextStyle(fontFamily: 'Prompt', fontWeight: FontWeight.bold, color: Colors.white)),
           ),
@@ -187,119 +187,126 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(20.0),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 🪵 1. Header Bar (X ปิด / Title / ถังขยะลบในโหมดแก้ไข)
-              EditCalendarHeader(
-                title: isEditMode ? 'ปรับแต่งปฏิทิน' : 'สร้างปฏิทินใหม่',
-                onClose: () => Navigator.pop(context),
-                onDelete: isEditMode ? _handleDelete : null,
-              ),
+      padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 🪵 1. Header Bar (Pinned Header - ล็อกส่วนหัวไม่ให้เลื่อนตาม)
+          EditCalendarHeader(
+            title: isEditMode ? 'ปรับแต่งปฏิทิน' : 'สร้างปฏิทินใหม่',
+            onClose: () => Navigator.pop(context),
+            onDelete: isEditMode ? _handleDelete : null,
+          ),
 
-              Divider(height: 1, color: colors.border),
-              const SizedBox(height: 14),
+          Divider(height: 1, color: colors.border),
+          const SizedBox(height: 10),
 
-              // 🖼️ 2. Live Preview ปฏิทินจิ๋ว พร้อมปุ่ม < > สลับลำดับในโหมดแก้ไข
-              EditCalendarPreview(
-                style: _selectedStyle,
-                headerColor: _selectedColor,
-                title: _titleController.text,
-                showOrderControls: isEditMode && widget.totalCount > 1,
-                canMoveLeft: _currentIndex > 0,
-                canMoveRight: _currentIndex < widget.totalCount - 1,
-                currentIndex: _currentIndex,
-                totalCount: widget.totalCount,
-                onMoveLeft: _handleMoveLeft,
-                onMoveRight: _handleMoveRight,
-              ),
-
-              const SizedBox(height: 16),
-
-              // 🏷️ 3. ช่องกรอกชื่อปฏิทิน
-              Text(
-                'ชื่อปฏิทิน',
-                style: TextStyle(
-                  fontFamily: 'Prompt',
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _titleController,
-                autofocus: widget.item.title.isEmpty || widget.onDelete == null,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'กรุณาใส่ชื่อปฏิทินของคุณ',
-                  hintStyle: TextStyle(fontFamily: 'Prompt', color: colors.textHint, fontSize: 13),
-                  filled: true,
-                  fillColor: colors.surface,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: colors.border, width: 1),
+          // 📜 2. ส่วนกรอกข้อมูล เลื่อนได้นุ่มนวล (Scrollable Body)
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 🖼️ Live Preview ปฏิทินจิ๋ว พร้อมปุ่ม < > สลับลำดับในโหมดแก้ไข
+                  EditCalendarPreview(
+                    style: _selectedStyle,
+                    headerColor: _selectedColor,
+                    title: _titleController.text,
+                    showOrderControls: isEditMode && widget.totalCount > 1,
+                    canMoveLeft: _currentIndex > 0,
+                    canMoveRight: _currentIndex < widget.totalCount - 1,
+                    currentIndex: _currentIndex,
+                    totalCount: widget.totalCount,
+                    onMoveLeft: _handleMoveLeft,
+                    onMoveRight: _handleMoveRight,
                   ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: colors.border, width: 1),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: colors.primary, width: 1.5),
-                  ),
-                ),
-              ),
 
-              const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
-              // 📅 4. แถบสไลด์เลือกดีไซน์ปฏิทิน SVG
-              EditCalendarStyleCarousel(
-                selectedStyle: _selectedStyle,
-                onStyleSelected: (style) => setState(() => _selectedStyle = style),
-              ),
-
-              const SizedBox(height: 16),
-
-              // 🎨 5. จานสีธีมปฏิทิน
-              EditCalendarPalettePicker(
-                selectedColor: _selectedColor,
-                onColorSelected: (color) => setState(() => _selectedColor = color),
-              ),
-
-              const SizedBox(height: 22),
-
-              // 💾 6. ปุ่มบันทึกด้านล่างสุดตามลำดับ UX
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: _handleSave,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.primary,
-                    foregroundColor: colors.buttonPrimaryText,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text(
-                    'บันทึก',
+                  // 🏷️ ช่องกรอกชื่อปฏิทิน
+                  Text(
+                    'ชื่อปฏิทิน',
                     style: TextStyle(
                       fontFamily: 'Prompt',
-                      fontSize: 16,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
                     ),
                   ),
-                ),
-              ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _titleController,
+                    autofocus: widget.item.title.isEmpty || widget.onDelete == null,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      hintText: 'กรุณาใส่ชื่อปฏิทินของคุณ',
+                      hintStyle: TextStyle(fontFamily: 'Prompt', color: colors.textHint, fontSize: 13),
+                      filled: true,
+                      fillColor: colors.surface,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: colors.border, width: 1),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: colors.border, width: 1),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: colors.primary, width: 1.5),
+                      ),
+                    ),
+                  ),
 
-              const SizedBox(height: 10),
-            ],
+                  const SizedBox(height: 14),
+
+                  // 📅 แถบสไลด์เลือกดีไซน์ปฏิทิน SVG
+                  EditCalendarStyleCarousel(
+                    selectedStyle: _selectedStyle,
+                    onStyleSelected: (style) => setState(() => _selectedStyle = style),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // 🎨 จานสีธีมปฏิทิน
+                  EditCalendarPalettePicker(
+                    selectedColor: _selectedColor,
+                    onColorSelected: (color) => setState(() => _selectedColor = color),
+                  ),
+
+                  const SizedBox(height: 14),
+
+                  // 💾 3. ปุ่มบันทึกด้านล่างสุดตามลำดับขั้นตอน UX (เลื่อนตามเนื้อหา ไม่ล็อกขอบล่าง)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: _handleSave,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colors.primary,
+                        foregroundColor: colors.buttonPrimaryText,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      child: const Text(
+                        'บันทึก',
+                        style: TextStyle(
+                          fontFamily: 'Prompt',
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
+      ),
     );
   }
 }

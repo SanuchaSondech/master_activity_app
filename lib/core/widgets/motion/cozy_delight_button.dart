@@ -115,18 +115,11 @@ class _CozyDelightButtonState extends State<CozyDelightButton>
               sparkleColor: colors.brassGold,
             ),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 color: btnBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: colors.woodDark, width: 1.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: colors.woodDark.withValues(alpha: 0.3),
-                    offset: const Offset(0, 2),
-                    blurRadius: 0,
-                  ),
-                ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

@@ -13,6 +13,7 @@ class EventDetailCardModal extends StatelessWidget {
   final ValueChanged<CalendarEvent>? onDeleteEvent;
   final List<CalendarShelfItem>? availableCalendars;
   final bool initialIsEditing;
+  final Rect? sourceRect;
 
   const EventDetailCardModal({
     super.key,
@@ -22,6 +23,7 @@ class EventDetailCardModal extends StatelessWidget {
     this.onDeleteEvent,
     this.availableCalendars,
     this.initialIsEditing = false,
+    this.sourceRect,
   });
 
   /// ฟังก์ชันเปิด Modal จากพิกัดการ์ดต้นทาง (Origin-Aware Morphing)
@@ -42,7 +44,8 @@ class EventDetailCardModal extends StatelessWidget {
       height: 50,
     );
     final originRect = sourceRect ?? fallbackRect;
-    final targetHeight = initialIsEditing ? 490.0 : 330.0;
+    final hasDesc = event.description != null && event.description!.trim().isNotEmpty;
+    final targetHeight = initialIsEditing ? 445.0 : (hasDesc ? 258.0 : 212.0);
 
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(
@@ -55,6 +58,7 @@ class EventDetailCardModal extends StatelessWidget {
           onDeleteEvent: onDeleteEvent,
           availableCalendars: availableCalendars,
           initialIsEditing: initialIsEditing,
+          sourceRect: originRect,
         ),
       ),
     );
@@ -69,6 +73,19 @@ class EventDetailCardModal extends StatelessWidget {
       onDeleteEvent: onDeleteEvent,
       availableCalendars: availableCalendars,
       initialIsEditing: initialIsEditing,
+      onSwitchToEdit: () {
+        Navigator.of(context).pop();
+        EventDetailCardModal.show(
+          context,
+          event: event,
+          onToggleComplete: onToggleComplete,
+          onUpdateEvent: onUpdateEvent,
+          onDeleteEvent: onDeleteEvent,
+          availableCalendars: availableCalendars,
+          initialIsEditing: true,
+          sourceRect: sourceRect,
+        );
+      },
     );
   }
 }

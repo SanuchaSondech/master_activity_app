@@ -1,0 +1,7 @@
+<svg viewBox="0 0 34 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- แผ่นฝาถังขยะแนวนอน (Horizontal Lid Plate) -->
+  <path d="M 2 6 L 32 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  
+  <!-- หูจับฝาถังขยะด้านบน (Top Lid Handle) -->
+  <path d="M 13.5 6 L 13.5 2.5 C 13.5 1.5 14.5 1 15.5 1 L 18.5 1 C 19.5 1 20.5 1.5 20.5 2.5 L 20.5 6" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
