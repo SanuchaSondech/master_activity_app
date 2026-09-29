@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../theme/base/app_theme_colors_extension.dart';
 
 /// Animated Trash Bin Icon with pivoting lid (-28 deg) and dust puff particles
 class AnimatedTrashBinIcon extends StatefulWidget {
@@ -83,8 +84,9 @@ class _AnimatedTrashBinIconState extends State<AnimatedTrashBinIcon>
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = Color(0xFFD32F2F);
-    const idleColor = Color(0xFFE57373);
+    final colors = context.colors;
+    final activeColor = colors.danger;
+    final idleColor = colors.danger.withValues(alpha: 0.6);
     final binColor = widget.isHovered ? activeColor : idleColor;
 
     return AnimatedBuilder(

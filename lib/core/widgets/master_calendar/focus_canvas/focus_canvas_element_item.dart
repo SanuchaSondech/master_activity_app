@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../models/focus_canvas_element_model.dart';
+import '../../../theme/base/app_theme_colors_extension.dart';
 import '../../../utils/app_assets.dart';
 
 /// 🧩 Component สำหรับเรนเดอร์ชิ้นส่วนแต่ละชิ้นบน Focus Canvas (Post-it, Pin, Sticker)
@@ -42,16 +43,18 @@ class FocusCanvasElementItem extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (element.type) {
       case FocusElementType.postit:
-        return _buildPostit();
+        return _buildPostit(context);
       case FocusElementType.pin:
-        return _buildPin();
+        return _buildPin(context);
       case FocusElementType.sticker:
-        return _buildSticker();
+        return _buildSticker(context);
     }
   }
 
   /// 📄 1. แผ่นโพสต์อิท
-  Widget _buildPostit() {
+  Widget _buildPostit(BuildContext context) {
+    final colors = context.colors;
+
     return GestureDetector(
       onTap: onTap,
       onLongPressStart: onLongPressStart,
@@ -73,17 +76,17 @@ class FocusCanvasElementItem extends StatelessWidget {
                 height: element.height,
                 padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
                 decoration: BoxDecoration(
-                  color: element.color ?? const Color(0xFFFEF9C3),
+                  color: element.color ?? colors.butterToast,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: isEditing
-                        ? const Color(0xFFE07A5F)
-                        : (isSelected ? const Color(0xFF3D405B) : const Color(0xFFE5DDD3)),
+                        ? colors.primary
+                        : (isSelected ? colors.woodDark : colors.border),
                     width: (isEditing || isSelected) ? 1.8 : 1.0,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: isDragging ? Colors.black.withValues(alpha: 0.28) : const Color(0x14000000),
+                      color: isDragging ? Colors.black.withValues(alpha: 0.28) : colors.woodDark.withValues(alpha: 0.1),
                       blurRadius: isDragging ? 16 : 5,
                       offset: isDragging ? const Offset(0, 12) : const Offset(1, 2),
                     ),
@@ -98,7 +101,7 @@ class FocusCanvasElementItem extends StatelessWidget {
                       style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: (element.width * 0.085).clamp(13.0, 16.5),
-                        color: const Color(0xFF3D405B),
+                        color: colors.woodDark,
                         height: 1.35,
                       ),
                       decoration: InputDecoration(
@@ -109,7 +112,7 @@ class FocusCanvasElementItem extends StatelessWidget {
                         hintStyle: TextStyle(
                           fontFamily: 'Prompt',
                           fontSize: (element.width * 0.085).clamp(13.0, 16.5),
-                          color: const Color(0xFF9E9E9E),
+                          color: colors.textMuted,
                           height: 1.35,
                         ),
                       ),
@@ -125,8 +128,8 @@ class FocusCanvasElementItem extends StatelessWidget {
                           fontFamily: 'Prompt',
                           fontSize: (element.width * 0.085).clamp(13.0, 16.5),
                           color: (element.content != null && element.content!.trim().isNotEmpty)
-                              ? const Color(0xFF3D405B)
-                              : const Color(0xFF9E9E9E),
+                              ? colors.woodDark
+                              : colors.textMuted,
                           height: 1.35,
                         ),
                         overflow: TextOverflow.fade,
@@ -149,14 +152,14 @@ class FocusCanvasElementItem extends StatelessWidget {
                   child: Container(
                     width: 20,
                     height: 20,
-                    decoration: const BoxDecoration(
-                      color: Color(0x33000000),
-                      borderRadius: BorderRadius.only(
+                    decoration: BoxDecoration(
+                      color: colors.woodDark.withValues(alpha: 0.2),
+                      borderRadius: const BorderRadius.only(
                         topLeft: Radius.circular(6),
                         bottomRight: Radius.circular(10),
                       ),
                     ),
-                    child: const Icon(Icons.filter_list_rounded, size: 12, color: Color(0xFF3D405B)),
+                    child: Icon(Icons.filter_list_rounded, size: 12, color: colors.woodDark),
                   ),
                 ),
               ),
@@ -168,7 +171,8 @@ class FocusCanvasElementItem extends StatelessWidget {
   }
 
   /// 📍 2. หมุดตกแต่ง
-  Widget _buildPin() {
+  Widget _buildPin(BuildContext context) {
+    final colors = context.colors;
     final iconOrAsset = element.iconOrAsset ?? AppAssets.pin.classic;
     final isSvg = iconOrAsset.endsWith('.svg');
 
@@ -190,8 +194,8 @@ class FocusCanvasElementItem extends StatelessWidget {
             height: element.height,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.18) : Colors.transparent,
-              border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
+              color: isSelected ? colors.primary.withValues(alpha: 0.18) : Colors.transparent,
+              border: isSelected ? Border.all(color: colors.primary, width: 1.5) : null,
               boxShadow: isDragging
                   ? [
                       BoxShadow(
@@ -222,7 +226,8 @@ class FocusCanvasElementItem extends StatelessWidget {
   }
 
   /// ✨ 3. สติ๊กเกอร์ตกแต่ง
-  Widget _buildSticker() {
+  Widget _buildSticker(BuildContext context) {
+    final colors = context.colors;
     final iconOrAsset = element.iconOrAsset ?? AppAssets.sticker.sparkle;
     final isSvg = iconOrAsset.endsWith('.svg');
 
@@ -244,8 +249,8 @@ class FocusCanvasElementItem extends StatelessWidget {
             height: element.height,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              color: isSelected ? const Color(0xFFE07A5F).withValues(alpha: 0.12) : Colors.transparent,
-              border: isSelected ? Border.all(color: const Color(0xFFE07A5F), width: 1.5) : null,
+              color: isSelected ? colors.primary.withValues(alpha: 0.12) : Colors.transparent,
+              border: isSelected ? Border.all(color: colors.primary, width: 1.5) : null,
               boxShadow: isDragging
                   ? [
                       BoxShadow(
@@ -288,14 +293,14 @@ class FocusCanvasElementItem extends StatelessWidget {
                     child: Container(
                       width: 22,
                       height: 22,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE07A5F),
+                      decoration: BoxDecoration(
+                        color: colors.primary,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Color(0x33000000),
+                            color: colors.woodDark.withValues(alpha: 0.2),
                             blurRadius: 3,
-                            offset: Offset(0, 1),
+                            offset: const Offset(0, 1),
                           ),
                         ],
                       ),

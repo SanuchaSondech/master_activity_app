@@ -169,10 +169,12 @@ class _CozyDelightButtonState extends State<CozyDelightButton>
 class SparkleBurstPainter extends CustomPainter {
   final double progress;
   final Color sparkleColor;
+  final Offset? centerOffset;
 
   SparkleBurstPainter({
     required this.progress,
     required this.sparkleColor,
+    this.centerOffset,
   });
 
   @override
@@ -183,7 +185,7 @@ class SparkleBurstPainter extends CustomPainter {
       ..color = sparkleColor.withValues(alpha: (1.0 - progress).clamp(0.0, 1.0))
       ..style = PaintingStyle.fill;
 
-    final center = Offset(22, size.height / 2);
+    final center = centerOffset ?? Offset(size.width * 0.25, size.height / 2);
     final maxDistance = 28.0;
     final currentDistance = progress * maxDistance;
     final starSize = (1.0 - progress) * 4.5;
