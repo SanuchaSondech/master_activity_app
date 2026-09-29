@@ -33,19 +33,37 @@ class EventDetailDisplay extends StatelessWidget {
       children: [
         // 🏷️ 1. หัวข้อกิจกรรม + ปุ่มปิด [X]
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: selectedColor.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: (event.icon != null &&
+                        event.icon!.isNotEmpty &&
+                        event.icon != '🗓️' &&
+                        event.icon != '📅')
+                    ? Text(event.icon!, style: const TextStyle(fontSize: 15))
+                    : Icon(Icons.event_note_rounded, size: 16, color: selectedColor),
+              ),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Text(
-                '${event.icon != null && event.icon!.isNotEmpty ? '${event.icon} ' : ''}${event.title}',
+                event.title,
                 style: TextStyle(
                   fontFamily: 'Prompt',
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: isCompleted ? colors.textSecondary : colors.textPrimary,
                   decoration: isCompleted ? TextDecoration.lineThrough : null,
-                  height: 1.3,
                 ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             IconButton(
@@ -83,7 +101,11 @@ class EventDetailDisplay extends StatelessWidget {
                   ),
                   const SizedBox(width: 5),
                   Text(
-                    event.calendarName,
+                    event.calendarName
+                        .replaceAll('🗓️', '')
+                        .replaceAll('📅', '')
+                        .replaceAll('📖', '')
+                        .trim(),
                     style: TextStyle(
                       fontFamily: 'Prompt',
                       fontSize: 11,
@@ -194,62 +216,71 @@ class EventDetailDisplay extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: OutlinedButton.icon(
-                onPressed: onEditPressed,
-                icon: Icon(Icons.edit_outlined, size: 15, color: colors.textPrimary),
-                label: Text(
-                  'แก้ไข',
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: colors.textPrimary,
+              child: SizedBox(
+                height: 38,
+                child: OutlinedButton.icon(
+                  onPressed: onEditPressed,
+                  icon: Icon(Icons.edit_outlined, size: 15, color: colors.textPrimary),
+                  label: Text(
+                    'แก้ไข',
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: colors.textPrimary,
+                    ),
                   ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  backgroundColor: colors.surface,
-                  side: BorderSide(color: colors.border),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 0),
+                    backgroundColor: colors.surface,
+                    side: BorderSide(color: colors.border),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 8),
             if (isCompleted)
               Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: onToggleComplete,
-                  icon: const Icon(
-                    Icons.undo_rounded,
-                    size: 16,
-                    color: Colors.white,
-                  ),
-                  label: const Text(
-                    'Undo',
-                    style: TextStyle(
-                      fontFamily: 'Prompt',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
+                child: SizedBox(
+                  height: 38,
+                  child: ElevatedButton.icon(
+                    onPressed: onToggleComplete,
+                    icon: const Icon(
+                      Icons.undo_rounded,
+                      size: 16,
                       color: Colors.white,
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.textSecondary,
-                    padding: const EdgeInsets.symmetric(vertical: 9),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    label: const Text(
+                      'Undo',
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colors.textSecondary,
+                      padding: const EdgeInsets.symmetric(vertical: 0),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
                   ),
                 ),
               )
             else
               Expanded(
-                child: CozyDelightButton(
-                  label: 'Done',
-                  icon: Icons.check_circle_outline_rounded,
-                  backgroundColor: colors.success,
-                  onAction: () async {
-                    onToggleComplete();
-                  },
+                child: SizedBox(
+                  height: 38,
+                  child: CozyDelightButton(
+                    label: 'Done',
+                    icon: Icons.check_circle_outline_rounded,
+                    backgroundColor: colors.success,
+                    onAction: () async {
+                      onToggleComplete();
+                    },
+                  ),
                 ),
               ),
           ],

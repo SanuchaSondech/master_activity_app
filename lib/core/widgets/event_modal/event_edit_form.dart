@@ -62,7 +62,8 @@ class _EventEditFormState extends State<EventEditForm> {
     _titleController = TextEditingController(text: widget.event.title);
     _descriptionController = TextEditingController(text: widget.event.description ?? '');
     _selectedColor = widget.event.color;
-    _selectedIcon = widget.event.icon;
+    final rawIcon = widget.event.icon;
+    _selectedIcon = (rawIcon == '🗓️' || rawIcon == '📅') ? null : rawIcon;
     _selectedCategory = widget.event.category;
     _eventDate = widget.event.date;
     _isAllDay = widget.event.isAllDay;
@@ -174,7 +175,10 @@ class _EventEditFormState extends State<EventEditForm> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
-                    child: _selectedIcon != null
+                    child: (_selectedIcon != null &&
+                            _selectedIcon!.isNotEmpty &&
+                            _selectedIcon != '🗓️' &&
+                            _selectedIcon != '📅')
                         ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
                         : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
                   ),
@@ -302,8 +306,17 @@ class _EventEditFormState extends State<EventEditForm> {
             ),
             CozyOptionalChip(
               icon: Icons.insert_emoticon_rounded,
-              label: _selectedIcon ?? 'ไอคอน',
-              isActive: _showIconPicker,
+              label: (_selectedIcon != null &&
+                      _selectedIcon!.isNotEmpty &&
+                      _selectedIcon != '🗓️' &&
+                      _selectedIcon != '📅')
+                  ? _selectedIcon!
+                  : 'ไอคอน',
+              isActive: _showIconPicker ||
+                  (_selectedIcon != null &&
+                      _selectedIcon!.isNotEmpty &&
+                      _selectedIcon != '🗓️' &&
+                      _selectedIcon != '📅'),
               primaryColor: _selectedColor,
               onTap: () {
                 _clearError();

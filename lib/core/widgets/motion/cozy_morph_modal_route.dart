@@ -55,7 +55,7 @@ class CozyMorphModalRoute<T> extends PageRoute<T> {
     final availableHeight = screenSize.height - viewInsets.bottom;
 
     final defaultHeight = (availableHeight * 0.72).clamp(360.0, 560.0);
-    final calculatedHeight = (targetHeight ?? defaultHeight).clamp(240.0, availableHeight - 32.0);
+    final calculatedHeight = (targetHeight ?? defaultHeight).clamp(170.0, availableHeight - 32.0);
     final calculatedWidth = (screenSize.width * 0.90).clamp(320.0, 420.0);
 
     // Calculate safe top offset with keyboard awareness

@@ -46,7 +46,12 @@ class CalendarBookSelector extends StatelessWidget {
               final book = books[index];
               final isSelected = (selectedIndex == index);
               final Color bColor = book['color'] as Color? ?? colors.primary;
-              final String title = book['title'] as String? ?? 'ปฏิทิน';
+              final String rawTitle = book['title'] as String? ?? 'ปฏิทิน';
+              final String title = rawTitle
+                  .replaceAll('🗓️', '')
+                  .replaceAll('📅', '')
+                  .replaceAll('📖', '')
+                  .trim();
 
               return GestureDetector(
                 onTap: () => onBookSelected(index),

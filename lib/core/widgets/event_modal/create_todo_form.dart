@@ -44,7 +44,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
 
   int _selectedBookIndex = 0;
   Color _selectedColor = const Color(0xFFE07A5F);
-  String? _selectedIcon = '🗓️';
+  String? _selectedIcon;
   String? _selectedCategory;
 
   // 🔽 สถานะเปิด/ปิด ส่วนทางเลือก (Progressive Disclosure)
@@ -63,30 +63,35 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
     _descriptionController = TextEditingController();
     _selectedDate = widget.initialDate;
 
-    // เตรียมรายการหมวดหมู่ปฏิทินจากเล่มที่ผู้ใช้สร้าง
+    // เตรียมรายการหมวดหมู่ปฏิทินจากเล่มที่ผู้ใช้สร้าง (ทำความสะอาดชื่อ ไม่ให้มีอิโมจิปฏิทินปน)
     if (widget.availableCalendars != null && widget.availableCalendars!.isNotEmpty) {
       _calendarBooks = widget.availableCalendars!.map((cal) {
+        final cleanTitle = cal.title
+            .replaceAll('🗓️', '')
+            .replaceAll('📅', '')
+            .replaceAll('📖', '')
+            .trim();
         return {
           'id': cal.id ?? const Uuid().v4(),
-          'title': cal.title,
+          'title': cleanTitle.isNotEmpty ? cleanTitle : 'ปฏิทินทั่วไป',
           'color': cal.headerColor ?? const Color(0xFFE07A5F),
-          'defaultIcon': '🗓️',
+          'defaultIcon': null,
         };
       }).toList();
     } else {
       _calendarBooks = [
         {
           'id': const Uuid().v4(),
-          'title': 'ปฏิทินทั่วไป 🗓️',
+          'title': 'ปฏิทินทั่วไป',
           'color': const Color(0xFFE07A5F),
-          'defaultIcon': '🗓️',
+          'defaultIcon': null,
         },
       ];
     }
 
     // Auto-inherit สีและไอคอนจากหมวดหมู่แรก
     _selectedColor = _calendarBooks[0]['color'] as Color;
-    _selectedIcon = _calendarBooks[0]['defaultIcon'] as String;
+    _selectedIcon = _calendarBooks[0]['defaultIcon'] as String?;
 
     // เคลียร์ข้อความแจ้งเตือนทันทีเมื่อผู้ใช้เริ่มพิมพ์
     _titleController.addListener(_clearError);
@@ -116,7 +121,9 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
       _selectedBookIndex = index;
       final book = _calendarBooks[index];
       _selectedColor = book['color'] as Color;
-      _selectedIcon = book['defaultIcon'] as String;
+      if (_selectedIcon == null || _selectedIcon == '🗓️' || _selectedIcon == '📅') {
+        _selectedIcon = book['defaultIcon'] as String?;
+      }
     });
   }
 
@@ -176,7 +183,10 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Center(
-                      child: _selectedIcon != null
+                      child: (_selectedIcon != null &&
+                              _selectedIcon!.isNotEmpty &&
+                              _selectedIcon != '🗓️' &&
+                              _selectedIcon != '📅')
                           ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
                           : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
                     ),
@@ -284,8 +294,17 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       ),
                       CozyOptionalChip(
                         icon: Icons.insert_emoticon_rounded,
-                        label: _selectedIcon ?? 'ไอคอน',
-                        isActive: _showIconPicker,
+                        label: (_selectedIcon != null &&
+                                _selectedIcon!.isNotEmpty &&
+                                _selectedIcon != '🗓️' &&
+                                _selectedIcon != '📅')
+                            ? _selectedIcon!
+                            : 'ไอคอน',
+                        isActive: _showIconPicker ||
+                            (_selectedIcon != null &&
+                                _selectedIcon!.isNotEmpty &&
+                                _selectedIcon != '🗓️' &&
+                                _selectedIcon != '📅'),
                         primaryColor: _selectedColor,
                         onTap: () {
                           _clearError();

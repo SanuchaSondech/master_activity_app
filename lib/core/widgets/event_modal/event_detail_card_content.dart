@@ -18,6 +18,7 @@ class EventDetailCardContent extends StatefulWidget {
   final ValueChanged<CalendarEvent>? onDeleteEvent;
   final List<CalendarShelfItem>? availableCalendars;
   final bool initialIsEditing;
+  final VoidCallback? onSwitchToEdit;
 
   const EventDetailCardContent({
     super.key,
@@ -27,6 +28,7 @@ class EventDetailCardContent extends StatefulWidget {
     this.onDeleteEvent,
     this.availableCalendars,
     this.initialIsEditing = false,
+    this.onSwitchToEdit,
   });
 
   @override
@@ -50,22 +52,30 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
   void _setupCalendarBooks() {
     if (widget.availableCalendars != null && widget.availableCalendars!.isNotEmpty) {
       _calendarBooks = widget.availableCalendars!.map((cal) {
+        final cleanTitle = cal.title
+            .replaceAll('🗓️', '')
+            .replaceAll('📅', '')
+            .replaceAll('📖', '')
+            .trim();
         return {
           'id': cal.id ?? const Uuid().v4(),
-          'title': cal.title,
+          'title': cleanTitle.isNotEmpty ? cleanTitle : 'ปฏิทินทั่วไป',
           'color': cal.headerColor ?? const Color(0xFFE07A5F),
-          'defaultIcon': '🗓️',
+          'defaultIcon': null,
         };
       }).toList();
     } else {
+      final cleanName = _currentEvent.calendarName
+          .replaceAll('🗓️', '')
+          .replaceAll('📅', '')
+          .replaceAll('📖', '')
+          .trim();
       _calendarBooks = [
         {
           'id': _currentEvent.calendarId,
-          'title': _currentEvent.calendarName.isNotEmpty
-              ? _currentEvent.calendarName
-              : 'ปฏิทินทั่วไป 🗓️',
+          'title': cleanName.isNotEmpty ? cleanName : 'ปฏิทินทั่วไป',
           'color': _currentEvent.color,
-          'defaultIcon': '🗓️',
+          'defaultIcon': null,
         },
       ];
     }
@@ -74,13 +84,16 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
     if (foundIndex != -1) {
       _selectedBookIndex = foundIndex;
     } else {
+      final cleanName = _currentEvent.calendarName
+          .replaceAll('🗓️', '')
+          .replaceAll('📅', '')
+          .replaceAll('📖', '')
+          .trim();
       _calendarBooks.insert(0, {
         'id': _currentEvent.calendarId,
-        'title': _currentEvent.calendarName.isNotEmpty
-            ? _currentEvent.calendarName
-            : 'ปฏิทินปัจจุบัน',
+        'title': cleanName.isNotEmpty ? cleanName : 'ปฏิทินปัจจุบัน',
         'color': _currentEvent.color,
-        'defaultIcon': '🗓️',
+        'defaultIcon': null,
       });
       _selectedBookIndex = 0;
     }
@@ -160,7 +173,7 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
             )
           : EventDetailDisplay(
               event: _currentEvent,
-              onEditPressed: () => setState(() => _isEditing = true),
+              onEditPressed: widget.onSwitchToEdit ?? () => setState(() => _isEditing = true),
               onToggleComplete: _handleToggleStatus,
               onClose: () => Navigator.pop(context),
             ),
