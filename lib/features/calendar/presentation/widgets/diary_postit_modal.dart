@@ -3,8 +3,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
+import '../../../../core/widgets/motion/motion.dart';
 
-/// 📖 Modal แสดงโพสต์อิท (Post-it) และไดอารี่บันทึกเรื่องราว (Diary Note) ประจำวัน
+/// Modal แสดงโพสต์อิท (Post-it) และไดอารี่บันทึกเรื่องราว (Diary Note) ประจำวัน
 class DiaryPostitModal extends StatelessWidget {
   final DateTime date;
 
@@ -13,13 +14,26 @@ class DiaryPostitModal extends StatelessWidget {
     required this.date,
   });
 
-  /// 🚀 ฟังก์ชันเปิด Modal โพสต์อิทและไดอารี่
-  static Future<void> show(BuildContext context, {required DateTime date}) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => DiaryPostitModal(date: date),
+  /// ฟังก์ชันเปิด Modal โพสต์อิทและไดอารี่จากจุดกดจริง (Origin-Aware Morphing)
+  static Future<void> show(
+    BuildContext context, {
+    required DateTime date,
+    Rect? sourceRect,
+  }) {
+    final screenSize = MediaQuery.of(context).size;
+    final fallbackRect = Rect.fromCenter(
+      center: Offset(screenSize.width / 2, screenSize.height / 2),
+      width: 120,
+      height: 120,
+    );
+    final originRect = sourceRect ?? fallbackRect;
+
+    return Navigator.of(context).push(
+      CozyMorphModalRoute<void>(
+        sourceRect: originRect,
+        targetHeight: 380.0,
+        builder: (ctx) => DiaryPostitModal(date: date),
+      ),
     );
   }
 
@@ -32,15 +46,15 @@ class DiaryPostitModal extends StatelessWidget {
     final String formattedDate = 'วัน$thaiDayNameที่ ${date.day} $thaiMonth $thaiYear';
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.78,
       decoration: BoxDecoration(
         color: colors.background,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: colors.border, width: 1.5),
         boxShadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 16,
-            offset: Offset(0, -4),
+            offset: Offset(0, 4),
           ),
         ],
       ),

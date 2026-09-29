@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/widgets/event_modal/event_modal.dart';
 import '../../../../core/models/calendar_shelf_item_model.dart';
+import '../../../../core/widgets/motion/motion.dart';
 
-/// 🗂️ Modal แสดงการ์ดรายละเอียดกิจกรรม (Feature Launcher)
+/// Modal แสดงการ์ดรายละเอียดกิจกรรม (Feature Launcher)
 /// ทำหน้าที่เป็น Simple Launcher สำหรับเปิด `EventDetailCardContent` จาก `core/widgets/event_modal/`
 class EventDetailCardModal extends StatelessWidget {
   final CalendarEvent event;
@@ -23,7 +24,7 @@ class EventDetailCardModal extends StatelessWidget {
     this.initialIsEditing = false,
   });
 
-  /// 🚀 ฟังก์ชันเปิด Modal จากกึ่งกลางหน้าจอ
+  /// ฟังก์ชันเปิด Modal จากพิกัดการ์ดต้นทาง (Origin-Aware Morphing)
   static Future<void> show(
     BuildContext context, {
     required CalendarEvent event,
@@ -32,28 +33,30 @@ class EventDetailCardModal extends StatelessWidget {
     ValueChanged<CalendarEvent>? onDeleteEvent,
     List<CalendarShelfItem>? availableCalendars,
     bool initialIsEditing = false,
+    Rect? sourceRect,
   }) {
-    return showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Dismiss',
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 250),
-      pageBuilder: (context, anim1, anim2) => EventDetailCardModal(
-        event: event,
-        onToggleComplete: onToggleComplete,
-        onUpdateEvent: onUpdateEvent,
-        onDeleteEvent: onDeleteEvent,
-        availableCalendars: availableCalendars,
-        initialIsEditing: initialIsEditing,
+    final screenSize = MediaQuery.of(context).size;
+    final fallbackRect = Rect.fromCenter(
+      center: Offset(screenSize.width / 2, screenSize.height / 2),
+      width: 100,
+      height: 50,
+    );
+    final originRect = sourceRect ?? fallbackRect;
+    final targetHeight = initialIsEditing ? 490.0 : 330.0;
+
+    return Navigator.of(context).push(
+      CozyMorphModalRoute<void>(
+        sourceRect: originRect,
+        targetHeight: targetHeight,
+        builder: (ctx) => EventDetailCardModal(
+          event: event,
+          onToggleComplete: onToggleComplete,
+          onUpdateEvent: onUpdateEvent,
+          onDeleteEvent: onDeleteEvent,
+          availableCalendars: availableCalendars,
+          initialIsEditing: initialIsEditing,
+        ),
       ),
-      transitionBuilder: (context, anim1, anim2, child) {
-        final curved = CurvedAnimation(parent: anim1, curve: Curves.easeOutBack);
-        return ScaleTransition(
-          scale: curved,
-          child: FadeTransition(opacity: anim1, child: child),
-        );
-      },
     );
   }
 

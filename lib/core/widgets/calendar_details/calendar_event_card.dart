@@ -11,7 +11,7 @@ class CalendarEventCard extends StatelessWidget {
   final ValueChanged<CalendarEvent> onUpdateEvent;
   final VoidCallback? onDeleteEvent;
   final List<CalendarShelfItem>? availableCalendars;
-  final void Function(BuildContext context, CalendarEvent event)? onTapCard;
+  final void Function(BuildContext context, CalendarEvent event, [Rect? sourceRect])? onTapCard;
 
   const CalendarEventCard({
     super.key,
@@ -26,15 +26,25 @@ class CalendarEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTapCard?.call(context, event);
-      },
-      onLongPress: () {
-        HapticFeedback.mediumImpact();
-        onTapCard?.call(context, event);
-      },
+    return Builder(
+      builder: (itemContext) {
+        return GestureDetector(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            final renderBox = itemContext.findRenderObject() as RenderBox?;
+            final rect = renderBox != null
+                ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+                : null;
+            onTapCard?.call(itemContext, event, rect);
+          },
+          onLongPress: () {
+            HapticFeedback.mediumImpact();
+            final renderBox = itemContext.findRenderObject() as RenderBox?;
+            final rect = renderBox != null
+                ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+                : null;
+            onTapCard?.call(itemContext, event, rect);
+          },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(10),
@@ -178,6 +188,8 @@ class CalendarEventCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

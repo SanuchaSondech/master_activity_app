@@ -31,11 +31,17 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
   bool _isPasswordHidden = true;
   bool _isConfirmPasswordHidden = true;
   bool _isLoading = false;
+  bool _isFlyingEnvelope = false;
 
   late final AnimationController _idleAnimController;
+  late final AnimationController _flightAnimController;
   late final Animation<double> _catBreatheAnim;
   late final Animation<double> _smokePuffAnim;
   late final Animation<double> _lanternSwayAnim;
+
+  late final Animation<double> _envelopeFoldAnim;
+  late final Animation<Offset> _envelopeFlightOffsetAnim;
+  late final Animation<double> _envelopeFlightOpacityAnim;
 
   @override
   void initState() {
@@ -57,11 +63,42 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
     _lanternSwayAnim = Tween<double>(begin: -0.05, end: 0.05).animate(
       CurvedAnimation(parent: _idleAnimController, curve: Curves.easeInOutSine),
     );
+
+    // ✉️ Envelope Fold & Flight Animation (400ms, Curves.easeInOutBack)
+    _flightAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+
+    _envelopeFoldAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _flightAnimController,
+        curve: const Interval(0.0, 0.45, curve: Curves.easeInOut),
+      ),
+    );
+
+    _envelopeFlightOffsetAnim = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(320.0, -420.0),
+    ).animate(
+      CurvedAnimation(
+        parent: _flightAnimController,
+        curve: const Interval(0.35, 1.0, curve: Curves.easeInOutBack),
+      ),
+    );
+
+    _envelopeFlightOpacityAnim = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _flightAnimController,
+        curve: const Interval(0.7, 1.0, curve: Curves.easeIn),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _idleAnimController.dispose();
+    _flightAnimController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     _passwordFocus.dispose();
@@ -96,7 +133,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
   }
 
   Future<void> _handleSavePassword() async {
-    if (_isLoading) return;
+    if (_isLoading || _isFlyingEnvelope) return;
     if (!_formKey.currentState!.validate()) {
       HapticFeedback.heavyImpact();
       return;
@@ -112,9 +149,15 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
     }
 
     HapticFeedback.mediumImpact();
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _isFlyingEnvelope = true;
+    });
 
     try {
+      // ✉️ Start envelope fold & fly animation
+      await _flightAnimController.forward();
+
       final authRepo = ref.read(authRepositoryProvider);
       final error = await authRepo.updatePassword(newPass);
 
@@ -124,11 +167,18 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
         _showCozyToast('ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว ยินดีต้อนรับกลับบ้าน 🎉');
       } else {
         _showCozyToast(error);
+        _flightAnimController.reverse();
       }
     } catch (e) {
       _showCozyToast('เกิดข้อผิดพลาด: $e');
+      _flightAnimController.reverse();
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _isFlyingEnvelope = false;
+        });
+      }
     }
   }
 
@@ -379,52 +429,110 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
 
                                     const SizedBox(height: 16),
 
-                                    // Save Button
-                                    ElevatedButton(
-                                      onPressed: _isLoading ? null : _handleSavePassword,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.woodWarm,
-                                        foregroundColor: AppColors.woodDark,
-                                        elevation: 3,
-                                        padding: const EdgeInsets.symmetric(vertical: 11),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(14),
-                                          side: const BorderSide(
-                                            color: AppColors.woodDark,
-                                            width: 2,
+                                    // ✉️ Flying Envelope / Save Button
+                                    AnimatedBuilder(
+                                      animation: _flightAnimController,
+                                      builder: (context, child) {
+                                        final fold = _envelopeFoldAnim.value;
+                                        final flightOffset = _envelopeFlightOffsetAnim.value;
+                                        final flightOpacity = _envelopeFlightOpacityAnim.value;
+                                        final isEnveloping = fold > 0.05;
+
+                                        return Transform.translate(
+                                          offset: flightOffset,
+                                          child: Transform.rotate(
+                                            angle: fold * 0.25,
+                                            child: Opacity(
+                                              opacity: flightOpacity,
+                                              child: isEnveloping
+                                                  ? Container(
+                                                      height: 46,
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors.butterToast,
+                                                        borderRadius: BorderRadius.circular(12),
+                                                        border: Border.all(
+                                                          color: AppColors.woodDark,
+                                                          width: 2,
+                                                        ),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: Color(0x33000000),
+                                                            blurRadius: 8,
+                                                            offset: Offset(0, 4),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                        children: [
+                                                          const FaIcon(
+                                                            FontAwesomeIcons.envelope,
+                                                            size: 18,
+                                                            color: AppColors.woodDark,
+                                                          ),
+                                                          const SizedBox(width: 8),
+                                                          Text(
+                                                            'ส่งจดหมาย...',
+                                                            style: GoogleFonts.prompt(
+                                                              fontSize: 13,
+                                                              fontWeight: FontWeight.bold,
+                                                              color: AppColors.woodDark,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    )
+                                                  : child,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: ElevatedButton(
+                                        onPressed: _isLoading ? null : _handleSavePassword,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.woodWarm,
+                                          foregroundColor: AppColors.woodDark,
+                                          elevation: 3,
+                                          padding: const EdgeInsets.symmetric(vertical: 11),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                            side: const BorderSide(
+                                              color: AppColors.woodDark,
+                                              width: 2,
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      child: _isLoading
-                                          ? const SizedBox(
-                                              width: 20,
-                                              height: 20,
-                                              child: CircularProgressIndicator(
-                                                strokeWidth: 2.5,
-                                                valueColor: AlwaysStoppedAnimation<Color>(
-                                                  AppColors.woodDark,
-                                                ),
-                                              ),
-                                            )
-                                          : Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                const FaIcon(
-                                                  FontAwesomeIcons.key,
-                                                  size: 14,
-                                                  color: AppColors.woodDark,
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Text(
-                                                  'บันทึกรหัสผ่านใหม่',
-                                                  style: GoogleFonts.prompt(
-                                                    fontSize: 13.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: AppColors.woodDark,
+                                        child: _isLoading
+                                            ? const SizedBox(
+                                                width: 20,
+                                                height: 20,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2.5,
+                                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                                    AppColors.woodDark,
                                                   ),
                                                 ),
-                                              ],
-                                            ),
+                                              )
+                                            : Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  const FaIcon(
+                                                    FontAwesomeIcons.key,
+                                                    size: 14,
+                                                    color: AppColors.woodDark,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    'บันทึกรหัสผ่านใหม่',
+                                                    style: GoogleFonts.prompt(
+                                                      fontSize: 13.5,
+                                                      fontWeight: FontWeight.w800,
+                                                      color: AppColors.woodDark,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                      ),
                                     ),
 
                                     const SizedBox(height: 8),

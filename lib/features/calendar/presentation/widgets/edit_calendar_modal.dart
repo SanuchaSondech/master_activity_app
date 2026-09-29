@@ -4,8 +4,9 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
+import '../../../../core/widgets/motion/motion.dart';
 
-/// 🎨 Modal สำหรับแก้ไขชื่อ เลือกสี เลือกรูปแบบดีไซน์ จัดลำดับ และลบปฏิทินบนหิ้ง (Edit/Delete Calendar Modal)
+/// Modal สำหรับแก้ไขชื่อ เลือกสี เลือกรูปแบบดีไซน์ จัดลำดับ และลบปฏิทินบนหิ้ง (Edit/Delete Calendar Modal)
 class EditCalendarModal extends StatefulWidget {
   final CalendarShelfItem item;
   final int index;
@@ -24,7 +25,7 @@ class EditCalendarModal extends StatefulWidget {
     this.onReorder,
   });
 
-  /// ฟังก์ชันเปิด Modal แก้ไข/สร้าง
+  /// ฟังก์ชันเปิด Modal แก้ไข/สร้าง จากจุดกดจริง (Origin-Aware Morphing)
   static Future<void> show(
     BuildContext context, {
     required CalendarShelfItem item,
@@ -33,18 +34,28 @@ class EditCalendarModal extends StatefulWidget {
     required Function(String newTitle, Color newColor, CalendarStyle newStyle) onSave,
     VoidCallback? onDelete,
     Future<void> Function(int oldIndex, int newIndex)? onReorder,
+    Rect? sourceRect,
   }) {
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => EditCalendarModal(
-        item: item,
-        index: index,
-        totalCount: totalCount,
-        onSave: onSave,
-        onDelete: onDelete,
-        onReorder: onReorder,
+    final screenSize = MediaQuery.of(context).size;
+    final fallbackRect = Rect.fromCenter(
+      center: Offset(screenSize.width / 2, screenSize.height * 0.35),
+      width: 100,
+      height: 120,
+    );
+    final originRect = sourceRect ?? fallbackRect;
+
+    return Navigator.of(context).push(
+      CozyMorphModalRoute<void>(
+        sourceRect: originRect,
+        targetHeight: 460.0,
+        builder: (ctx) => EditCalendarModal(
+          item: item,
+          index: index,
+          totalCount: totalCount,
+          onSave: onSave,
+          onDelete: onDelete,
+          onReorder: onReorder,
+        ),
       ),
     );
   }
@@ -163,23 +174,20 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
     final colors = context.colors;
     final bool isEditMode = widget.onDelete != null;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: colors.border, width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: colors.background,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black26,
-              blurRadius: 12,
-              offset: Offset(0, -3),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(20.0),
+      padding: const EdgeInsets.all(20.0),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -292,7 +300,6 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
             ],
           ),
         ),
-      ),
     );
   }
 }

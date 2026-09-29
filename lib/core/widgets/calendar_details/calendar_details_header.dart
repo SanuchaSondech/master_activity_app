@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class CalendarDetailsHeader extends StatelessWidget {
   final String formattedDate;
   final bool isToday;
-  final VoidCallback? onAddEvent;
+  final void Function([Rect? sourceRect])? onAddEvent;
   final VoidCallback? onToggleExpand;
   final bool isExpanded;
 
@@ -103,27 +103,39 @@ class CalendarDetailsHeader extends StatelessWidget {
         ],
 
         // ➕ ปุ่มเพิ่มกิจกรรม
-        ElevatedButton.icon(
-          onPressed: onAddEvent,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE07A5F),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            minimumSize: const Size(0, 32),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            elevation: 0,
-          ),
-          icon: const Icon(Icons.add_rounded, size: 16),
-          label: const Text(
-            'เพิ่ม',
-            style: TextStyle(
-              fontFamily: 'Prompt',
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        Builder(
+          builder: (btnContext) {
+            return ElevatedButton.icon(
+              onPressed: onAddEvent != null
+                  ? () {
+                      final renderBox = btnContext.findRenderObject() as RenderBox?;
+                      final rect = renderBox != null
+                          ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+                          : null;
+                      onAddEvent!(rect);
+                    }
+                  : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFE07A5F),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                minimumSize: const Size(0, 32),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                elevation: 0,
+              ),
+              icon: const Icon(Icons.add_rounded, size: 16),
+              label: const Text(
+                'เพิ่ม',
+                style: TextStyle(
+                  fontFamily: 'Prompt',
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            );
+          },
         ),
       ],
     );

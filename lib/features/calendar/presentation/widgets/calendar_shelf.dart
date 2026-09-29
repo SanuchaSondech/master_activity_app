@@ -57,7 +57,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
   }
 
   /// 🎨 จัดการการแตะค้างเพื่อเปิดหน้าต่างแก้ไขและลบ (Long Press to Edit / Delete)
-  void _handleLongPress(int index, List<CalendarShelfItem> calendars) {
+  void _handleLongPress(int index, List<CalendarShelfItem> calendars, [Rect? sourceRect]) {
     if (index >= 0 && index < calendars.length) {
       final currentItem = calendars[index];
       EditCalendarModal.show(
@@ -65,6 +65,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
         item: currentItem,
         index: index,
         totalCount: calendars.length,
+        sourceRect: sourceRect,
         onReorder: (oldIdx, newIdx) async {
           await ref.read(shelfCalendarsProvider.notifier).reorderCalendars(oldIdx, newIdx);
         },
@@ -111,7 +112,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
   }
 
   /// ➕ จัดการการกดปุ่มสร้างปฏิทินใหม่ (Create Calendar)
-  void _handleAddCalendar(List<CalendarShelfItem> calendars) {
+  void _handleAddCalendar(List<CalendarShelfItem> calendars, [Rect? sourceRect]) {
     if (calendars.length >= 3) {
       final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -143,6 +144,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
       item: newItem,
       index: newIndex,
       totalCount: calendars.length + 1,
+      sourceRect: sourceRect,
       onSave: (newTitle, newColor, newStyle) async {
         final created = CalendarShelfItem(
           style: newStyle,
@@ -208,8 +210,8 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                   items: calendars,
                   selectedIndices: selectedIndices,
                   onToggleIndex: (index) => _handleToggle(index, calendars),
-                  onLongPressIndex: (index) => _handleLongPress(index, calendars),
-                  onAddCalendar: () => _handleAddCalendar(calendars),
+                  onLongPressIndex: (index, [rect]) => _handleLongPress(index, calendars, rect),
+                  onAddCalendar: ([rect]) => _handleAddCalendar(calendars, rect),
                 );
               },
             ),

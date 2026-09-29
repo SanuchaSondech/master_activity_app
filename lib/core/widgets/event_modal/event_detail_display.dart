@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/calendar_event_model.dart';
 import '../../theme/base/app_theme_colors_extension.dart';
 import '../../utils/calendar_matrix_helper.dart';
+import '../motion/motion.dart';
 
 /// 👁️ โหมดแสดงรายละเอียดกิจกรรม (Viewing Mode Component)
 /// สกัดออกมาจาก EventDetailCardContent ตาม Phase 2 Task 2.1.1
@@ -214,31 +215,43 @@ class EventDetailDisplay extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: onToggleComplete,
-                icon: Icon(
-                  isCompleted ? Icons.undo_rounded : Icons.check_circle_outline_rounded,
-                  size: 16,
-                  color: Colors.white,
-                ),
-                label: Text(
-                  isCompleted ? 'Undo' : 'Done',
-                  style: const TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
+            if (isCompleted)
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: onToggleComplete,
+                  icon: const Icon(
+                    Icons.undo_rounded,
+                    size: 16,
                     color: Colors.white,
                   ),
+                  label: const Text(
+                    'Undo',
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.textSecondary,
+                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: isCompleted ? colors.textSecondary : colors.success,
-                  padding: const EdgeInsets.symmetric(vertical: 9),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              )
+            else
+              Expanded(
+                child: CozyDelightButton(
+                  label: 'Done',
+                  icon: Icons.check_circle_outline_rounded,
+                  backgroundColor: colors.success,
+                  onAction: () async {
+                    onToggleComplete();
+                  },
                 ),
               ),
-            ),
           ],
         ),
       ],

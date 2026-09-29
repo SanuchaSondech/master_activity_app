@@ -13,7 +13,7 @@ class CalendarShelfSlot extends StatefulWidget {
   final CalendarShelfItem item;
   final bool isSelected;
   final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
+  final void Function([Rect? sourceRect])? onLongPress;
 
   const CalendarShelfSlot({
     super.key,
@@ -39,7 +39,11 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
       onTap: widget.onTap,
       onLongPress: () {
         HapticFeedback.mediumImpact();
-        widget.onLongPress?.call();
+        final renderBox = context.findRenderObject() as RenderBox?;
+        final rect = renderBox != null
+            ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+            : null;
+        widget.onLongPress?.call(rect);
       },
       child: AnimatedScale(
         scale: _isPressed ? 0.94 : 1.0,
@@ -81,7 +85,7 @@ class _CalendarShelfSlotState extends State<CalendarShelfSlot> {
 
 /// ➕ Component ปุ่มไอคอนเล็ก ๆ รูปบวกสำหรับเพิ่มปฏิทินบนหิ้ง (Subtle Add Icon)
 class AddCalendarShelfSlot extends StatefulWidget {
-  final VoidCallback? onTap;
+  final void Function([Rect? sourceRect])? onTap;
 
   const AddCalendarShelfSlot({
     super.key,
@@ -103,7 +107,11 @@ class _AddCalendarShelfSlotState extends State<AddCalendarShelfSlot> {
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: () {
         HapticFeedback.lightImpact();
-        widget.onTap?.call();
+        final renderBox = context.findRenderObject() as RenderBox?;
+        final rect = renderBox != null
+            ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+            : null;
+        widget.onTap?.call(rect);
       },
       child: AnimatedScale(
         scale: _isPressed ? 0.90 : 1.0,
@@ -170,8 +178,8 @@ class ShelfCalendarRow extends StatelessWidget {
   final List<CalendarShelfItem> items;
   final Set<int> selectedIndices;
   final ValueChanged<int>? onToggleIndex;
-  final ValueChanged<int>? onLongPressIndex;
-  final VoidCallback? onAddCalendar;
+  final void Function(int index, [Rect? sourceRect])? onLongPressIndex;
+  final void Function([Rect? sourceRect])? onAddCalendar;
   final double spacing;
 
   const ShelfCalendarRow({
@@ -221,9 +229,9 @@ class ShelfCalendarRow extends StatelessWidget {
                     items[i].onTap?.call();
                     onToggleIndex?.call(i);
                   },
-                  onLongPress: () {
+                  onLongPress: ([sourceRect]) {
                     items[i].onLongPress?.call();
-                    onLongPressIndex?.call(i);
+                    onLongPressIndex?.call(i, sourceRect);
                   },
                 ),
               ],
@@ -247,8 +255,8 @@ class CoreCalendarShelf extends StatelessWidget {
   final List<CalendarShelfItem> items;           // ลิสต์ของปฏิทินที่ต้องการวางบนหิ้ง
   final Set<int> selectedIndices;                 // เซ็ตของ index ปฏิทินที่กำลังเลือกอยู่
   final ValueChanged<int>? onToggleIndex;         // Callback เมื่อกดคลิกที่ปฏิทิน
-  final ValueChanged<int>? onLongPressIndex;      // Callback เมื่อแตะค้างที่ปฏิทิน
-  final VoidCallback? onAddCalendar;              // Callback เมื่อกดปุ่ม [+] เพิ่มปฏิทิน
+  final void Function(int index, [Rect? sourceRect])? onLongPressIndex;      // Callback เมื่อแตะค้างที่ปฏิทิน
+  final void Function([Rect? sourceRect])? onAddCalendar;              // Callback เมื่อกดปุ่ม [+] เพิ่มปฏิทิน
   final double spacing;                           // ระยะห่างระหว่างปฏิทินแต่ละอัน
 
   const CoreCalendarShelf({

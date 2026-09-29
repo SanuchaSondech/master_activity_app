@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../theme/base/app_theme_colors_extension.dart';
 
 /// 📭 หน้าต้อนรับเมื่อกระดาน Focus ว่างเปล่า (Empty State)
 class FocusCanvasEmptyState extends StatelessWidget {
@@ -6,7 +7,9 @@ class FocusCanvasEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    final colors = context.colors;
+
+    return Center(
       child: IgnorePointer(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -14,25 +17,25 @@ class FocusCanvasEmptyState extends StatelessWidget {
             Icon(
               Icons.draw_outlined,
               size: 32,
-              color: Color(0xFFC4BBB0),
+              color: colors.textMuted.withValues(alpha: 0.5),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'กระดานโฟกัสว่างเปล่า',
               style: TextStyle(
                 fontFamily: 'Prompt',
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF7A756D),
+                color: colors.textSecondary,
               ),
             ),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
               'เลือกเครื่องเขียนจากถาดด้านล่างเพื่อตกแต่งกระดาน',
               style: TextStyle(
                 fontFamily: 'Prompt',
                 fontSize: 11,
-                color: Color(0xFFA69F94),
+                color: colors.textMuted,
               ),
               textAlign: TextAlign.center,
             ),

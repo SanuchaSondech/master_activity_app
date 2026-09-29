@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/utils/app_assets.dart';
 
+import '../../../../core/widgets/motion/auto_pause_animation_mixin.dart';
+
 /// 🪵 Custom AppBar สไตล์ Storybook / ขอนไม้ธรรมชาติ (Rustic Timber Log Beam)
 /// โหลดรูปภาพองค์ประกอบผ่าน SVG Assets ใน [AppAssets.appBar] เพื่อความสะอาดของโค้ด:
 /// - `AppAssets.appBar.woodGrain`
@@ -15,6 +16,7 @@ import '../../../../core/utils/app_assets.dart';
 /// - `AppAssets.appBar.sleepingCat`
 ///
 /// มีแอนิเมชันหายใจ (Nap Breathing) และ Micro-interactions ตอบสนองต่อการสัมผัส
+/// และประหยัดพลังงานด้วย AutoPauseAnimationMixin (พัก Ticker ทันทีเมื่อพับแอป)
 class RusticLogAppBar extends StatefulWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileTap;
   final String title;
@@ -32,8 +34,9 @@ class RusticLogAppBar extends StatefulWidget implements PreferredSizeWidget {
   State<RusticLogAppBar> createState() => _RusticLogAppBarState();
 }
 
-class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderStateMixin {
-  // 🐱 แอนิเมชันแมว: หายใจ (Idle Nap Breathing) & ดุ๊กดิ๊กเมื่อถูกแตะ (Purr Wiggle)
+class _RusticLogAppBarState extends State<RusticLogAppBar>
+    with TickerProviderStateMixin, WidgetsBindingObserver, AutoPauseAnimationMixin<RusticLogAppBar> {
+  // 🐱 แอนิเมชันแมว: หายใจ (Idle Nap Breathing, 3200ms) & ดุ๊กดิ๊กเมื่อถูกแตะ (Purr Wiggle)
   late final AnimationController _catBreatheController;
   late final Animation<double> _catBreatheAnimation;
 
@@ -41,7 +44,10 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
   late final Animation<double> _catWiggleAnimation;
   late final Animation<double> _catScalePopAnimation;
 
-  // 🌿 แอนิเมชันเถาไอวี่: สั่นไหวเมื่อถูกแตะ (Ivy Sway)
+  // 🌿 แอนิเมชันเถาไอวี่: สายลมพัดเอื่อยๆ (Ivy Breeze Loop, 4800ms) & สั่นไหวเมื่อถูกแตะ (Ivy Sway)
+  late final AnimationController _ivyBreezeController;
+  late final Animation<double> _ivyBreezeAnimation;
+
   late final AnimationController _ivyWiggleController;
   late final Animation<double> _ivyWiggleAnimation;
 
@@ -53,29 +59,27 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
   Timer? _catHeartTimer;
 
   @override
+  List<AnimationController> get ambientControllers => [
+        _catBreatheController,
+        _ivyBreezeController,
+      ];
+
+  @override
   void initState() {
     super.initState();
 
-    // 1. น้องแมวหายใจเบาๆ ตลอดเวลา (หลีกเลี่ยง repeat() ในโหมด flutter test เพื่อให้ pumpAndSettle ทำงานได้)
-    bool isTest = false;
-    assert(() {
-      try {
-        isTest = Platform.environment.containsKey('FLUTTER_TEST');
-      } catch (_) {}
-      return true;
-    }());
-
+    // 1. น้องแมวหายใจเบาๆ ตลอดเวลา (3200ms, Curves.easeInOutSine)
     _catBreatheController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2800),
+      duration: const Duration(milliseconds: 3200),
     );
 
-    if (!isTest) {
+    if (!isFlutterTest) {
       _catBreatheController.repeat(reverse: true);
     }
 
-    _catBreatheAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-      CurvedAnimation(parent: _catBreatheController, curve: Curves.easeInOut),
+    _catBreatheAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
+      CurvedAnimation(parent: _catBreatheController, curve: Curves.easeInOutSine),
     );
 
     // 2. น้องแมวโดนแตะแล้วดุ๊กดิ๊ก
@@ -93,7 +97,21 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
       TweenSequenceItem(tween: Tween(begin: 1.18, end: 1.0).chain(CurveTween(curve: Curves.elasticOut)), weight: 60),
     ]).animate(_catWiggleController);
 
-    // 3. เถาไอวี่สั่นไหว
+    // 3. กิ่งเถาไอวี่ไกวตามลมเอื่อยๆ (Ivy Breeze, 4800ms, -1.5° ถึง 1.5°)
+    _ivyBreezeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4800),
+    );
+
+    if (!isFlutterTest) {
+      _ivyBreezeController.repeat(reverse: true);
+    }
+
+    _ivyBreezeAnimation = Tween<double>(begin: -0.026, end: 0.026).animate( // ~ -1.5° to 1.5° rad
+      CurvedAnimation(parent: _ivyBreezeController, curve: Curves.easeInOutSine),
+    );
+
+    // 4. เถาไอวี่สั่นไหวเมื่อถูกแตะ
     _ivyWiggleController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -109,6 +127,7 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
     _catHeartTimer?.cancel();
     _catBreatheController.dispose();
     _catWiggleController.dispose();
+    _ivyBreezeController.dispose();
     _ivyWiggleController.dispose();
     super.dispose();
   }
@@ -271,28 +290,31 @@ class _RusticLogAppBarState extends State<RusticLogAppBar> with TickerProviderSt
                 ),
               ),
 
-              // 🌿 3. เถาไอวี่เกาะขอบคานซ้าย (Ivy Vine)
+              // 🌿 3. เถาไอวี่เกาะขอบคานซ้าย (Ivy Vine: Breeze loop & Tap wiggle, GPU Layer)
               Positioned(
                 left: -2,
                 top: topOffset - 8,
-                child: GestureDetector(
-                  key: const Key('ivy_vine_button'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _handleIvyTap,
-                  child: AnimatedBuilder(
-                    animation: _ivyWiggleAnimation,
-                    builder: (context, child) {
-                      final angle = math.sin(_ivyWiggleAnimation.value * math.pi * 3) * 0.15;
-                      return Transform.rotate(
-                        angle: angle,
-                        alignment: Alignment.topLeft,
-                        child: child,
-                      );
-                    },
-                    child: SvgPicture.asset(
-                      AppAssets.appBar.ivyBranch,
-                      width: 48,
-                      height: 52,
+                child: RepaintBoundary(
+                  child: GestureDetector(
+                    key: const Key('ivy_vine_button'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _handleIvyTap,
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([_ivyBreezeAnimation, _ivyWiggleAnimation]),
+                      builder: (context, child) {
+                        final tapWiggle = math.sin(_ivyWiggleAnimation.value * math.pi * 3) * 0.15;
+                        final breezeAngle = _ivyBreezeAnimation.value;
+                        return Transform.rotate(
+                          angle: breezeAngle + tapWiggle,
+                          alignment: Alignment.topLeft,
+                          child: child,
+                        );
+                      },
+                      child: SvgPicture.asset(
+                        AppAssets.appBar.ivyBranch,
+                        width: 48,
+                        height: 52,
+                      ),
                     ),
                   ),
                 ),

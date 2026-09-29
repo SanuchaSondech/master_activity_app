@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
 import 'painters/cottage_decor_painters.dart';
 
 /// 📝 Lego Component: Castle Auth Form
@@ -54,14 +53,17 @@ class CastleAuthForm extends StatefulWidget {
 class _CastleAuthFormState extends State<CastleAuthForm> {
   bool _isGooglePressed = false;
 
-  // 🎛️ Storybook Jelly Mode Switcher (Spring Bouncing Pill)
+  // 🎛️ Storybook Jelly Mode Switcher (Tactile Squash & Stretch Jelly Pill)
   Widget _buildJellySwitcher() {
+    const jellyCurve = Cubic(0.34, 1.56, 0.64, 1.0);
+    const jellyDuration = Duration(milliseconds: 350);
+
     return Container(
       height: 44,
       decoration: BoxDecoration(
         color: const Color(0xFFEFE4D6),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.woodDark, width: 2),
+        border: Border.all(color: widget.dark, width: 2),
         boxShadow: const [
           BoxShadow(
             color: Color(0x264A3E37),
@@ -73,10 +75,10 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
       padding: const EdgeInsets.all(3),
       child: Stack(
         children: [
-          // Spring Bouncing Pill
+          // Spring Bouncing Pill with Overshoot & Jelly Physics
           AnimatedAlign(
-            duration: const Duration(milliseconds: 420),
-            curve: Curves.easeOutBack,
+            duration: jellyDuration,
+            curve: jellyCurve,
             alignment: widget.isSignUp ? Alignment.centerRight : Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: 0.5,
@@ -85,7 +87,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.woodDark, width: 1.8),
+                  border: Border.all(color: widget.dark, width: 1.8),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x2E4A3E37),
@@ -111,7 +113,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                       style: GoogleFonts.prompt(
                         fontSize: 13,
                         fontWeight: widget.isSignUp ? FontWeight.w600 : FontWeight.w800,
-                        color: widget.isSignUp ? AppColors.woodMuted : AppColors.woodDark,
+                        color: widget.isSignUp ? widget.dark.withValues(alpha: 0.6) : widget.dark,
                       ),
                     ),
                   ),
@@ -127,7 +129,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                       style: GoogleFonts.prompt(
                         fontSize: 13,
                         fontWeight: widget.isSignUp ? FontWeight.w800 : FontWeight.w600,
-                        color: widget.isSignUp ? AppColors.woodDark : AppColors.woodMuted,
+                        color: widget.isSignUp ? widget.dark : widget.dark.withValues(alpha: 0.6),
                       ),
                     ),
                   ),
@@ -156,10 +158,10 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: AppColors.woodDark, width: 2),
+            border: Border.all(color: widget.dark, width: 2),
             boxShadow: [
               BoxShadow(
-                color: AppColors.woodDark,
+                color: widget.dark,
                 offset: Offset(0, _isGooglePressed ? 0.5 : 2.5),
                 blurRadius: 0,
               ),
@@ -182,7 +184,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                     style: GoogleFonts.prompt(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.woodDark,
+                      color: widget.dark,
                     ),
                   ),
                 ),
@@ -205,14 +207,14 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
       children: [
         Row(
           children: [
-            FaIcon(icon, size: 11, color: AppColors.woodDark),
+            FaIcon(icon, size: 11, color: widget.dark),
             const SizedBox(width: 5),
             Text(
               label,
               style: GoogleFonts.prompt(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: AppColors.woodDark,
+                color: widget.dark,
               ),
             ),
           ],
@@ -249,7 +251,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           style: GoogleFonts.prompt(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.woodDark,
+            color: widget.dark,
           ),
           decoration: InputDecoration(
             isDense: true,
@@ -278,7 +280,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
               },
             ),
             suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+            enabledBorder: _fieldBorder(widget.dark, 2.0),
             focusedBorder: _fieldBorder(widget.primary, 2.2),
             errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
             focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
@@ -309,12 +311,12 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                       ? Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const SizedBox(
+                            SizedBox(
                               width: 10,
                               height: 10,
                               child: CircularProgressIndicator(
                                 strokeWidth: 1.8,
-                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.woodDark),
+                                valueColor: AlwaysStoppedAnimation<Color>(widget.dark),
                               ),
                             ),
                             const SizedBox(width: 5),
@@ -323,7 +325,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                               style: GoogleFonts.prompt(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.woodDark,
+                                color: widget.dark,
                               ),
                             ),
                           ],
@@ -350,7 +352,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           style: GoogleFonts.prompt(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: AppColors.woodDark,
+            color: widget.dark,
           ),
           decoration: InputDecoration(
             isDense: true,
@@ -377,7 +379,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
               onPressed: widget.onTogglePasswordEye,
             ),
             suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-            enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+            enabledBorder: _fieldBorder(widget.dark, 2.0),
             focusedBorder: _fieldBorder(widget.primary, 2.2),
             errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
             focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
@@ -406,7 +408,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
             style: GoogleFonts.fredoka(
               fontSize: 23,
               fontWeight: FontWeight.w700,
-              color: AppColors.woodDark,
+              color: widget.dark,
               letterSpacing: 0.3,
             ),
           ),

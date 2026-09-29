@@ -19,6 +19,7 @@ class CastleAuthLayout extends StatelessWidget {
   final int prevCatState;
   final Animation<double> catBreatheAnim;
   final Animation<double> catJumpAnim;
+  final Animation<double>? catTailAnim;
   final AnimationController blinkAnim;
   final Animation<double> pawTransitionAnim;
   final VoidCallback onCatTapped;
@@ -49,6 +50,7 @@ class CastleAuthLayout extends StatelessWidget {
     required this.prevCatState,
     required this.catBreatheAnim,
     required this.catJumpAnim,
+    this.catTailAnim,
     required this.blinkAnim,
     required this.pawTransitionAnim,
     required this.onCatTapped,
@@ -92,6 +94,7 @@ class CastleAuthLayout extends StatelessWidget {
               blinkAnim: blinkAnim,
               pawTransitionAnim: pawTransitionAnim,
               jumpAnim: catJumpAnim,
+              tailAnim: catTailAnim,
               onCatTapped: onCatTapped,
             ),
           ),
