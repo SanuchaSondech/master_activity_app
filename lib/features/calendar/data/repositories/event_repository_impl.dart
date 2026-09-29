@@ -36,10 +36,17 @@ class EventRepositoryImpl implements EventRepository {
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
+  String _monthKey(DateTime month) =>
+      '${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}';
+
+  // 🛡️ บันทึกเดือนที่ซิงค์จากเซิร์ฟเวอร์เรียบร้อยแล้วในเซสชันนี้ (ดึงเดือนละครั้ง ไม่ยิงซ้ำ)
+  final Set<String> _syncedMonths = {};
+
   String? get _currentUserId => _remote.currentUserId;
 
   void clearAllCache() {
     _eventsMemoryCache.clear();
+    _syncedMonths.clear();
   }
 
   void removeEventsForCalendar(String calendarId) {
@@ -48,6 +55,52 @@ class EventRepositoryImpl implements EventRepository {
     }
   }
 
+  /// 🚀 โหลดข้อมูลกิจกรรมทั้งเดือน:
+  /// 1. อ่านจาก SQLite ลง Memory Cache ทันที (0-1ms) ทำให้หน้าปฏิทินเรนเดอร์ได้ทันที
+  /// 2. หากมีเน็ตและยังไม่เคยซิงค์เดือนนี้ในเซสชันปัจจุบัน จะดึงจาก Server 1 ครั้งใน Background แล้วอัปเดตลงเครื่อง
+  @override
+  Future<void> loadEventsForMonth(DateTime month) async {
+    final uid = _currentUserId;
+    if (uid == null) return;
+
+    final prefix = _monthKey(month);
+
+    // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องลง Memory Cache ทันที
+    final localEvents = await _local.events.getEventsForMonth(month, userId: uid);
+    final Map<String, List<CalendarEvent>> grouped = {};
+    for (final event in localEvents) {
+      final key = _dateKey(event.date);
+      grouped.putIfAbsent(key, () => []).add(event);
+    }
+    _eventsMemoryCache.removeWhere((k, _) => k.startsWith(prefix));
+    _eventsMemoryCache.addAll(grouped);
+
+    // 2. [SERVER SYNC] ดึงจาก Supabase Cloud เฉพาะตอนเข้าแอป/เปิดเดือนใหม่ครั้งแรกของเซสชัน
+    final mKey = _monthKey(month);
+    final hasInternet = await _networkInfo.isConnected;
+    if (hasInternet && !_syncedMonths.contains(mKey)) {
+      try {
+        final serverEvents = await _remote.events.getEventsForMonth(month, userId: uid);
+        await _local.events.syncFromServer(serverEvents, userId: uid, forMonth: month);
+        _syncedMonths.add(mKey);
+
+        // รีเฟรชข้อมูลจาก SQLite เข้า Memory Cache อีกครั้งหลังซิงค์เสร็จ
+        final updatedLocal = await _local.events.getEventsForMonth(month, userId: uid);
+        final Map<String, List<CalendarEvent>> updatedGrouped = {};
+        for (final event in updatedLocal) {
+          final key = _dateKey(event.date);
+          updatedGrouped.putIfAbsent(key, () => []).add(event);
+        }
+        _eventsMemoryCache.removeWhere((k, _) => k.startsWith(prefix));
+        _eventsMemoryCache.addAll(updatedGrouped);
+      } catch (e) {
+        debugPrint('⚠️ ดึงกิจกรรมทั้งเดือนจาก Server ไม่สำเร็จ: $e');
+      }
+    }
+  }
+
+  /// ⚡ ดึงกิจกรรมเฉพาะวัน:
+  /// ทำงานแบบ Offline-First 100% จาก Memory / Local SQLite (0ms ไม่มี Loading Shimmer/Spinner และไม่ยิง Server ซ้ำซ้อน)
   @override
   Future<List<CalendarEvent>> getEventsForDate(DateTime date) async {
     final key = _dateKey(date);
@@ -57,24 +110,14 @@ class EventRepositoryImpl implements EventRepository {
       return _eventsMemoryCache[key] ?? [];
     }
 
-    // 1. [LOCAL FIRST]
-    final localEvents = await _local.events.getEventsForDate(date, userId: uid);
-    _eventsMemoryCache[key] = localEvents;
-
-    // 2. [SERVER SYNC]
-    final hasInternet = await _networkInfo.isConnected;
-    if (hasInternet) {
-      try {
-        final serverEvents = await _remote.events.getEventsForDate(date, userId: uid);
-        await _local.events.syncFromServer(serverEvents, userId: uid, forDate: date);
-        final reloaded = await _local.events.getEventsForDate(date, userId: uid);
-        _eventsMemoryCache[key] = reloaded;
-        return reloaded;
-      } catch (e) {
-        debugPrint('⚠️ ดึงกิจกรรมจาก Server ไม่สำเร็จ: $e');
-      }
+    // 1. [MEMORY CACHE 0ms]
+    if (_eventsMemoryCache.containsKey(key)) {
+      return _eventsMemoryCache[key]!;
     }
 
+    // 2. [LOCAL SQLITE FALLBACK]
+    final localEvents = await _local.events.getEventsForDate(date, userId: uid);
+    _eventsMemoryCache[key] = localEvents;
     return localEvents;
   }
 

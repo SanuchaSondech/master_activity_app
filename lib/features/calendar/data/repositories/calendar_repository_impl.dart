@@ -92,6 +92,10 @@ class CalendarRepositoryImpl implements CalendarRepository {
   @override
   Future<void> deleteEvent(CalendarEvent event) => _eventRepo.deleteEvent(event);
 
+  @override
+  Future<void> loadEventsForMonth(DateTime month) =>
+      _eventRepo.loadEventsForMonth(month);
+
   // ===========================================================================
   // 🪵 2. ShelfRepository Delegation
   // ===========================================================================

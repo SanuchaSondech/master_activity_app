@@ -28,6 +28,12 @@ class FocusRepositoryImpl implements FocusRepository {
               networkInfo: networkInfo,
             );
 
+  String _dateKey(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  // 🛡️ บันทึกวันที่ซิงค์ Focus Elements จากเซิร์ฟเวอร์แล้วในเซสชันนี้
+  final Set<String> _syncedDates = {};
+
   String? get _currentUserId => _remote.currentUserId;
 
   @override
@@ -38,19 +44,21 @@ class FocusRepositoryImpl implements FocusRepository {
       return FocusCanvasRepository.getElements(date);
     }
 
-    // 1. [LOCAL FIRST]
+    // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องทันที
     final localList = await _local.focus.getElementsByDate(date, userId: uid);
     if (localList.isNotEmpty) {
       // ignore: deprecated_member_use_from_same_package
       FocusCanvasRepository.saveElements(date, localList);
     }
 
-    // 2. [SERVER SYNC]
+    // 2. [SERVER SYNC] ดึงจาก Server เฉพาะวันแรกที่เปิดในเซสชันนี้ (ไม่ยิงซ้ำซ้อน)
+    final dKey = _dateKey(date);
     final hasInternet = await _networkInfo.isConnected;
-    if (hasInternet) {
+    if (hasInternet && !_syncedDates.contains(dKey)) {
       try {
         final serverList = await _remote.focus.getElementsByDate(date, userId: uid);
         await _local.focus.syncFromServer(serverList, userId: uid, forDate: date);
+        _syncedDates.add(dKey);
         // ignore: deprecated_member_use_from_same_package
         FocusCanvasRepository.saveElements(date, serverList);
         return serverList;

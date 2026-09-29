@@ -199,12 +199,23 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                   selectedIndices.removeWhere((i) => i >= calendars.length);
                 }
 
-                // แจ้งเตือน Parent Viewport (Filter) ให้ทราบการเปลี่ยนแปลงเสมอ
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) {
-                    _notifyActiveCalendars(calendars);
-                  }
-                });
+                // แจ้งเตือน Parent Viewport (Filter) เฉพาะเมื่อมีการเปลี่ยนแปลงจริงเท่านั้น (หลีกเลี่ยง PostFrameCallback ทุกเฟรม)
+                final bool titlesChanged = calendars.isEmpty
+                    ? _lastNotifiedTitles.isNotEmpty
+                    : _lastNotifiedTitles.length != selectedIndices.length ||
+                        !_lastNotifiedTitles.containsAll(
+                          selectedIndices
+                              .where((i) => i < calendars.length)
+                              .map((i) => calendars[i].title),
+                        );
+
+                if (titlesChanged) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      _notifyActiveCalendars(calendars);
+                    }
+                  });
+                }
 
                 return ShelfCalendarRow(
                   items: calendars,

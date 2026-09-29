@@ -271,10 +271,18 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                   padding: EdgeInsets.zero,
                   physics: const BouncingScrollPhysics(),
                   itemCount: displayed.length,
+                  findItemIndexCallback: (Key key) {
+                    if (key is ValueKey<String>) {
+                      final idx = displayed.indexWhere((e) => e.id == key.value);
+                      return idx == -1 ? null : idx;
+                    }
+                    return null;
+                  },
                   separatorBuilder: (context, index) => const SizedBox(height: 8),
                   itemBuilder: (context, index) {
                     final event = displayed[index];
                     return CalendarEventCard(
+                      key: ValueKey(event.id),
                       event: event,
                       index: index,
                       onToggleCompletion: () => _toggleEventCompletion(event),

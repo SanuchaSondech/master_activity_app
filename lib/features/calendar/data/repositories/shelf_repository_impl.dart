@@ -38,6 +38,9 @@ class ShelfRepositoryImpl implements ShelfRepository {
               networkInfo: networkInfo,
             );
 
+  // 🛡️ บันทึกว่าซิงค์หิ้งปฏิทินจากเซิร์ฟเวอร์แล้วในเซสชันนี้ (ดึงครั้งเดียวตอนเข้าแอป)
+  bool _hasSyncedShelf = false;
+
   String? get _currentUserId => _remote.currentUserId;
 
   @override
@@ -56,14 +59,15 @@ class ShelfRepositoryImpl implements ShelfRepository {
     // 2. ระบาย Outbox Queue ก่อนเพื่อไม่ให้ข้อมูลเก่าค้าง
     await _syncService.flushPendingSyncQueue(userId: uid);
 
-    // 3. [SERVER SYNC] ดึงข้อมูลจาก Supabase Cloud เฉพาะเมื่อมีเน็ต
+    // 3. [SERVER SYNC] ดึงข้อมูลจาก Supabase Cloud เฉพาะตอนเข้าแอปครั้งแรกของเซสชัน
     final hasInternet = await _networkInfo.isConnected;
-    if (hasInternet) {
+    if (hasInternet && !_hasSyncedShelf) {
       try {
         final serverCalendars = await _remote.shelf.getCalendars(userId: uid);
         await _local.shelf.syncFromServer(serverCalendars, userId: uid);
         final reloaded = await _local.shelf.getCalendars(userId: uid);
         _shelfMemoryCache = reloaded;
+        _hasSyncedShelf = true;
 
         // หาก server และ local ว่างเปล่าจริงๆ (เช่น ผู้ใช้ล้างข้อมูลใน Supabase DB จนหมด)
         if (serverCalendars.isEmpty && reloaded.isEmpty) {

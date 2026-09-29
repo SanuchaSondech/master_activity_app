@@ -57,6 +57,9 @@ class MockCalendarRepository implements CalendarRepository {
   List<CalendarEvent> getEventsForDateSync(DateTime date) => [];
 
   @override
+  Future<void> loadEventsForMonth(DateTime month) async {}
+
+  @override
   Future<void> deleteFocusElement(String elementId) async {}
 
   @override

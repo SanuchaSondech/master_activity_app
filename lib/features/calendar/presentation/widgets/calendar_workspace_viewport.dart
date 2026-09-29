@@ -48,7 +48,8 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
   @override
   void initState() {
     super.initState();
-    _selectedDate = widget.initialDate ?? DateTime.now();
+    final rawDate = widget.initialDate ?? DateTime.now();
+    _selectedDate = DateTime(rawDate.year, rawDate.month, rawDate.day);
   }
 
   void _toggleDetailsExpanded() {
@@ -126,10 +127,11 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 child: MasterCalendar(
                   focusCanvasKey: _focusCanvasKey,
                   onDateSelected: (date) {
+                    final normalized = DateTime(date.year, date.month, date.day);
                     setState(() {
-                      _selectedDate = date;
+                      _selectedDate = normalized;
                     });
-                    widget.onDateSelected?.call(date);
+                    widget.onDateSelected?.call(normalized);
                   },
                   onFocusModeChanged: (isFocus) {
                     setState(() {

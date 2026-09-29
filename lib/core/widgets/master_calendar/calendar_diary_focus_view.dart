@@ -345,22 +345,24 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      // 📐 ลายจุด Bullet Journal
+                      // 📐 ลายจุด Bullet Journal (GPU Layer Cache - ไม่ถูก Re-render ขณะลากชิ้นส่วน)
                       Positioned.fill(
-                        child: CustomPaint(
-                          painter: const FocusCanvasDotGridPainter(),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFBF8F2).withValues(alpha: 0.5),
-                            ),
-                            alignment: Alignment.bottomCenter,
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: const Text(
-                              'ลากวางอิสระ • ลากลงด้านล่างเพื่อเก็บคืนถาดเครื่องมือ',
-                              style: TextStyle(
-                                fontFamily: 'Prompt',
-                                fontSize: 9.5,
-                                color: Color(0xFFA09B93),
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: const FocusCanvasDotGridPainter(),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFBF8F2).withValues(alpha: 0.5),
+                              ),
+                              alignment: Alignment.bottomCenter,
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: const Text(
+                                'ลากวางอิสระ • ลากลงด้านล่างเพื่อเก็บคืนถาดเครื่องมือ',
+                                style: TextStyle(
+                                  fontFamily: 'Prompt',
+                                  fontSize: 9.5,
+                                  color: Color(0xFFA09B93),
+                                ),
                               ),
                             ),
                           ),
@@ -373,14 +375,15 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                           child: FocusCanvasEmptyState(),
                         ),
 
-                      // 🧩 Render Elements
+                      // 🧩 Render Elements (GPU Isolated Elements)
                       for (final element in _elements)
                         Positioned(
                           key: ValueKey('pos_${element.id}'),
                           left: element.centerX - (element.width / 2),
                           top: element.centerY - (element.height / 2),
-                          child: FocusCanvasElementItem(
-                            key: ValueKey('item_${element.id}'),
+                          child: RepaintBoundary(
+                            child: FocusCanvasElementItem(
+                              key: ValueKey('item_${element.id}'),
                             element: element,
                             isSelected: _selectedElementId == element.id,
                             isDragging: _draggingElementId == element.id,
@@ -422,6 +425,7 @@ class CalendarDiaryFocusViewState extends State<CalendarDiaryFocusView> {
                             },
                           ),
                         ),
+                      ),
                     ],
                   );
                 },

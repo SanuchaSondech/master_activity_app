@@ -320,46 +320,47 @@ class _RusticLogAppBarState extends State<RusticLogAppBar>
                 ),
               ),
 
-              // 🐱 4. น้องแมวนอนคว่ำหน้าพาดบนคานไม้ อ้วนกลม (Chubby Sleeping Cat Mascot)
+              // 🐱 4. น้องแมวนอนคว่ำหน้าพาดบนคานไม้ อ้วนกลม (Chubby Sleeping Cat Mascot, GPU Layer)
               Positioned(
                 right: 56,
                 top: topOffset - 22,
-                child: GestureDetector(
-                  key: const Key('cat_mascot_button'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _handleCatTap,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      AnimatedBuilder(
-                        animation: Listenable.merge([_catBreatheAnimation, _catWiggleController]),
-                        builder: (context, child) {
-                          final wiggleAngle = math.sin(_catWiggleAnimation.value * math.pi * 3) * 0.14;
-                          final popScale = _catScalePopAnimation.value;
-                          final breatheScaleY = _catBreatheAnimation.value;
+                child: RepaintBoundary(
+                  child: GestureDetector(
+                    key: const Key('cat_mascot_button'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _handleCatTap,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        AnimatedBuilder(
+                          animation: Listenable.merge([_catBreatheAnimation, _catWiggleController]),
+                          builder: (context, child) {
+                            final wiggleAngle = math.sin(_catWiggleAnimation.value * math.pi * 3) * 0.14;
+                            final popScale = _catScalePopAnimation.value;
+                            final breatheScaleY = _catBreatheAnimation.value;
 
-                          return Transform.scale(
-                            scaleX: popScale,
-                            scaleY: popScale * breatheScaleY,
-                            alignment: Alignment.bottomCenter,
-                            child: Transform.rotate(
-                              angle: wiggleAngle,
+                            return Transform.scale(
+                              scaleX: popScale,
+                              scaleY: popScale * breatheScaleY,
                               alignment: Alignment.bottomCenter,
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: SvgPicture.asset(
-                          AppAssets.appBar.sleepingCat,
-                          width: 54,
-                          height: 34,
+                              child: Transform.rotate(
+                                angle: wiggleAngle,
+                                alignment: Alignment.bottomCenter,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: SvgPicture.asset(
+                            AppAssets.appBar.sleepingCat,
+                            width: 54,
+                            height: 34,
+                          ),
                         ),
-                      ),
 
-                      // 💭 ฟองแมวง่วง / ข้อความเมื่อสัมผัส
-                      if (_showCatHeart)
-                        Positioned(
-                          top: -16,
+                        // 💭 ฟองแมวง่วง / ข้อความเมื่อสัมผัส
+                        if (_showCatHeart)
+                          Positioned(
+                            top: -16,
                           right: 12,
                           child: TweenAnimationBuilder<double>(
                             tween: Tween(begin: 0.0, end: 1.0),
@@ -398,6 +399,7 @@ class _RusticLogAppBarState extends State<RusticLogAppBar>
                   ),
                 ),
               ),
+            ),
             ],
           ),
         ),

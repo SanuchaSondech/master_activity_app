@@ -14,7 +14,8 @@ final eventStoreRevisionProvider = StateProvider<int>((ref) => 0);
 
 /// Events ของวันที่ระบุ — rebuild อัตโนมัติเมื่อ revision เปลี่ยน
 final calendarEventsProvider =
-    FutureProvider.family<List<CalendarEvent>, DateTime>((ref, date) async {
+    FutureProvider.family<List<CalendarEvent>, DateTime>((ref, rawDate) async {
+  final date = DateTime(rawDate.year, rawDate.month, rawDate.day);
   ref.watch(eventStoreRevisionProvider); // ฟัง revision
   final repo = ref.watch(calendarRepositoryProvider);
   return repo.getEventsForDate(date);

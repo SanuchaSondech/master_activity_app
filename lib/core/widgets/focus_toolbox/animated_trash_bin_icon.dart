@@ -89,58 +89,60 @@ class _AnimatedTrashBinIconState extends State<AnimatedTrashBinIcon>
     final idleColor = colors.danger.withValues(alpha: 0.6);
     final binColor = widget.isHovered ? activeColor : idleColor;
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([_lidController, _dustController]),
-      builder: (context, _) {
-        return CustomPaint(
-          painter: DustPuffPainter(progress: _dustProgress.value),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // 1. Trash bin body
-                Positioned(
-                  bottom: 3,
-                  child: Icon(
-                    Icons.delete_outline_rounded,
-                    size: 38,
-                    color: binColor,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_lidController, _dustController]),
+        builder: (context, _) {
+          return CustomPaint(
+            painter: DustPuffPainter(progress: _dustProgress.value),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // 1. Trash bin body
+                  Positioned(
+                    bottom: 3,
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 38,
+                      color: binColor,
+                    ),
                   ),
-                ),
 
-                // 2. Trash lid pivot (pivots from bottom left)
-                Positioned(
-                  top: 5,
-                  left: 8,
-                  child: Transform.rotate(
-                    angle: _lidAngle.value,
-                    alignment: Alignment.bottomLeft,
-                    child: Container(
-                      width: 32,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: binColor,
-                        borderRadius: BorderRadius.circular(2.5),
-                        boxShadow: widget.isHovered
-                            ? [
-                                BoxShadow(
-                                  color: activeColor.withValues(alpha: 0.4),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ]
-                            : null,
+                  // 2. Trash lid pivot (pivots from bottom left)
+                  Positioned(
+                    top: 5,
+                    left: 8,
+                    child: Transform.rotate(
+                      angle: _lidAngle.value,
+                      alignment: Alignment.bottomLeft,
+                      child: Container(
+                        width: 32,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          color: binColor,
+                          borderRadius: BorderRadius.circular(2.5),
+                          boxShadow: widget.isHovered
+                              ? [
+                                  BoxShadow(
+                                    color: activeColor.withValues(alpha: 0.4),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ]
+                              : null,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

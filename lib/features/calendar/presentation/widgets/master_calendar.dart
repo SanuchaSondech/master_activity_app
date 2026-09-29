@@ -48,6 +48,20 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
     _selectedDate = now;
     _focusedMonth = DateTime(now.year, now.month, 1);
     _loadHolidays(_focusedMonth.year);
+    // 🚀 โหลด/ซิงค์กิจกรรมทั้งเดือน (Local First 0ms + Background Sync เซิร์ฟเวอร์ครั้งเดียวต่อเดือน)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _loadEventsForMonth(_focusedMonth);
+      }
+    });
+  }
+
+  void _loadEventsForMonth(DateTime month) {
+    ref.read(calendarRepositoryProvider).loadEventsForMonth(month).then((_) {
+      if (mounted) {
+        ref.read(eventStoreRevisionProvider.notifier).state++;
+      }
+    });
   }
 
   @override
@@ -81,6 +95,7 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month - 1, 1);
     });
     _loadHolidays(_focusedMonth.year);
+    _loadEventsForMonth(_focusedMonth);
   }
 
   void _handleNextMonth() {
@@ -88,15 +103,20 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 1);
     });
     _loadHolidays(_focusedMonth.year);
+    _loadEventsForMonth(_focusedMonth);
   }
 
   void _handleToday() {
     final now = DateTime.now();
+    final prevMonth = _focusedMonth;
     setState(() {
       _selectedDate = now;
       _focusedMonth = DateTime(now.year, now.month, 1);
     });
     _loadHolidays(_focusedMonth.year);
+    if (_focusedMonth.year != prevMonth.year || _focusedMonth.month != prevMonth.month) {
+      _loadEventsForMonth(_focusedMonth);
+    }
     widget.onDateSelected?.call(_selectedDate);
   }
 
@@ -105,6 +125,7 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       _focusedMonth = DateTime(newDate.year, newDate.month, 1);
     });
     _loadHolidays(_focusedMonth.year);
+    _loadEventsForMonth(_focusedMonth);
   }
 
   void _handleDateSelected(DateTime date) {
@@ -113,6 +134,7 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       if (date.month != _focusedMonth.month || date.year != _focusedMonth.year) {
         _focusedMonth = DateTime(date.year, date.month, 1);
         _loadHolidays(_focusedMonth.year);
+        _loadEventsForMonth(_focusedMonth);
       }
     });
     widget.onDateSelected?.call(_selectedDate);

@@ -26,25 +26,23 @@ class CalendarEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Builder(
-      builder: (itemContext) {
-        return GestureDetector(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            final renderBox = itemContext.findRenderObject() as RenderBox?;
-            final rect = renderBox != null
-                ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
-                : null;
-            onTapCard?.call(itemContext, event, rect);
-          },
-          onLongPress: () {
-            HapticFeedback.mediumImpact();
-            final renderBox = itemContext.findRenderObject() as RenderBox?;
-            final rect = renderBox != null
-                ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
-                : null;
-            onTapCard?.call(itemContext, event, rect);
-          },
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        final renderBox = context.findRenderObject() as RenderBox?;
+        final rect = renderBox != null
+            ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+            : null;
+        onTapCard?.call(context, event, rect);
+      },
+      onLongPress: () {
+        HapticFeedback.mediumImpact();
+        final renderBox = context.findRenderObject() as RenderBox?;
+        final rect = renderBox != null
+            ? (renderBox.localToGlobal(Offset.zero) & renderBox.size)
+            : null;
+        onTapCard?.call(context, event, rect);
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(10),
@@ -188,8 +186,6 @@ class CalendarEventCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-      },
     );
   }
 }

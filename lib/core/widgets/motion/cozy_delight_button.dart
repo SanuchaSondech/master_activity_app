@@ -101,9 +101,10 @@ class _CozyDelightButtonState extends State<CozyDelightButton>
     final colors = context.colors;
     final btnBg = widget.backgroundColor ?? colors.success;
 
-    return GestureDetector(
-      onTap: _handleTap,
-      child: AnimatedBuilder(
+    return RepaintBoundary(
+      child: GestureDetector(
+        onTap: _handleTap,
+        child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
           final burstValue = _burstProgress.value;
@@ -160,6 +161,7 @@ class _CozyDelightButtonState extends State<CozyDelightButton>
             ),
           );
         },
+      ),
       ),
     );
   }
