@@ -32,11 +32,11 @@ flowchart TD
 
 ## 📑 รายละเอียดแต่ละเฟส
 
-| เฟส | เอกสารกำกับงาน | ขอบเขตงานหลัก | แนะนำ Commit Message |
-| :--- | :--- | :--- | :--- |
-| **Phase 1** | [phase_1_modal_and_action_delight_system.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_1_modal_and_action_delight_system.md) | โมดอลพุ่งบานจากจุดกดจริง (`CozyMorphModalRoute`), ปุ่ม Done ดูดข้อความระเบิดดาวทอง (`CozyDelightButton`), เชื่อมต่อโมดอลจริง 4 ตัว | `feat(motion): implement origin-aware modal morphing and delight button` |
-| **Phase 2** | [phase_2_focus_canvas_and_toolbox_tactile_motion.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_2_focus_canvas_and_toolbox_tactile_motion.md) | แก้ไข Z-Index แตะพิมพ์ไม่ทับหมุด, ฟิสิกส์ยกวางชิ้นส่วน (Lift & Drop), ถังขยะเปิดฝาอ้า 28° และกระแทกปิดพร้อมควันฝุ่นระเบิด | `feat(motion): implement focus canvas tactile physics and animated trash bin` |
-| **Phase 3** | [phase_3_ambient_atmosphere_and_gateway_transitions.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_3_ambient_atmosphere_and_gateway_transitions.md) | บรรยากาศมีชีวิตใน AppBar (แมวหายใจ, เถาวัลย์ไหว), ระบบ Auto-Pause หยุดลูปประหยัดแบต, สลับแท็บเยลลี่, ซองจดหมายบิน, ประตูปราสาทเปิดสู่ห้องปฏิทิน | `feat(motion): implement ambient atmosphere loops and gateway transitions` |
+| เฟส | เอกสารกำกับงาน | ขอบเขตงานหลัก | อ้างอิงใน MOTION_DESIGN_SYSTEM.md | แนะนำ Commit Message |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phase 1** | [phase_1_modal_and_action_delight_system.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_1_modal_and_action_delight_system.md) | โมดอลพุ่งบานจากจุดกดจริง (`CozyMorphModalRoute`), ปุ่ม Done ดูดข้อความระเบิดดาวทอง (`CozyDelightButton`), เชื่อมต่อโมดอลจริง 4 ตัว | • **หัวข้อ 2** (บรรทัด 19: Theme Tokens)<br>• **หัวข้อ 4** (บรรทัด 93: Origin Morphing)<br>• **หัวข้อ 5** (บรรทัด 187: Delight Button)<br>• **หัวข้อ 9** (บรรทัด 622: Inventory) | `feat(motion): implement origin-aware modal morphing and delight button` |
+| **Phase 2** | [phase_2_focus_canvas_and_toolbox_tactile_motion.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_2_focus_canvas_and_toolbox_tactile_motion.md) | แก้ไข Z-Index แตะพิมพ์ไม่ทับหมุด, ฟิสิกส์ยกวางชิ้นส่วน (Lift & Drop), ถังขยะเปิดฝาอ้า 28° และกระแทกปิดพร้อมควันฝุ่นระเบิด | • **หัวข้อ 8** (บรรทัด 490: Drag-to-Trash & Canvas)<br>&nbsp;&nbsp;↳ **8.1** (บรรทัด 494: Trash Bin)<br>&nbsp;&nbsp;↳ **8.2** (บรรทัด 602: Z-Index Rule)<br>• **หัวข้อ 10** (บรรทัด 642: Cheat Sheet) | `feat(motion): implement focus canvas tactile physics and animated trash bin` |
+| **Phase 3** | [phase_3_ambient_atmosphere_and_gateway_transitions.md](file:///c:/MyGame/MasterActivityApp/doc/motion_phases/phase_3_ambient_atmosphere_and_gateway_transitions.md) | บรรยากาศมีชีวิตใน AppBar (แมวหายใจ, เถาวัลย์ไหว), ระบบ Auto-Pause หยุดลูปประหยัดแบต, สลับแท็บเยลลี่, ซองจดหมายบิน, ประตูปราสาทเปิดสู่ห้องปฏิทิน | • **หัวข้อ 3** (บรรทัด 35: Auto-Pause)<br>• **หัวข้อ 6** (บรรทัด 421: Auth Transitions)<br>• **หัวข้อ 7** (บรรทัด 477: Main AppBar)<br>• **หัวข้อ 10** (บรรทัด 642: Cheat Sheet) | `feat(motion): implement ambient atmosphere loops and gateway transitions` |
 
 ---
 

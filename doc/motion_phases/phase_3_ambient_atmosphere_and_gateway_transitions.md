@@ -2,7 +2,11 @@
 
 > **เอกสารอ้างอิงหลักที่ต้องอ่านก่อนเริ่มงาน (MANDATORY READS):**  
 > 1. 📘 **[doc/agent/04-dev.md](file:///c:/MyGame/MasterActivityApp/doc/agent/04-dev.md)** — หมวด Render Layer Separation, Test Pragmatism (FLUTTER_TEST detection) และ Router Zero-Flicker  
-> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 3 (สถาปัตยกรรมประหยัดพลังงาน 3 ระดับ Auto-Pause Lifecycle), หัวข้อ 6 (สเปกหน้าล็อกอิน & รีเซ็ตรหัสผ่าน Auth Motion Suite), หัวข้อ 7 (หน้าปฏิทินหลัก Main Calendar Workspace & AppBar), และหัวข้อ 10 (ตารางสรุปค่าทางเทคนิคสำหรับ Developer Cheat Sheet)  
+> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)**:  
+>    - **หัวข้อ 3: สถาปัตยกรรมประหยัดพลังงาน 3 ระดับ** (บรรทัด 35–92) — Auto-Pause Lifecycle & `AutoPauseAnimationMixin`  
+>    - **หัวข้อ 6: สเปกหน้าล็อกอิน & รีเซ็ตรหัสผ่าน** (บรรทัด 421–476) — Auth Tab Switch, Mail Fly, Storybook Gate  
+>    - **หัวข้อ 7: หน้าปฏิทินหลัก** (บรรทัด 477–489) — Main Calendar Workspace & AppBar (Cat Breathing, Ivy Sway)  
+>    - **หัวข้อ 10: ตารางสรุปค่าทางเทคนิคสำหรับ Developer** (บรรทัด 642–662) — Cheat Sheet ค่า Curve/Physics  
 > 3. 🌐 **[doc/ai_space_shared.md](file:///c:/MyGame/MasterActivityApp/doc/ai_space_shared.md)** — Shared Memory กลาง
 
 ---
@@ -16,7 +20,9 @@
 ## 📋 รายการงานที่ต้องทำ (Tasks Breakdown)
 
 ### 1. ระบบประหยัดพลังงานและ Ambient Loops ใน `RusticLogAppBar`
-- **ไฟล์เป้าหมาย:** `lib/features/calendar/presentation/widgets/rustic_log_appbar.dart`
+- **ไฟล์เป้าหมาย:** 
+  - `lib/features/calendar/presentation/widgets/rustic_log_appbar.dart` (สร้างใหม่)
+  - `lib/features/calendar/presentation/views/calendar_view.dart` (นำไปวางใช้งานแทน AppBar เดิม)
 - **1.1 ติดตั้ง `AutoPauseAnimationMixin`:**
   - สร้าง `AutoPauseAnimationMixin` (ใน `lib/core/widgets/motion/auto_pause_animation_mixin.dart` หากยังไม่มี)
   - ผูก `WidgetsBindingObserver` เพื่อสั่ง `ambientController.stop()` เมื่อ `AppLifecycleState != resumed`
@@ -29,7 +35,9 @@
   - ห่อหุ้มด้วย `RepaintBoundary` แยกเลเยอร์ชัดเจน
 
 ### 2. แอนิเมชันหางแมวแกว่งไกว (Balcony Cat Tail)
-- **ไฟล์เป้าหมาย:** `lib/features/auth/presentation/widgets/painters/castle_roof_painter.dart`
+- **ไฟล์เป้าหมาย:** 
+  - `lib/features/auth/presentation/widgets/castle_cat_mascot.dart`
+  - `lib/features/auth/presentation/widgets/painters/cat_mascot_painter.dart`
 - **รายละเอียด:** ปลายหางแมวบนระเบียงแกว่งช้าๆ สลับซ้ายขวา (`4000ms`, `Curves.easeInOut`)
 
 ### 3. สลับแท็บสไตล์เยลลี่ (Jelly Tab Switch)
@@ -49,7 +57,7 @@
 ### 5. Storybook Gateway Page Transition (ประตูปราสาทเปิดสู่ห้องปฏิทิน)
 - **ไฟล์เป้าหมาย:** `lib/app/routes.dart`
 - **รายละเอียด:**
-  - สร้าง `CustomTransitionPage` สำหรับเส้นทางจาก `/login` เข้าสู่ `/` (Calendar)
+  - สร้าง `CustomTransitionPage` สำหรับเส้นทางจาก `/login` เข้าสู่ `/calendar`
   - อนิเมชัน 600ms (`Curves.easeOutCubic`): บานประตูปราสาทผลักเปิดออก พร้อมกล้องซูมและเฟดผ่านธรณีประตูก้าวเข้าสู่ห้องปฏิทินอย่างราบรื่น
 
 ---

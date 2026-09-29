@@ -2,7 +2,12 @@
 
 > **เอกสารอ้างอิงหลักที่ต้องอ่านก่อนเริ่มงาน (MANDATORY READS):**  
 > 1. 📘 **[doc/agent/04-dev.md](file:///c:/MyGame/MasterActivityApp/doc/agent/04-dev.md)** — หมวด SVG Assets vs CustomPainter, Render Layer Separation และ Tactile Micro-interactions  
-> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 8 (ระบบลากทิ้งถังขยะ & ผืนผ้าใบ Focus Canvas — หัวข้อย่อย 8.1 วงจรแอนิเมชันถังขยะ และ 8.2 กฎเหล็ก Z-Index), หัวข้อ 9 (ตารางสำรวจไฟล์จริงในระบบ), และหัวข้อ 10 (ตารางสรุปค่าทางเทคนิคสำหรับ Developer Cheat Sheet)  
+> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)**:  
+>    - **หัวข้อ 8: ระบบลากทิ้งถังขยะ & ผืนผ้าใบ Focus Canvas** (บรรทัด 490–621)  
+>      - **ข้อย่อย 8.1 วงจรแอนิเมชันถังขยะ** (บรรทัด 494–601) — Animated Trash Bin Lid & Dust Puff  
+>      - **ข้อย่อย 8.2 กฎเหล็ก Z-Index และการหยิบวางชิ้นส่วน** (บรรทัด 602–621) — Z-Index Fix, Lift to Drag & Pin Ripple  
+>    - **หัวข้อ 9: ตารางสำรวจไฟล์จริงในระบบ** (บรรทัด 622–641) — Mapping Focus Canvas & Drop Tray  
+>    - **หัวข้อ 10: ตารางสรุปค่าทางเทคนิคสำหรับ Developer** (บรรทัด 642–662) — Cheat Sheet ค่า Curve/Physics  
 > 3. 🌐 **[doc/ai_space_shared.md](file:///c:/MyGame/MasterActivityApp/doc/ai_space_shared.md)** — Shared Memory กลาง
 
 ---
@@ -17,10 +22,10 @@
 ## 📋 รายการงานที่ต้องทำ (Tasks Breakdown)
 
 ### 1. ล็อก Z-Index ห้ามเปลี่ยนตอนแตะเลือก/พิมพ์ (Critical Fix)
-- **ไฟล์เป้าหมาย:** `lib/core/widgets/master_calendar/focus_canvas/calendar_diary_focus_view.dart`
+- **ไฟล์เป้าหมาย:** `lib/core/widgets/master_calendar/calendar_diary_focus_view.dart`
 - **รายละเอียด:**
-  - ตรวจสอบฟังก์ชัน `_handleElementTap()` และการโฟกัสคีย์บอร์ด
-  - **ห้ามเรียก `_bringToFront()` ใน `_handleElementTap()` หรือตอนเปิดคีย์บอร์ดพิมพ์โดยเด็ดขาด!** ลำดับใน Stack ต้องนิ่งคงเดิม
+  - ตรวจสอบการจัดการ `onTap` ของ `FocusCanvasElementItem` (บริเวณบรรทัด 390) และการโฟกัสคีย์บอร์ด
+  - **ห้ามเรียก `_bringToFront()` ใน `onTap` หรือตอนเปิดคีย์บอร์ดพิมพ์โดยเด็ดขาด!** ลำดับใน Stack ต้องนิ่งคงเดิม
   - อนุญาตให้เรียก `_bringToFront()` ได้เฉพาะตอน **Long-Press to Drag** (`_handleDragStart()`) เท่านั้น!
 
 ### 2. ฟิสิกส์ยกชิ้นส่วนลอย (Long-Press Lift to Drag)

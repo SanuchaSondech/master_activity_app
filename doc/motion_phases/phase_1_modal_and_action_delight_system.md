@@ -2,7 +2,11 @@
 
 > **เอกสารอ้างอิงหลักที่ต้องอ่านก่อนเริ่มงาน (MANDATORY READS):**  
 > 1. 📘 **[doc/agent/04-dev.md](file:///c:/MyGame/MasterActivityApp/doc/agent/04-dev.md)** — กฎเหล็กเชิงเทคนิค, Clean Architecture, Callback Delegation และ Test Pragmatism  
-> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)** — หัวข้อ 2 (ระบบสีตามธีม Dynamic Theme-Aware Motion Tokens), หัวข้อ 4 (ระบบโมดอลเกิดจากจุดที่กด Origin-Aware Morphing Transition), หัวข้อ 5 (ระบบปุ่มมีชีวิต Alive Action Button), และหัวข้อ 9 (ตารางสำรวจไฟล์จริงในระบบ)  
+> 2. 🎬 **[doc/MOTION_DESIGN_SYSTEM.md](file:///c:/MyGame/MasterActivityApp/doc/MOTION_DESIGN_SYSTEM.md)**:  
+>    - **หัวข้อ 2: ระบบสีตามธีม** (บรรทัด 19–34) — Dynamic Theme-Aware Motion Tokens  
+>    - **หัวข้อ 4: ระบบโมดอลเกิดจากจุดที่กด** (บรรทัด 93–186) — Origin-Aware Morphing Transition & Dynamic Heights  
+>    - **หัวข้อ 5: ระบบปุ่มมีชีวิต** (บรรทัด 187–420) — Alive Action Button & Sparkle Particles (`CozyDelightButton`)  
+>    - **หัวข้อ 9: ตารางสำรวจไฟล์จริงในระบบ** (บรรทัด 622–641) — Mapping จุดเปิด Modal ในแอป  
 > 3. 🌐 **[doc/ai_space_shared.md](file:///c:/MyGame/MasterActivityApp/doc/ai_space_shared.md)** — Shared Memory กลาง
 
 ---
