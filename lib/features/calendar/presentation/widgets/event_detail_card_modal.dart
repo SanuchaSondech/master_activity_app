@@ -45,7 +45,7 @@ class EventDetailCardModal extends StatelessWidget {
     );
     final originRect = sourceRect ?? fallbackRect;
     final hasDesc = event.description != null && event.description!.trim().isNotEmpty;
-    final targetHeight = initialIsEditing ? 445.0 : (hasDesc ? 230.0 : 185.0);
+    final targetHeight = initialIsEditing ? 445.0 : (hasDesc ? 258.0 : 212.0);
 
     return Navigator.of(context).push(
       CozyMorphModalRoute<void>(

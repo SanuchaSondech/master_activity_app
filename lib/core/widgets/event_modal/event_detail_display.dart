@@ -27,10 +27,12 @@ class EventDetailDisplay extends StatelessWidget {
     final isCompleted = event.isCompleted;
     final selectedColor = event.color;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         // 🏷️ 1. หัวข้อกิจกรรม + ปุ่มปิด [X]
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -145,7 +147,7 @@ class EventDetailDisplay extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: colors.surface,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: colors.border),
           ),
           child: Row(
@@ -286,6 +288,7 @@ class EventDetailDisplay extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
+    ),
+  );
+}
 }
