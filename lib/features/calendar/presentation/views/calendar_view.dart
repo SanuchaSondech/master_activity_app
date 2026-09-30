@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import '../../../../core/theme/widgets/theme_palette_selector.dart';
 import '../widgets/calendar_workspace_viewport.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
 import '../widgets/rustic_log_appbar.dart';
@@ -31,10 +32,14 @@ class CalendarScreen extends ConsumerWidget {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (ctx) {
         return Container(
           margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           decoration: BoxDecoration(
             color: colors.butterToast,
             borderRadius: BorderRadius.circular(24),
@@ -47,9 +52,11 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
               // Avatar
               Container(
                 width: 60,
@@ -83,7 +90,9 @@ class CalendarScreen extends ConsumerWidget {
                   color: colors.woodDark.withValues(alpha: 0.8),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+              const ThemePaletteSelector(showHeader: true),
+              const SizedBox(height: 16),
               Divider(color: colors.border, thickness: 1.5),
               const SizedBox(height: 12),
               SizedBox(
@@ -117,7 +126,8 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ],
           ),
-        );
+        ),
+      );
       },
     );
   }

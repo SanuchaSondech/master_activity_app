@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import '../../../../core/theme/castle_theme.dart';
 import '../../../../core/widgets/motion/auto_pause_animation_mixin.dart';
 import '../providers/auth_notifier_provider.dart';
@@ -229,24 +229,25 @@ class _LoginViewState extends ConsumerState<LoginView>
 
   void _showCozyToast(String message) {
     if (!mounted) return;
+    final palette = context.palette;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
           style: GoogleFonts.prompt(
-            color: AppColors.woodDark,
+            color: palette.woodDark,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
         ),
-        backgroundColor: AppColors.butterToast,
+        backgroundColor: palette.butterToast,
         behavior: SnackBarBehavior.floating,
         elevation: 6,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.woodDark, width: 2),
+          side: BorderSide(color: palette.woodDark, width: 2),
         ),
         duration: const Duration(milliseconds: 2400),
       ),

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/castle_theme.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import '../providers/auth_state_provider.dart';
 import '../widgets/castle_cat_mascot.dart';
 import '../widgets/castle_cottage_body.dart';
@@ -108,24 +108,25 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
 
   void _showCozyToast(String message) {
     if (!mounted) return;
+    final palette = context.palette;
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           message,
           style: GoogleFonts.prompt(
-            color: AppColors.woodDark,
+            color: palette.woodDark,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
         ),
-        backgroundColor: AppColors.butterToast,
+        backgroundColor: palette.butterToast,
         behavior: SnackBarBehavior.floating,
         elevation: 6,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.woodDark, width: 2),
+          side: BorderSide(color: palette.woodDark, width: 2),
         ),
         duration: const Duration(milliseconds: 2500),
       ),
@@ -195,17 +196,17 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
     );
   }
 
-  Widget _buildFieldHeader(String label) {
+  Widget _buildFieldHeader(String label, Color woodDark) {
     return Row(
       children: [
-        const FaIcon(FontAwesomeIcons.lock, size: 11, color: AppColors.woodDark),
+        FaIcon(FontAwesomeIcons.lock, size: 11, color: woodDark),
         const SizedBox(width: 5),
         Text(
           label,
           style: GoogleFonts.prompt(
             fontSize: 11,
             fontWeight: FontWeight.w600,
-            color: AppColors.woodDark,
+            color: woodDark,
           ),
         ),
       ],
@@ -215,6 +216,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
   @override
   Widget build(BuildContext context) {
     const atmosphere = CastleAtmosphereTheme.terracotta;
+    final palette = context.palette;
 
     return Scaffold(
       backgroundColor: atmosphere.background,
@@ -265,7 +267,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                       style: GoogleFonts.fredoka(
                                         fontSize: 22,
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.woodDark,
+                                        color: palette.woodDark,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -282,7 +284,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                     const SizedBox(height: 14),
 
                                     // New Password
-                                    _buildFieldHeader('รหัสผ่านใหม่'),
+                                    _buildFieldHeader('รหัสผ่านใหม่', palette.woodDark),
                                     const SizedBox(height: 4),
                                     TextFormField(
                                       controller: _passwordController,
@@ -294,7 +296,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                       style: GoogleFonts.prompt(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.woodDark,
+                                        color: palette.woodDark,
                                       ),
                                       decoration: InputDecoration(
                                         isDense: true,
@@ -334,7 +336,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         ),
                                         suffixIconConstraints:
                                             const BoxConstraints(minWidth: 32, minHeight: 32),
-                                        enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+                                        enabledBorder: _fieldBorder(palette.woodDark, 2.0),
                                         focusedBorder:
                                             _fieldBorder(atmosphere.primary, 2.2),
                                         errorBorder:
@@ -356,7 +358,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                     const SizedBox(height: 10),
 
                                     // Confirm Password
-                                    _buildFieldHeader('ยืนยันรหัสผ่านใหม่อีกครั้ง'),
+                                    _buildFieldHeader('ยืนยันรหัสผ่านใหม่อีกครั้ง', palette.woodDark),
                                     const SizedBox(height: 4),
                                     TextFormField(
                                       controller: _confirmPasswordController,
@@ -367,7 +369,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                       style: GoogleFonts.prompt(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
-                                        color: AppColors.woodDark,
+                                        color: palette.woodDark,
                                       ),
                                       decoration: InputDecoration(
                                         isDense: true,
@@ -408,7 +410,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         ),
                                         suffixIconConstraints:
                                             const BoxConstraints(minWidth: 32, minHeight: 32),
-                                        enabledBorder: _fieldBorder(AppColors.woodDark, 2.0),
+                                        enabledBorder: _fieldBorder(palette.woodDark, 2.0),
                                         focusedBorder:
                                             _fieldBorder(atmosphere.primary, 2.2),
                                         errorBorder:
@@ -448,10 +450,10 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                   ? Container(
                                                       height: 46,
                                                       decoration: BoxDecoration(
-                                                        color: AppColors.butterToast,
+                                                        color: palette.butterToast,
                                                         borderRadius: BorderRadius.circular(12),
                                                         border: Border.all(
-                                                          color: AppColors.woodDark,
+                                                          color: palette.woodDark,
                                                           width: 2,
                                                         ),
                                                         boxShadow: const [
@@ -465,10 +467,10 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                       child: Row(
                                                         mainAxisAlignment: MainAxisAlignment.center,
                                                         children: [
-                                                          const FaIcon(
+                                                          FaIcon(
                                                             FontAwesomeIcons.envelope,
                                                             size: 18,
-                                                            color: AppColors.woodDark,
+                                                            color: palette.woodDark,
                                                           ),
                                                           const SizedBox(width: 8),
                                                           Text(
@@ -476,7 +478,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                             style: GoogleFonts.prompt(
                                                               fontSize: 13,
                                                               fontWeight: FontWeight.bold,
-                                                              color: AppColors.woodDark,
+                                                              color: palette.woodDark,
                                                             ),
                                                           ),
                                                         ],
@@ -490,36 +492,36 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                       child: ElevatedButton(
                                         onPressed: _isLoading ? null : _handleSavePassword,
                                         style: ElevatedButton.styleFrom(
-                                          backgroundColor: AppColors.woodWarm,
-                                          foregroundColor: AppColors.woodDark,
+                                          backgroundColor: palette.woodWarm,
+                                          foregroundColor: palette.woodDark,
                                           elevation: 3,
                                           padding: const EdgeInsets.symmetric(vertical: 11),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(14),
-                                            side: const BorderSide(
-                                              color: AppColors.woodDark,
+                                            side: BorderSide(
+                                              color: palette.woodDark,
                                               width: 2,
                                             ),
                                           ),
                                         ),
                                         child: _isLoading
-                                            ? const SizedBox(
+                                            ? SizedBox(
                                                 width: 20,
                                                 height: 20,
                                                 child: CircularProgressIndicator(
                                                   strokeWidth: 2.5,
                                                   valueColor: AlwaysStoppedAnimation<Color>(
-                                                    AppColors.woodDark,
+                                                    palette.woodDark,
                                                   ),
                                                 ),
                                               )
                                             : Row(
                                                 mainAxisAlignment: MainAxisAlignment.center,
                                                 children: [
-                                                  const FaIcon(
+                                                  FaIcon(
                                                     FontAwesomeIcons.key,
                                                     size: 14,
-                                                    color: AppColors.woodDark,
+                                                    color: palette.woodDark,
                                                   ),
                                                   const SizedBox(width: 8),
                                                   Text(
@@ -527,7 +529,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                     style: GoogleFonts.prompt(
                                                       fontSize: 13.5,
                                                       fontWeight: FontWeight.w800,
-                                                      color: AppColors.woodDark,
+                                                      color: palette.woodDark,
                                                     ),
                                                   ),
                                                 ],

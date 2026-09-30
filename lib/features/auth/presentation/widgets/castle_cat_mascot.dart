@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
-import 'package:master_activity_app/core/theme/castle_theme.dart';
+import '../../../../core/theme/castle_theme.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import 'painters/cat_mascot_painter.dart';
 
 class PawTarget {
@@ -134,8 +134,8 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
                   child: CustomPaint(
                     size: const Size(64, 64),
                     painter: CatMascotPainter(
-                      woodDark: AppColors.woodDark,
-                      woodWarm: AppColors.woodWarm,
+                      woodDark: context.palette.woodDark,
+                      woodWarm: context.palette.woodWarm,
                       atmosphere: widget.atmosphere,
                       breatheY: breatheY + headExtraY + jumpY,
                       isBlinking: isBlinking,

@@ -84,6 +84,7 @@ flutter:
     - assets/svg/appbar/
     - assets/svg/shelf/
     - assets/themes/
+    - assets/palettes/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

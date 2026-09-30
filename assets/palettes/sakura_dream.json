@@ -1,6 +1,9 @@
 {
   "key": "sakura-dream",
   "name": "🌸 Sakura Dream",
+  "isUnlocked": true,
+  "unlockType": "free",
+  "previewColors": ["#FFF7F9", "#FFF0F4", "#E27B9B", "#F3A7BD", "#7D535F"],
   "light": {
     "background": "#FFF7F9",
     "surface": "#FFF0F4",
@@ -36,7 +39,18 @@
     "buttonPrimary": "#E27B9B",
     "buttonPrimaryText": "#FFFFFF",
     "buttonSecondary": "#FFF0F4",
-    "buttonDanger": "#D6455B"
+    "buttonDanger": "#D6455B",
+    "postitYellow": "#FEF9C3",
+    "postitYellowBorder": "#FDE047",
+    "postitYellowText": "#713F12",
+    "postitPink": "#FCE7F3",
+    "postitPinkText": "#831843",
+    "postitGreen": "#DCFCE7",
+    "postitGreenText": "#14532D",
+    "postitBlue": "#E0E7FF",
+    "postitBlueText": "#3730A3",
+    "postitPurple": "#F3E8FF",
+    "postitPurpleText": "#581C87"
   },
   "dark": {
     "background": "#1D1418",
@@ -73,15 +87,17 @@
     "buttonPrimary": "#E27B9B",
     "buttonPrimaryText": "#FFFFFF",
     "buttonSecondary": "#38272E",
-    "buttonDanger": "#E55D6F"
-  },
-  "cat": {
-    "breed": "Scottish Fold (แมวสก็อตซากุระ)",
-    "fur": "#FECDD3",
-    "stripe": "#F472B6",
-    "innerEar": "#FFF1F2",
-    "nose": "#FB7185",
-    "eye": "#3D1520",
-    "blush": "#FCA5C1"
+    "buttonDanger": "#E55D6F",
+    "postitYellow": "#854D0E",
+    "postitYellowBorder": "#A16207",
+    "postitYellowText": "#FEF9C3",
+    "postitPink": "#831843",
+    "postitPinkText": "#FCE7F3",
+    "postitGreen": "#14532D",
+    "postitGreenText": "#DCFCE7",
+    "postitBlue": "#1E3A8A",
+    "postitBlueText": "#DBEAFE",
+    "postitPurple": "#581C87",
+    "postitPurpleText": "#F3E8FF"
   }
 }

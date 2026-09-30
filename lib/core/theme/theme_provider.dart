@@ -9,6 +9,16 @@ export 'app_theme_bundle.dart';
 export 'base/app_theme_colors.dart';
 export 'base/app_theme_colors_extension.dart';
 export 'theme_registry.dart';
+export 'extensions/color_palette_extension.dart';
+export 'extensions/theme_skin_extension.dart';
+export 'extensions/theme_context_x.dart';
+export 'models/color_palette_model.dart';
+export 'models/surface_style_type.dart';
+export 'models/theme_skin_model.dart';
+export 'models/unlock_type.dart';
+export 'providers/theme_providers.dart';
+export 'widgets/theme_surface.dart';
+export 'widgets/theme_palette_selector.dart';
 
 // --- Shared Preferences Keys ---
 const String _kPrefThemeKey = 'selected_theme_key';
@@ -25,8 +35,8 @@ final themeRegistryProvider = Provider<ThemeRegistry>((ref) {
 /// 🎨 Selected Theme Key Provider (e.g. 'cozy-classic', 'matcha-cafe', 'sakura-dream', etc.)
 final selectedThemeKeyProvider =
     StateNotifierProvider<SelectedThemeNotifier, String>((ref) {
-  return SelectedThemeNotifier();
-});
+      return SelectedThemeNotifier();
+    });
 
 class SelectedThemeNotifier extends StateNotifier<String> {
   SelectedThemeNotifier() : super('cozy-classic') {
@@ -53,8 +63,9 @@ class SelectedThemeNotifier extends StateNotifier<String> {
 }
 
 /// 🌓 Theme Mode Provider (light, dark, system)
-final themeModeProvider =
-    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((
+  ref,
+) {
   return ThemeModeNotifier();
 });
 
@@ -112,4 +123,3 @@ final appThemeColorsProvider = Provider<AppThemeColors>((ref) {
   }
   return bundle.light;
 });
-

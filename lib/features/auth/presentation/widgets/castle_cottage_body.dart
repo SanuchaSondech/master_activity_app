@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import 'painters/cottage_decor_painters.dart';
 
 /// 🏰 Lego Component: Castle Cottage Body
@@ -17,13 +17,13 @@ class CastleCottageBody extends StatelessWidget {
     this.door,
   });
 
-  Widget _buildTimberBeam({required bool isLeft}) {
+  Widget _buildTimberBeam({required bool isLeft, required Color woodDark}) {
     return Container(
       width: 10,
       decoration: BoxDecoration(
         border: Border(
-          right: isLeft ? const BorderSide(color: AppColors.woodDark, width: 2) : BorderSide.none,
-          left: !isLeft ? const BorderSide(color: AppColors.woodDark, width: 2) : BorderSide.none,
+          right: isLeft ? BorderSide(color: woodDark, width: 2) : BorderSide.none,
+          left: !isLeft ? BorderSide(color: woodDark, width: 2) : BorderSide.none,
         ),
       ),
       child: const CustomPaint(
@@ -34,13 +34,15 @@ class CastleCottageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       width: 316,
-      decoration: const BoxDecoration(
-        color: AppColors.wallPaper,
+      decoration: BoxDecoration(
+        color: palette.wallPaper,
         border: Border(
-          left: BorderSide(color: AppColors.woodDark, width: 3.5),
-          right: BorderSide(color: AppColors.woodDark, width: 3.5),
+          left: BorderSide(color: palette.woodDark, width: 3.5),
+          right: BorderSide(color: palette.woodDark, width: 3.5),
         ),
       ),
       child: Stack(
@@ -51,7 +53,7 @@ class CastleCottageBody extends StatelessWidget {
             top: 0,
             bottom: 0,
             left: 0,
-            child: _buildTimberBeam(isLeft: true),
+            child: _buildTimberBeam(isLeft: true, woodDark: palette.woodDark),
           ),
 
           // 🌲 Right Timber Post Beam (Checkered Plank Texture)
@@ -59,7 +61,7 @@ class CastleCottageBody extends StatelessWidget {
             top: 0,
             bottom: 0,
             right: 0,
-            child: _buildTimberBeam(isLeft: false),
+            child: _buildTimberBeam(isLeft: false, woodDark: palette.woodDark),
           ),
 
           // 🌿 Botanical Ivy Vines Climbing Left Timber Post
@@ -83,13 +85,13 @@ class CastleCottageBody extends StatelessWidget {
                   return Transform.rotate(
                     angle: lanternSwayAnim.value,
                     alignment: Alignment.topCenter,
-                    child: const CustomPaint(
-                      size: Size(20, 38),
+                    child: CustomPaint(
+                      size: const Size(20, 38),
                       painter: HangingLanternPainter(
-                        woodDark: AppColors.woodDark,
-                        woodFrame: AppColors.woodFrame,
-                        glassColor: AppColors.butterToast,
-                        glowColor: AppColors.brassGold,
+                        woodDark: palette.woodDark,
+                        woodFrame: palette.woodFrame,
+                        glassColor: palette.butterToast,
+                        glowColor: palette.brassGold,
                       ),
                     ),
                   );

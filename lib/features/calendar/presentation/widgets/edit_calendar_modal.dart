@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_style.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
@@ -11,7 +11,8 @@ class EditCalendarModal extends StatefulWidget {
   final CalendarShelfItem item;
   final int index;
   final int totalCount;
-  final Function(String newTitle, Color newColor, CalendarStyle newStyle) onSave;
+  final Function(String newTitle, Color newColor, CalendarStyle newStyle)
+  onSave;
   final VoidCallback? onDelete;
   final Future<void> Function(int oldIndex, int newIndex)? onReorder;
 
@@ -31,7 +32,8 @@ class EditCalendarModal extends StatefulWidget {
     required CalendarShelfItem item,
     required int index,
     int totalCount = 1,
-    required Function(String newTitle, Color newColor, CalendarStyle newStyle) onSave,
+    required Function(String newTitle, Color newColor, CalendarStyle newStyle)
+    onSave,
     VoidCallback? onDelete,
     Future<void> Function(int oldIndex, int newIndex)? onReorder,
     Rect? sourceRect,
@@ -75,10 +77,21 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
     super.initState();
     _currentIndex = widget.index;
     // 💡 เริ่มต้นเป็นช่องว่างโล่งๆ สำหรับปฏิทินใหม่ เพื่อ UX ที่ดี ไม่ต้องลบก่อนพิมพ์
-    final isNewCalendar = widget.onDelete == null || widget.item.title == 'ปฏิทินใหม่ 📖';
-    _titleController = TextEditingController(text: isNewCalendar ? '' : widget.item.title);
-    _selectedColor = widget.item.headerColor ?? AppColors.primary;
+    final isNewCalendar =
+        widget.onDelete == null || widget.item.title == 'ปฏิทินใหม่ 📖';
+    _titleController = TextEditingController(
+      text: isNewCalendar ? '' : widget.item.title,
+    );
+    _selectedColor = widget.item.headerColor ?? const Color(0x00000000);
     _selectedStyle = widget.item.style;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_selectedColor.toARGB32() == 0) {
+      _selectedColor = context.palette.primary;
+    }
   }
 
   @override
@@ -144,12 +157,22 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
         ),
         content: Text(
           'คุณต้องการลบ "${widget.item.title}" ออกจากหิ้งใช่หรือไม่? กิจกรรมที่ผูกอยู่กับปฏิทินเล่มนี้จะถูกลบไปด้วย',
-          style: TextStyle(fontFamily: 'Prompt', fontSize: 12.5, color: colors.textSecondary),
+          style: TextStyle(
+            fontFamily: 'Prompt',
+            fontSize: 12.5,
+            color: colors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: Text('ยกเลิก', style: TextStyle(fontFamily: 'Prompt', color: colors.textSecondary)),
+            child: Text(
+              'ยกเลิก',
+              style: TextStyle(
+                fontFamily: 'Prompt',
+                color: colors.textSecondary,
+              ),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
@@ -160,9 +183,18 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
             style: ElevatedButton.styleFrom(
               backgroundColor: colors.danger,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            child: const Text('ลบปฏิทิน', style: TextStyle(fontFamily: 'Prompt', fontWeight: FontWeight.bold, color: Colors.white)),
+            child: const Text(
+              'ลบปฏิทิน',
+              style: TextStyle(
+                fontFamily: 'Prompt',
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
           ),
         ],
       ),
@@ -237,14 +269,22 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                   const SizedBox(height: 6),
                   TextField(
                     controller: _titleController,
-                    autofocus: widget.item.title.isEmpty || widget.onDelete == null,
+                    autofocus:
+                        widget.item.title.isEmpty || widget.onDelete == null,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       hintText: 'กรุณาใส่ชื่อปฏิทินของคุณ',
-                      hintStyle: TextStyle(fontFamily: 'Prompt', color: colors.textHint, fontSize: 13),
+                      hintStyle: TextStyle(
+                        fontFamily: 'Prompt',
+                        color: colors.textHint,
+                        fontSize: 13,
+                      ),
                       filled: true,
                       fillColor: colors.surface,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: colors.border, width: 1),
@@ -255,7 +295,10 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: colors.primary, width: 1.5),
+                        borderSide: BorderSide(
+                          color: colors.primary,
+                          width: 1.5,
+                        ),
                       ),
                     ),
                   ),
@@ -265,7 +308,8 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                   // 📅 แถบสไลด์เลือกดีไซน์ปฏิทิน SVG
                   EditCalendarStyleCarousel(
                     selectedStyle: _selectedStyle,
-                    onStyleSelected: (style) => setState(() => _selectedStyle = style),
+                    onStyleSelected: (style) =>
+                        setState(() => _selectedStyle = style),
                   ),
 
                   const SizedBox(height: 14),
@@ -273,7 +317,8 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                   // 🎨 จานสีธีมปฏิทิน
                   EditCalendarPalettePicker(
                     selectedColor: _selectedColor,
-                    onColorSelected: (color) => setState(() => _selectedColor = color),
+                    onColorSelected: (color) =>
+                        setState(() => _selectedColor = color),
                   ),
 
                   const SizedBox(height: 14),
@@ -288,7 +333,9 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
                         backgroundColor: colors.primary,
                         foregroundColor: colors.buttonPrimaryText,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       child: const Text(
                         'บันทึก',

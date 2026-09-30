@@ -514,12 +514,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const barnIndicator = document.getElementById("barnDoorIndicator");
 
   function toggleBarn(forceClose = false) {
+    if (!barnBox) return;
     if (forceClose || barnBox.classList.contains("open")) {
       barnBox.classList.remove("open");
-      barnIndicator.innerHTML = "เปิดดู &#9662;";
     } else {
       barnBox.classList.add("open");
-      barnIndicator.innerHTML = "ซ่อน &#9652;";
     }
   }
 

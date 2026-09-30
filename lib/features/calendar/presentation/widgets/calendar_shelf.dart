@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_style.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/base/app_theme_colors_extension.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 import '../providers/calendar_providers.dart';
@@ -115,8 +114,8 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
 
   /// ➕ จัดการการกดปุ่มสร้างปฏิทินใหม่ (Create Calendar)
   void _handleAddCalendar(List<CalendarShelfItem> calendars, [Rect? sourceRect]) {
+    final colors = context.colors;
     if (calendars.length >= 3) {
-      final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
@@ -133,9 +132,9 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
     }
 
     final newIndex = calendars.length;
-    const defaultColor = AppColors.primary;
+    final defaultColor = colors.primary;
     const defaultStyle = CalendarStyle.basic1;
-    final newItem = const CalendarShelfItem(
+    final newItem = CalendarShelfItem(
       style: defaultStyle,
       title: '',
       headerColor: defaultColor,

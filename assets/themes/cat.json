@@ -1,0 +1,26 @@
+{
+  "key": "cat",
+  "name": "แมวเหมียว",
+  "icon": "assets/svg/icons/theme_cat.svg",
+  "unlockType": "free",
+  "isUnlocked": true,
+  "surfaceStyle": "cozyStorybook",
+  "mascot": {
+    "icon": "assets/svg/icons/theme_cat.svg",
+    "appBarSleeping": "assets/svg/appbar/sleeping_cat.svg",
+    "shelfSleeping": "assets/svg/shelf/long_sleeping_cat.svg",
+    "pawsSticker": "assets/svg/stickers/cat.svg"
+  },
+  "textures": {
+    "shelfWood": "assets/svg/shelf/wood.svg",
+    "hangingRope": "assets/svg/shelf/hanging_rope.svg",
+    "woodGrain": "assets/svg/appbar/wood_grain.svg",
+    "ivyBranch": "assets/svg/appbar/ivy_branch.svg"
+  },
+  "surfaceConfig": {
+    "blurSigma": 0.0,
+    "surfaceOpacity": 1.0,
+    "borderWidth": 2.0,
+    "hasWoodTexture": true
+  }
+}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
-import 'package:master_activity_app/core/theme/castle_theme.dart';
+import '../../../../core/theme/castle_theme.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import 'painters/castle_roof_painter.dart';
 
 /// 🏡 Lego Component: Castle Gable Roof Section
@@ -21,19 +21,18 @@ class CastleRoofSection extends StatelessWidget {
   static const double roofWidth = 326.0;
   static const double roofHeight = 148.0;
 
-  static final BoxDecoration _puffDecoration1 = BoxDecoration(
-    color: Colors.white.withValues(alpha: 0.88),
-    shape: BoxShape.circle,
-    border: Border.all(color: AppColors.woodDark, width: 1.4),
-  );
+  Widget _buildSmokePuffs(Color woodDarkColor) {
+    final puffDecoration1 = BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.88),
+      shape: BoxShape.circle,
+      border: Border.all(color: woodDarkColor, width: 1.4),
+    );
 
-  static final BoxDecoration _puffDecoration2 = BoxDecoration(
-    color: Colors.white.withValues(alpha: 0.8),
-    shape: BoxShape.circle,
-    border: Border.all(color: AppColors.woodDark, width: 1.4),
-  );
-
-  Widget _buildSmokePuffs() {
+    final puffDecoration2 = BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.8),
+      shape: BoxShape.circle,
+      border: Border.all(color: woodDarkColor, width: 1.4),
+    );
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: smokePuffAnim,
@@ -50,7 +49,7 @@ class CastleRoofSection extends StatelessWidget {
                   child: Container(
                     width: 13,
                     height: 13,
-                    decoration: _puffDecoration1,
+                    decoration: puffDecoration1,
                   ),
                 ),
                 Transform.translate(
@@ -58,7 +57,7 @@ class CastleRoofSection extends StatelessWidget {
                   child: Container(
                     width: 17,
                     height: 17,
-                    decoration: _puffDecoration2,
+                    decoration: puffDecoration2,
                   ),
                 ),
               ],
@@ -71,6 +70,8 @@ class CastleRoofSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return RepaintBoundary(
       child: SizedBox(
         width: roofWidth,
@@ -83,7 +84,7 @@ class CastleRoofSection extends StatelessWidget {
             Positioned(
               right: 60,
               top: -6,
-              child: _buildSmokePuffs(),
+              child: _buildSmokePuffs(palette.woodDark),
             ),
 
             // Masterpiece SVG Painted Roof & Chimney
@@ -92,11 +93,11 @@ class CastleRoofSection extends StatelessWidget {
               painter: CastleRoofPainter(
                 roofColor: atmosphere.primary,
                 shingleColor: atmosphere.dark,
-                woodDark: AppColors.woodDark,
-                woodWarm: AppColors.woodWarm,
-                woodFrame: AppColors.woodFrame,
-                brassGold: AppColors.brassGold,
-                butterToast: AppColors.butterToast,
+                woodDark: palette.woodDark,
+                woodWarm: palette.woodWarm,
+                woodFrame: palette.woodFrame,
+                brassGold: palette.brassGold,
+                butterToast: palette.butterToast,
               ),
             ),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_theme_colors.dart';
 import '../builtin/basic_light_colors.dart';
+export '../extensions/theme_context_x.dart';
 
 /// 🧩 Flutter ThemeExtension สำหรับส่งต่อ AppThemeColors ผ่าน ThemeData
 class AppThemeColorsExtension extends ThemeExtension<AppThemeColorsExtension> {
@@ -25,10 +26,3 @@ class AppThemeColorsExtension extends ThemeExtension<AppThemeColorsExtension> {
 
 /// Fallback colors
 const AppThemeColors defaultFallbackColors = BasicLightColors();
-
-/// 🌟 BuildContext Extension Helper สำหรับดึง AppThemeColors อย่างสะดวก
-extension AppThemeContextX on BuildContext {
-  AppThemeColors get colors =>
-      Theme.of(this).extension<AppThemeColorsExtension>()?.colors ??
-      defaultFallbackColors;
-}

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 
 /// 🪨 Lego Component: Castle Foundation Cobblestones
 /// Forms the sturdy masonry cobblestone base directly beneath the wooden cottage body.
@@ -8,24 +8,26 @@ class CastleFoundationStones extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Container(
       width: 316,
       height: 14,
       decoration: BoxDecoration(
-        color: AppColors.stoneBase,
-        border: const Border(
-          left: BorderSide(color: AppColors.woodDark, width: 3.5),
-          right: BorderSide(color: AppColors.woodDark, width: 3.5),
-          bottom: BorderSide(color: AppColors.woodDark, width: 3.5),
+        color: palette.stoneBase,
+        border: Border(
+          left: BorderSide(color: palette.woodDark, width: 3.5),
+          right: BorderSide(color: palette.woodDark, width: 3.5),
+          bottom: BorderSide(color: palette.woodDark, width: 3.5),
         ),
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(14),
           bottomRight: Radius.circular(14),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppColors.woodDark,
-            offset: Offset(0, 3),
+            color: palette.woodDark,
+            offset: const Offset(0, 3),
             blurRadius: 0,
           ),
         ],
@@ -38,7 +40,7 @@ class CastleFoundationStones extends StatelessWidget {
             width: 44,
             height: 6,
             decoration: BoxDecoration(
-              color: AppColors.stoneDark,
+              color: palette.stoneDark,
               borderRadius: BorderRadius.circular(2),
             ),
           ),

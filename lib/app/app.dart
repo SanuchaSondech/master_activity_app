@@ -13,15 +13,16 @@ class MasterActivityApp extends ConsumerWidget {
     // ดึงการตั้งค่า GoRouter จาก Riverpod
     final router = ref.watch(routerProvider);
 
-    // 🎨 ติดตามชุด Theme Bundle และ ThemeMode ปัจจุบันของแอปพลิเคชัน (Reactive Dynamic Theme & Light/Dark)
-    final themeBundle = ref.watch(currentThemeBundleProvider);
+    // 🎨 ติดตามชุด Theme Skin, Color Palette และ ThemeMode ปัจจุบัน (Decoupled Orthogonal Reactive Architecture)
+    final activeSkin = ref.watch(activeThemeSkinProvider);
+    final activePalette = ref.watch(activeColorPaletteProvider);
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
       title: 'My Activity',
       debugShowCheckedModeBanner: false,
-      theme: themeBundle.toThemeData(isDark: false), // ธีมสว่างตามที่เลือก
-      darkTheme: themeBundle.toThemeData(isDark: true), // ธีมมืดตามที่เลือก
+      theme: createThemedData(skin: activeSkin, palette: activePalette, isDark: false),
+      darkTheme: createThemedData(skin: activeSkin, palette: activePalette, isDark: true),
       themeMode: themeMode, // โหมดแสงสว่างที่บันทึกค่าไว้ (Light / Dark / System)
       routerConfig: router,
 

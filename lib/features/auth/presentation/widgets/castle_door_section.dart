@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:master_activity_app/core/theme/app_colors.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import 'painters/cottage_decor_painters.dart';
 
 /// 🚪 Lego Component: Romanesque Castle Portal & Double Door Action Button
@@ -32,6 +32,8 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.topCenter,
@@ -40,18 +42,18 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: AppColors.woodWarm,
-            border: Border.all(color: AppColors.woodDark, width: 2.5),
+            color: palette.woodWarm,
+            border: Border.all(color: palette.woodDark, width: 2.5),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(36),
               topRight: Radius.circular(36),
               bottomLeft: Radius.circular(8),
               bottomRight: Radius.circular(8),
             ),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: AppColors.woodDark,
-                offset: Offset(0, 4),
+                color: palette.woodDark,
+                offset: const Offset(0, 4),
                 blurRadius: 0,
               ),
             ],
@@ -78,10 +80,10 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                       widget.dark,
                     ],
                   ),
-                  border: const Border(
-                    top: BorderSide(color: AppColors.woodDark, width: 2),
-                    left: BorderSide(color: AppColors.woodDark, width: 2),
-                    right: BorderSide(color: AppColors.woodDark, width: 2),
+                  border: Border(
+                    top: BorderSide(color: palette.woodDark, width: 2),
+                    left: BorderSide(color: palette.woodDark, width: 2),
+                    right: BorderSide(color: palette.woodDark, width: 2),
                     bottom: BorderSide.none,
                   ),
                   borderRadius: const BorderRadius.only(
@@ -104,7 +106,7 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                     // Center Seam of Double Leaves
                     Positioned.fill(
                       child: Center(
-                        child: Container(width: 2.5, color: AppColors.woodDark),
+                        child: Container(width: 2.5, color: palette.woodDark),
                       ),
                     ),
 
@@ -119,16 +121,16 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                       margin: const EdgeInsets.symmetric(horizontal: 20),
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [AppColors.wallPaper, AppColors.butterToast],
+                          colors: [palette.wallPaper, palette.butterToast],
                         ),
-                        border: Border.all(color: AppColors.woodDark, width: 2),
+                        border: Border.all(color: palette.woodDark, width: 2),
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.woodDark,
+                            color: palette.woodDark,
                             offset: Offset(0, _isDoorPressed ? 1.0 : 2.5),
                             blurRadius: 0,
                           ),
@@ -146,12 +148,12 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
 
                           // Button Content (Key Icon & Label)
                           widget.isLoading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.woodDark),
+                                    valueColor: AlwaysStoppedAnimation<Color>(palette.woodDark),
                                   ),
                                 )
                               : Row(
@@ -175,7 +177,7 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                                           style: GoogleFonts.prompt(
                                             fontSize: 13.5,
                                             fontWeight: FontWeight.w800,
-                                            color: AppColors.woodDark,
+                                            color: palette.woodDark,
                                             letterSpacing: 0.3,
                                           ),
                                         ),
@@ -200,13 +202,13 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
             width: 24,
             height: 10,
             decoration: BoxDecoration(
-              color: AppColors.woodFrame,
-              border: Border.all(color: AppColors.woodDark, width: 2),
+              color: palette.woodFrame,
+              border: Border.all(color: palette.woodDark, width: 2),
               borderRadius: BorderRadius.circular(3),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x33000000),
-                  offset: Offset(0, 1),
+                  color: palette.woodDark.withValues(alpha: 0.2),
+                  offset: const Offset(0, 1),
                   blurRadius: 2,
                 ),
               ],
