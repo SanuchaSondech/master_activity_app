@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 
 /// 📭 หน้าต้อนรับเมื่อกระดาน Focus ว่างเปล่า (Empty State)
 class FocusCanvasEmptyState extends StatelessWidget {

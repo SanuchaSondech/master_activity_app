@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:master_activity_app/core/theme/base/app_theme_colors_extension.dart';
-import 'package:master_activity_app/core/theme/builtin/basic_light_colors.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import 'package:master_activity_app/core/widgets/focus_toolbox/animated_trash_bin_icon.dart';
 import 'package:master_activity_app/core/widgets/motion/motion.dart';
 
 Widget buildTestApp({required Widget child}) {
   return MaterialApp(
     theme: ThemeData(
-      extensions: const [
-        AppThemeColorsExtension(BasicLightColors()),
+      extensions: [
+        AppThemeColorsExtension(defaultFallbackTokens),
       ],
     ),
     home: Scaffold(
@@ -85,8 +84,8 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(
-            extensions: const [
-              AppThemeColorsExtension(BasicLightColors()),
+            extensions: [
+              AppThemeColorsExtension(defaultFallbackTokens),
             ],
           ),
           home: Builder(

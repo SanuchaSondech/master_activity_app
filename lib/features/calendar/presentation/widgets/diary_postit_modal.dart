@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/motion/motion.dart';

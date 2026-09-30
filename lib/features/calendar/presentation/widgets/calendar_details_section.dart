@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
-import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/calendar_details/calendar_details.dart';
 import '../../../../core/widgets/common/cozy_loading_shimmer.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/calendar_event_model.dart';
-import '../../theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../common/cozy_shake_widget.dart';
 import 'calendar_book_selector.dart';
 import 'cozy_color_palette_picker.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../utils/color_utils.dart';
-import '../base/app_theme_colors.dart';
+import 'app_theme_colors.dart';
 import 'unlock_type.dart';
 
 /// 🎨 โทเค็นสีที่สร้างขึ้นสำหรับแต่ละโหมด (Light/Dark Tokens)

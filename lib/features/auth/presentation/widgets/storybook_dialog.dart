@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 
 /// 📖 Cozy Storybook Alert & Action Dialog
 /// สกัดออกมาจาก LoginView / ResetPasswordView เพื่อความเป็น Composable Reusable Dialog

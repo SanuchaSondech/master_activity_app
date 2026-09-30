@@ -4,8 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:master_activity_app/core/models/calendar_shelf_item_model.dart';
 import 'package:master_activity_app/core/models/calendar_style.dart';
-import 'package:master_activity_app/core/theme/base/app_theme_colors_extension.dart';
-import 'package:master_activity_app/core/theme/builtin/basic_light_colors.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import 'package:master_activity_app/core/widgets/master_calendar/core_master_calendar.dart';
 import 'package:master_activity_app/core/widgets/mini_calendar_on_shelf/shelf_sleeping_cat_cover.dart';
 import 'package:master_activity_app/features/calendar/domain/repositories/shelf_repository.dart';
@@ -43,8 +42,8 @@ Widget buildTestWrapper({required Widget child, List<Override> overrides = const
     overrides: overrides,
     child: MaterialApp(
       theme: ThemeData(
-        extensions: const [
-          AppThemeColorsExtension(BasicLightColors()),
+        extensions: [
+          AppThemeColorsExtension(defaultFallbackTokens),
         ],
       ),
       home: Scaffold(

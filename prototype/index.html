@@ -295,8 +295,9 @@
               </div>
             </div>
             <div class="barn-toggle-tag" id="barnDoorIndicator" aria-label="Toggle accordion">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9"/>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
               </svg>
             </div>
           </div>
@@ -354,10 +355,25 @@
                 </div>
                 <span class="perk-value-text">3 &rarr; 6 เล่ม</span>
               </div>
+
+              <!-- Perk 4: Support Developer -->
+              <div class="cozy-perk-card">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="perk-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.78-8.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </div>
+                  <span class="perk-label-text">สนับสนุนผู้พัฒนา</span>
+                </div>
+                <span class="perk-value-text">ขอบคุณค้าบ</span>
+              </div>
             </div>
 
             <!-- Dual Subscription Options: 1) Primary Monthly (with Boba Sticker) 2) Secondary Yearly -->
-            <div style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+            <div style="display:flex; flex-direction:column; gap:18px; margin-top:14px;">
               <!-- 1. PRIMARY BUTTON: Monthly Plan (49 THB/month) with Boba Tea Sticker Attached -->
               <button class="barn-submit-button"
                 onclick="alert('จำลองการปลดล็อกพรีเมียมรายเดือนสำเร็จ! (49 บาท/เดือน)')"
@@ -372,17 +388,21 @@
                     <line x1="10" y1="2" x2="10" y2="8" />
                     <line x1="14" y1="2" x2="14" y2="8" />
                   </svg>
-                  <span>ราคาเท่าชานมไข่มุกแค่ 1 แก้วเอง!</span>
+                  <span>ราคาเท่าชานมไข่มุกแค่ 1 แก้ว</span>
                 </span>
-                <span style="font-size:15px; font-weight:900;">ปลดล็อกพรีเมียมรายเดือน (49 บาท/เดือน)</span>
+                <span style="font-size:15px; font-weight:900;">สมัครรายเดือน <span
+                    style="text-decoration:line-through; opacity:0.75; font-size:13px; margin-right:3px; font-weight:700;">69</span>
+                  49 บาท</span>
               </button>
 
               <!-- 2. SECONDARY BUTTON: Yearly Plan (490 THB/year) -->
               <button class="barn-submit-button" onclick="alert('จำลองการปลดล็อกพรีเมียมรายปีสำเร็จ! (490 บาท/ปี)')"
                 style="background:#FAF6EE; color:#3A1C0B; border:2px solid #3A1C0B; box-shadow:0 2.5px 0 #3A1C0B; margin:0; padding:10px 12px; position:relative;">
-                <span style="font-size:13.5px; font-weight:900;">ปลดล็อกพรีเมียมรายปี (490 บาท/ปี)</span>
-                <div style="font-size:10.5px; font-weight:700; color:#6E4930; margin-top:2px;">(เฉลี่ยเพียงเดือนละ ~40.8
-                  บาทเท่านั้น)</div>
+                <span style="font-size:13.5px; font-weight:900;">สมัครรายปี <span
+                    style="text-decoration:line-through; opacity:0.7; font-size:12px; margin-right:3px; font-weight:700;">690</span>
+                  490 บาท</span>
+                <div style="font-size:10.5px; font-weight:700; color:#6E4930; margin-top:2px;">(เฉลี่ยเพียง 40.8
+                  บาท/เดือน)</div>
               </button>
             </div>
           </div>

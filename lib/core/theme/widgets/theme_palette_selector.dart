@@ -8,7 +8,7 @@ import '../extensions/theme_context_x.dart';
 import '../models/color_palette_model.dart';
 import '../models/theme_skin_model.dart';
 import '../models/unlock_type.dart';
-import '../providers/theme_providers.dart';
+import '../theme_providers.dart';
 
 /// 🎨 Cozy Theme & Color Palette Selector (Phase 3 Component)
 /// รองรับการเลือก Visual Skin (Mascot & Texture) และ Color Palette (Light/Dark Tokens)

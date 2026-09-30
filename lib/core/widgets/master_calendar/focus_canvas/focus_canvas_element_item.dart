@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../models/focus_canvas_element_model.dart';
-import '../../../theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../utils/app_assets.dart';
 
 /// 🧩 Component สำหรับเรนเดอร์ชิ้นส่วนแต่ละชิ้นบน Focus Canvas (Post-it, Pin, Sticker)

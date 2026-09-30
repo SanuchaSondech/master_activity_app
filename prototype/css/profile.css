@@ -817,7 +817,7 @@ body {
 
 .barn-membership-container.open .barn-interior-content {
   max-height: 520px;
-  padding: 14px 16px;
+  padding: 14px 16px 18px;
   border-top: 3px solid var(--timber-heavy);
 }
 
@@ -841,51 +841,51 @@ body {
   z-index: 2;
 }
 
-/* Friendly Perk Cards */
+/* Friendly Perk Cards (Compact & Vertical Scanning) */
 .friendly-perks-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 5px;
+  margin-bottom: 8px;
 }
 
 .cozy-perk-card {
   background: #FAF6EE;
-  border: 1.8px solid #D9C8B5;
-  border-radius: 14px;
-  padding: 8px 12px;
+  border: 1.5px solid #E0D3C1;
+  border-radius: 10px;
+  padding: 5px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .perk-icon-circle {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   background: #FFFDF9;
   border: 1.5px solid var(--timber-heavy);
-  border-radius: 10px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--terracotta);
   flex-shrink: 0;
-  box-shadow: 0 1.5px 0 var(--timber-heavy);
+  box-shadow: 0 1px 0 var(--timber-heavy);
 }
 
 .perk-icon-circle svg {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
 }
 
 .perk-label-text {
-  font-size: 13px;
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 800;
   color: var(--text-primary);
 }
 
 .perk-value-text {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 900;
   color: #C85A3F;
 }

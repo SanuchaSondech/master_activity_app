@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
-import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/widgets/focus_toolbox/focus_toolbox.dart';
 
 /// 🧰 คอมโพเนนต์ถาดเครื่องมือโฟกัสส่วนล่าง (Contextual Toolbox Dock)

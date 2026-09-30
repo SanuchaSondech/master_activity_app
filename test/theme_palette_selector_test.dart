@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:master_activity_app/core/theme/models/color_palette_model.dart';
-import 'package:master_activity_app/core/theme/models/surface_style_type.dart';
-import 'package:master_activity_app/core/theme/models/theme_skin_model.dart';
-import 'package:master_activity_app/core/theme/models/unlock_type.dart';
-import 'package:master_activity_app/core/theme/providers/theme_providers.dart';
-import 'package:master_activity_app/core/theme/widgets/theme_palette_selector.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 
 void main() {
   setUpAll(() {

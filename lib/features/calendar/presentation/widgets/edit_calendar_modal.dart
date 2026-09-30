@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/models/calendar_style.dart';
 import '../../../../core/theme/extensions/theme_context_x.dart';
-import '../../../../core/theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/widgets/edit_calendar/edit_calendar.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
 import '../../../../core/widgets/motion/motion.dart';

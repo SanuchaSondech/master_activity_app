@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../base/app_theme_colors_extension.dart';
-import '../extensions/color_palette_extension.dart';
-import '../extensions/theme_skin_extension.dart';
-import '../loaders/color_palette_loader.dart';
-import '../loaders/theme_skin_loader.dart';
-import '../models/color_palette_model.dart';
-import '../models/theme_skin_model.dart';
+import 'extensions/app_theme_colors_extension.dart';
+import 'extensions/color_palette_extension.dart';
+import 'extensions/theme_skin_extension.dart';
+import 'loaders/color_palette_loader.dart';
+import 'loaders/theme_skin_loader.dart';
+import 'models/color_palette_model.dart';
+import 'models/theme_skin_model.dart';
 
 // --- Shared Preferences Keys ---
 const String _kPrefSkinKey = 'selected_skin_key';
@@ -129,9 +129,9 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
 /// 🐱 Theme Skin ปัจจุบันที่กำลังใช้งาน
 final activeThemeSkinProvider = Provider<ThemeSkinModel>((ref) {
   final skinKey = ref.watch(selectedSkinKeyProvider);
-  final allSkinsAsync = ref.watch(allThemeSkinsProvider);
+  final skinsAsync = ref.watch(allThemeSkinsProvider);
 
-  return allSkinsAsync.maybeWhen(
+  return skinsAsync.maybeWhen(
     data: (skins) {
       final match = skins.where((s) => s.key == skinKey);
       return match.isNotEmpty ? match.first : ThemeSkinModel.defaultCat();
@@ -143,9 +143,9 @@ final activeThemeSkinProvider = Provider<ThemeSkinModel>((ref) {
 /// 🎨 Color Palette ปัจจุบันที่กำลังใช้งาน
 final activeColorPaletteProvider = Provider<ColorPaletteModel>((ref) {
   final paletteKey = ref.watch(selectedPaletteKeyProvider);
-  final allPalettesAsync = ref.watch(allColorPalettesProvider);
+  final palettesAsync = ref.watch(allColorPalettesProvider);
 
-  return allPalettesAsync.maybeWhen(
+  return palettesAsync.maybeWhen(
     data: (palettes) {
       final match = palettes.where((p) => p.key == paletteKey);
       return match.isNotEmpty

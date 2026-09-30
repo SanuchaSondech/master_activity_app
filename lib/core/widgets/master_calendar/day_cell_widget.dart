@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../models/calendar_event_model.dart';
 import '../../models/holiday_model.dart';
-import '../../theme/base/app_theme_colors_extension.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../utils/app_assets.dart';
 import '../../utils/calendar_matrix_helper.dart';
 
