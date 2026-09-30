@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/castle_theme.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import 'castle_auth_form.dart';
 import 'castle_cat_mascot.dart';
 import 'castle_cottage_body.dart';

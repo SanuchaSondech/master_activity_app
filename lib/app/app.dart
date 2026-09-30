@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/theme/theme_provider.dart';
+import '../core/theme/theme.dart';
 import 'routes.dart';
 
 /// Root Widget ของแอปพลิเคชัน ทำหน้าที่เชื่อมต่อ Router, Dynamic Global Theme, และระบบ Localization ภาษาไทย

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:master_activity_app/core/theme/castle_theme.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 
 /// 🐱 Unified Masterpiece Attic Window & Chibi Cat Mascot Painter
 /// Vector atom rendering the circular storybook window, glowing warm pane,

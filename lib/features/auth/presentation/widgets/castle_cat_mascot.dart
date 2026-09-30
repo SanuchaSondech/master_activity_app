@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../../core/theme/castle_theme.dart';
-import '../../../../core/theme/extensions/theme_context_x.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import 'painters/cat_mascot_painter.dart';
 
 class PawTarget {
