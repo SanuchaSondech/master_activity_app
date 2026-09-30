@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Candle flame -->
+  <path d="M12 2C12.5 3 12.8 3.8 12 4.5C11.2 3.8 11.5 3 12 2Z" fill="currentColor"/>
+  <!-- Candle body -->
+  <path d="M12 5V7"/>
+  <!-- Top cake layer -->
+  <path d="M7 10C7 9 8 8 9.5 8H14.5C16 8 17 9 17 10V12C16.2 12.8 15.5 12.2 14.5 12C13.5 11.8 12.8 12.8 12 12.3C11.2 11.8 10.5 12.8 9.5 12C8.5 12.2 7.8 12.8 7 12V10Z"/>
+  <!-- Bottom cake tier -->
+  <path d="M5 14C5 13 6 12 7.5 12H16.5C18 12 19 13 19 14V19C19 19.5 18.5 20 18 20H6C5.5 20 5 19.5 5 19V14Z"/>
+  <!-- Plate base -->
+  <path d="M3 20H21"/>
+</svg>

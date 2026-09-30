@@ -1,0 +1,1629 @@
+:root {
+  /* Master Activity Theme Palette */
+  --bg-cream: #FAF6ED;
+  --bg-paper: #FFFDF9;
+  
+  /* Outline System - Calibrated for Clear Visual Hierarchy */
+  --timber-heavy: #452E1E;      /* Primary structural outline (AppBar, Glass Showcase) */
+  --timber-medium: #6D4C3D;     /* Interactive elements (Buttons, Tags) */
+  --timber-subtle: #C4B29E;     /* Secondary borders (Dividers, Swatches) */
+  
+  /* Natural Wood & Accent Colors */
+  --wood-light: #F4E7D3;
+  --wood-tag: #F7EAD6;
+  --terracotta: #D96B43;
+  --terracotta-soft: #FAF0E6;
+  
+  /* Text */
+  --text-primary: #3E2919;
+  --text-secondary: #7A5B45;
+  --text-muted: #A3846D;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Kanit", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE & Edge */
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+body {
+  background-color: #D9CEBE;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* Mobile Viewport */
+.device-viewport {
+  width: 100%;
+  max-width: 412px;
+  height: 880px;
+  background: var(--bg-cream);
+  border-radius: 44px;
+  border: 8px solid #2B1D16;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Status Bar */
+.mock-status-bar {
+  height: 38px;
+  padding: 12px 24px 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* 1. APPBAR TIMBER LOG (Top Level Hierarchy) */
+.appbar-container {
+  padding: 6px 16px 8px 16px;
+  position: relative;
+}
+
+.timber-appbar {
+  background: linear-gradient(180deg, #D49B64 0%, #B8793D 100%);
+  border: 3.5px solid var(--timber-heavy);
+  border-radius: 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  position: relative;
+  box-shadow: 0 4px 0 rgba(69, 46, 30, 0.35);
+}
+
+.appbar-sleeping-cat {
+  position: absolute;
+  top: -28px;
+  right: 64px;
+  width: 60px;
+  height: 36px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(69, 46, 30, 0.25));
+}
+
+.back-btn-pill {
+  width: 36px;
+  height: 36px;
+  background: #FFFDF9;
+  border: 2.5px solid var(--timber-heavy);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--timber-heavy);
+}
+
+.back-btn-pill:active {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+.back-arrow-icon {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--timber-heavy);
+  line-height: 1;
+  margin-right: 2px;
+}
+
+.appbar-bubble-title {
+  font-size: 19px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 
+    -2px -2px 0 var(--timber-heavy),  
+     2px -2px 0 var(--timber-heavy),
+    -2px  2px 0 var(--timber-heavy),
+     2px  2px 0 var(--timber-heavy),
+     0 3px 0 var(--timber-heavy);
+  letter-spacing: 0.6px;
+}
+
+.appbar-spacer {
+  width: 36px;
+}
+
+/* Scroll Area with Clean Hierarchy Breathing Space */
+.screen-scroll-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.screen-scroll-view::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* LEVEL 1: HERO - BREATHE OPEN PROFILE (No outer card, No box-in-box) */
+.profile-hero-open {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 0 4px 18px 4px;
+  border-bottom: 1.5px solid #E5DDD0;
+  position: relative;
+}
+
+/* Left: Cute Rounded-Square Avatar Photo */
+.citizen-avatar-box {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.avatar-square-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 24px;
+  border: 3.5px solid var(--timber-heavy);
+  background: #FFFDF9;
+  object-fit: cover;
+  box-shadow: 0 4px 0 rgba(69, 46, 30, 0.2);
+}
+
+.avatar-pencil-tag {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  background: var(--terracotta);
+  border: 2px solid var(--timber-heavy);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 11px;
+  box-shadow: 0 1.5px 0 var(--timber-heavy);
+}
+
+/* Right: Pure, Clean Info Fields Without Boxes */
+.citizen-info-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  max-width: 100%;
+}
+
+.profile-display-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name-edit-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--terracotta);
+  padding: 0;
+}
+
+/* Clean Title Text (NO BOX / NO BORDER) */
+.profile-clean-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--terracotta);
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+
+/* Birthday Info with Line-art Cake */
+.birthday-inline-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cake-icon-svg {
+  width: 15px;
+  height: 15px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.cake-icon-svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* SECTION HEADLINE WITH MONOCHROME MATCHING LINE-ART ICONS */
+.section-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-headline-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.section-line-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--text-primary);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.section-title-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.section-counter-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--terracotta);
+  background: var(--terracotta-soft);
+  border: 1.5px solid #EBC6B2;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+
+/* LEVEL 2: FEATURED SHOWCASE - REALISTIC WOODEN CABINET WITH GLASS DOORS */
+.glass-trophy-cabinet {
+  background: url('../assets/svg/wood_grain.svg') repeat, #C8955A;
+  background-size: 160px 96px;
+  border: 3px solid var(--timber-heavy);
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 4px 0 var(--timber-heavy);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.15s ease;
+}
+
+.glass-trophy-cabinet:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--timber-heavy);
+}
+
+/* Interior Wooden Backing Chamber with Wood Texture */
+.cabinet-glass-chamber {
+  background: 
+    linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(69, 46, 30, 0.1) 100%),
+    url('../assets/svg/wood_cabinet_back.svg') repeat, 
+    #EFE3D0;
+  background-size: 200px 90px;
+  border: 2px solid var(--timber-heavy);
+  border-radius: 12px;
+  padding: 12px 10px 8px 10px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 3px 6px rgba(69, 46, 30, 0.2);
+}
+
+/* Double Wooden-Framed Glass Doors (French Doors) */
+.glass-door-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: none;
+  z-index: 5;
+  transition: transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Slim Wooden Door Frames with Crystal Clear Glass Panes */
+.glass-door-leaf.left {
+  left: 0;
+  border-top: 3.5px solid #B67F44;
+  border-bottom: 4px solid #8C5722;
+  border-left: 4px solid #B67F44;
+  border-right: 1.5px solid var(--timber-heavy);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(225, 245, 255, 0.15) 100%);
+  transform-origin: left center;
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+.glass-door-leaf.right {
+  right: 0;
+  border-top: 3.5px solid #B67F44;
+  border-bottom: 4px solid #8C5722;
+  border-right: 4px solid #8C5722;
+  border-left: 1.5px solid var(--timber-heavy);
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(225, 245, 255, 0.15) 100%);
+  transform-origin: right center;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Glass Sheen Streak Across Wooden Panes */
+.glass-door-leaf::after {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 10px;
+  width: 25px;
+  height: 180px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: rotate(25deg);
+}
+
+/* Paired Center Brass Door Handles */
+.glass-leaf-handle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 6;
+}
+
+.glass-leaf-handle.left {
+  right: 4px;
+}
+
+.glass-leaf-handle.right {
+  left: 4px;
+}
+
+.handle-mount {
+  width: 7px;
+  height: 5px;
+  background: #E5A93C;
+  border: 1.5px solid var(--timber-heavy);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 var(--timber-heavy);
+}
+
+.handle-bar {
+  width: 4px;
+  height: 26px;
+  background: linear-gradient(90deg, #FDE2A7, #E5A93C, #B06500);
+  border: 1.5px solid var(--timber-heavy);
+  border-radius: 3px;
+  box-shadow: 1px 1px 2px rgba(69, 46, 30, 0.4);
+}
+
+.cabinet-medals-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.cabinet-medal-pedestal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.cabinet-medal-pedestal img {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 3px 2px rgba(69, 46, 30, 0.25));
+}
+
+.pedestal-base {
+  width: 44px;
+  height: 7px;
+  background: #A84D35;
+  border: 1.5px solid var(--timber-heavy);
+  border-radius: 4px;
+  margin-top: -3px;
+  box-shadow: 0 2px 0 var(--timber-heavy);
+}
+
+/* LEVEL 3: THEME & COLOR PALETTES */
+.theme-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sub-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.theme-capsule-row {
+  display: flex;
+  gap: 8px;
+}
+
+.theme-capsule-btn {
+  flex: 1;
+  height: 36px;
+  box-sizing: border-box;
+  background: var(--bg-paper);
+  border: 2px solid var(--timber-heavy);
+  border-radius: 20px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 var(--timber-heavy);
+  transition: all 0.1s ease;
+}
+
+.theme-capsule-btn.active {
+  background: #FCE8D5;
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+/* Locked Theme Pill */
+.theme-capsule-btn.locked {
+  opacity: 0.88;
+  border-style: dashed;
+  position: relative;
+}
+
+.item-lock-icon {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
+.item-lock-icon.purchase {
+  color: #C85A3F;
+}
+
+.item-lock-icon.achievement {
+  color: #2D6A4F;
+}
+
+/* Swatch Locked State */
+.swatch-capsule.locked {
+  opacity: 0.88;
+}
+
+.palette-lock-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+  transition: transform 0.15s ease;
+  pointer-events: none;
+}
+
+/* 1) Purchase Lock Badge (Terracotta Padlock) */
+.palette-lock-badge.purchase,
+.swatch-capsule[data-unlock="purchase"] .palette-lock-badge {
+  background: #C85A3F;
+  border: 1.2px solid #FFF5EE;
+}
+
+/* 2) Achievement Lock Badge (Forest Green Trophy) */
+.palette-lock-badge.achievement,
+.swatch-capsule[data-unlock="achievement"] .palette-lock-badge {
+  background: #2D6A4F;
+  border: 1.2px solid #F0F6F4;
+}
+
+.palette-lock-badge svg {
+  width: 9.5px;
+  height: 9.5px;
+  color: #FFFFFF;
+}
+
+/* Hide check badge when locked */
+.swatch-capsule.locked .palette-check-badge {
+  display: none !important;
+}
+
+.theme-capsule-btn.more-btn {
+  flex: 0 0 42px;
+  height: 36px;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.expandable-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.34, 1.25, 0.64, 1), margin 0.3s ease;
+  background: transparent;
+  border: none;
+  margin: 0;
+}
+
+.expandable-drawer-inner {
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.34, 1.25, 0.64, 1);
+  padding: 0;
+}
+
+.expandable-drawer.open {
+  grid-template-rows: 1fr;
+  margin-top: 6px;
+}
+
+.expandable-drawer.open .expandable-drawer-inner {
+  opacity: 1;
+  transform: translateY(0);
+  padding-bottom: 6px;
+}
+
+.drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+#morePalettesDrawer .drawer-grid {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 2px 0 6px 0;
+}
+
+/* 3B: Swatches - 5 Palettes per Row with Tactile isPressed Design */
+.swatch-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.swatch-capsule {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  position: relative;
+  background: var(--bg-paper);
+  border: 2px solid var(--timber-heavy);
+  border-radius: 8px;
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 var(--timber-heavy);
+  box-sizing: border-box;
+  transition: transform 0.12s cubic-bezier(0.34, 1.3, 0.64, 1), box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+/* Touch feedback (No hover on mobile) */
+.swatch-capsule:active {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 var(--timber-heavy);
+}
+
+/* NEW isPressed / Selected State (พาเรทที่ถูกเลือกอยู่ - สัมผัสยุบตัว 3D จริง + แถบขอบ Terracotta + เงาลึก) */
+.swatch-capsule.active {
+  transform: translateY(2px);
+  border: 2px solid var(--terracotta);
+  box-shadow: 
+    0 0.5px 0 var(--timber-heavy),
+    inset 0 0 0 1.5px #FFFFFF,
+    inset 0 2px 4px rgba(58, 28, 11, 0.25);
+}
+
+.palette-stripe {
+  flex: 1;
+  height: 100%;
+  display: block;
+}
+
+/* Tactile Checkmark Pin Badge on Selected Palette */
+.palette-check-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 14px;
+  height: 14px;
+  background: var(--timber-heavy);
+  border: 1.5px solid #FFFFFF;
+  border-radius: 50%;
+  color: #FFFFFF;
+  font-size: 8.5px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.swatch-capsule.active .palette-check-badge {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Compact more button specifically for swatches */
+.theme-capsule-btn.more-btn.swatch-more-btn {
+  flex: 0 0 26px;
+  height: 26px;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 var(--timber-heavy);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.more-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.theme-capsule-btn.more-btn.swatch-more-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 var(--timber-heavy);
+}
+
+.theme-capsule-btn.more-btn.swatch-more-btn.open {
+  background: #FCE8D5;
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.theme-capsule-btn.more-btn.swatch-more-btn.open .more-btn-icon {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+/* LEVEL 4: BARN DOOR MEMBERSHIP ACCORDION */
+.barn-membership-container {
+  background: #E88358;
+  border: 3px solid var(--timber-heavy);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 4px 0 var(--timber-heavy);
+}
+
+.barn-header-bar {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  background: linear-gradient(180deg, #E58254 0%, #C8693E 100%);
+  color: #FFFFFF;
+}
+
+.barn-title-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 1.5px 1.5px 0 var(--timber-heavy);
+}
+
+.barn-toggle-tag {
+  background: #FFFDF9;
+  border: 2px solid var(--timber-heavy);
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-primary);
+  box-shadow: 0 2px 0 var(--timber-heavy);
+}
+
+.barn-interior-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.34, 1.25, 0.64, 1), padding 0.3s ease;
+  background: #FFFDF7;
+  padding: 0 16px;
+}
+
+.barn-membership-container.open .barn-interior-content {
+  max-height: 520px;
+  padding: 14px 16px;
+  border-top: 3px solid var(--timber-heavy);
+}
+
+/* Floating Boba Tea Sticker Callout Badge on Primary Button */
+.button-boba-sticker {
+  position: absolute;
+  top: -11px;
+  right: 12px;
+  background: #FFFDF9;
+  border: 1.5px solid #C85A3F;
+  color: #C85A3F;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(69, 46, 30, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transform: rotate(-1deg);
+  z-index: 2;
+}
+
+/* Friendly Perk Cards */
+.friendly-perks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cozy-perk-card {
+  background: #FAF6EE;
+  border: 1.8px solid #D9C8B5;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perk-icon-circle {
+  width: 32px;
+  height: 32px;
+  background: #FFFDF9;
+  border: 1.5px solid var(--timber-heavy);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--terracotta);
+  flex-shrink: 0;
+  box-shadow: 0 1.5px 0 var(--timber-heavy);
+}
+
+.perk-icon-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.perk-card-info {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.perk-card-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.perk-card-desc {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.perk-badge-highlight {
+  color: #C85A3F;
+  font-weight: 900;
+  background: #FFE8DF;
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid #F5B099;
+}
+
+.perk-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+
+.perk-badge-check {
+  background: #FAF0E6;
+  border: 1.5px solid var(--terracotta);
+  color: var(--terracotta);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.barn-submit-button {
+  width: 100%;
+  background: #FFFDF9;
+  border: 3px solid var(--timber-heavy);
+  border-radius: 18px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-primary);
+  box-shadow: 0 3px 0 var(--timber-heavy);
+  cursor: pointer;
+  margin: 6px 0 8px 0;
+}
+
+.barn-submit-button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.barn-close-button {
+  width: 100%;
+  background: #FAF0E6;
+  border: 1.5px solid var(--timber-medium);
+  border-radius: 12px;
+  padding: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* LEVEL 5: UTILITY - SECURITY & ACCOUNT */
+.utility-pill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.utility-pill-item {
+  background: var(--bg-paper);
+  border: 2px solid var(--timber-medium);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(69, 46, 30, 0.15);
+}
+
+.utility-pill-item.danger {
+  color: #B8502B;
+  border-color: #C8693E;
+  background: #FFF5F2;
+}
+
+/* MODAL: ALL MEDALS CATALOG */
+.cozy-modal-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(43, 29, 22, 0.65);
+  display: none;
+  align-items: flex-end;
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.cozy-modal-backdrop.active {
+  display: flex;
+}
+
+.cozy-modal-backdrop.center-modal {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.cozy-center-card {
+  background: #FFFDF9;
+  border: 3.5px solid var(--timber-heavy);
+  border-radius: 24px;
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 18px 20px 18px;
+  box-shadow: 
+    0 10px 28px rgba(45, 30, 20, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  animation: popInModal 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popInModal {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.center-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px dashed #E5D5C1;
+}
+
+.center-modal-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.center-modal-close {
+  background: #F4ECE1;
+  border: 1.5px solid var(--timber-heavy);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: 0 1.5px 0 var(--timber-heavy);
+  transition: all 0.1s ease;
+  line-height: 1;
+}
+
+.center-modal-close:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* Rustic Handcrafted Unlock Tag & Requirement Box (Zero AI Slop) */
+.unlock-modal-body {
+  text-align: center;
+}
+
+.rustic-unlock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.rustic-unlock-tag.purchase-tag {
+  background: #FFF5EE;
+  border: 1.5px solid #E07A5F;
+  color: #C85A3F;
+}
+
+.rustic-unlock-tag.achievement-tag {
+  background: #F0F6F4;
+  border: 1.5px solid #488B6A;
+  color: #2D6A4F;
+}
+
+.unlock-tag-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.unlock-desc-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.45;
+  margin: 10px 0 14px 0;
+}
+
+.rustic-requirement-box {
+  background: #FAF5E8;
+  border: 2px solid #D9B78F;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: left;
+  margin: 10px 0 14px 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.req-box-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: #8C552E;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.req-box-desc {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.secondary-wood-btn {
+  background: linear-gradient(180deg, #FAF6EE 0%, #EFE3D0 100%) !important;
+  color: #3A1C0B !important;
+  border-color: #3A1C0B !important;
+  box-shadow: 0 3px 0 #3A1C0B !important;
+}
+
+.secondary-wood-btn:active {
+  box-shadow: 0 1px 0 #3A1C0B !important;
+  transform: translateY(2px);
+}
+
+.cozy-bottom-sheet {
+  background: #FFFDF9;
+  border-top: 4px solid var(--timber-heavy);
+  border-left: 4px solid var(--timber-heavy);
+  border-right: 4px solid var(--timber-heavy);
+  border-radius: 32px 32px 0 0;
+  width: 100%;
+  max-height: 80%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 26px 18px;
+  box-shadow: 0 -8px 24px rgba(69, 46, 30, 0.25);
+}
+
+.sheet-handle-bar {
+  width: 44px;
+  height: 5px;
+  background: #D9C8B5;
+  border-radius: 3px;
+  margin: 0 auto 12px auto;
+}
+
+.sheet-header-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text-primary);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.sheet-scroll-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sheet-scroll-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ========================================================
+   AUTHENTIC WOODEN CABINET DRAWER MODAL
+   Matching Cabinet Wood Grain, Brass Plaque, Felt Lining
+   ======================================================== */
+.cabinet-drawer-sheet {
+  background: 
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(69, 46, 30, 0.08) 100%),
+    url('../assets/svg/wood_drawer_back.svg') repeat, 
+    #EFE3D0;
+  background-size: 400px 240px;
+  border-top: 5px solid #452E1E;
+  border-left: 5px solid #452E1E;
+  border-right: 5px solid #452E1E;
+  border-radius: 32px 32px 0 0;
+  width: 100%;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 20px 16px;
+  box-shadow: 
+    0 -12px 32px rgba(45, 30, 20, 0.45),
+    inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  animation: slideUpDrawer 0.32s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+@keyframes slideUpDrawer {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Vintage Brass Pull Handle */
+.drawer-brass-handle-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.drawer-brass-handle {
+  width: 80px;
+  height: 12px;
+  background: linear-gradient(180deg, #FFE89E 0%, #D49B28 50%, #8C550E 100%);
+  border: 1.5px solid #5C3308;
+  border-radius: 8px;
+  box-shadow: 
+    0 3px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+}
+
+.brass-handle-rivet {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5C3308;
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.6), 0 0.5px 0 rgba(255, 255, 255, 0.5);
+}
+
+.brass-handle-grip {
+  flex: 1;
+  height: 3px;
+  margin: 0 4px;
+  background: rgba(92, 51, 8, 0.4);
+  border-radius: 2px;
+}
+
+/* Engraved Brass Plaque Header */
+/* Engraved Brass Plaque Header */
+.drawer-brass-plaque {
+  position: relative;
+  background: linear-gradient(180deg, #FDECA8 0%, #E0A635 48%, #A86B12 100%);
+  border: 2px solid #5C3308;
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: center;
+  margin-bottom: 12px;
+  box-shadow: 
+    0 3.5px 0 #3E1E05,
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.7);
+}
+
+.plaque-screw {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5C3308;
+  border: 1px solid #FFE89E;
+  box-shadow: inset 0 0.5px 1px rgba(0,0,0,0.5);
+}
+
+.plaque-screw.top-left { top: 5px; left: 6px; }
+.plaque-screw.top-right { top: 5px; right: 6px; }
+.plaque-screw.bottom-left { bottom: 5px; left: 6px; }
+.plaque-screw.bottom-right { bottom: 5px; right: 6px; }
+
+.plaque-title-main {
+  font-size: 15px;
+  font-weight: 900;
+  color: #3D1C05;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.3px;
+}
+
+/* Medal Catalog List Tray (Borderless, Clean Minimal Flow) */
+.drawer-felt-tray {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.drawer-felt-tray::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Quest Card In Drawer (Clean, Minimal, No Hover) */
+.drawer-quest-card {
+  background: #FFFDF9;
+  border: 2px solid #6E3B1C;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 
+    0 3px 0 #522710,
+    inset 0 1px 0 #FFFFFF;
+}
+
+.drawer-quest-card.max-unlocked {
+  background: #F8FDFF;
+  border-color: #0077B6;
+  box-shadow: 0 3px 0 #005A8C, inset 0 1px 0 #FFFFFF;
+}
+
+.drawer-quest-card.locked {
+  background: #F2ECE1;
+  opacity: 0.85;
+}
+
+/* Medal Stage Pedestal */
+.card-medal-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 48px;
+}
+
+.card-medal-img {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 2.5px 2px rgba(60, 30, 15, 0.3));
+}
+
+.card-medal-pedestal {
+  width: 38px;
+  height: 6px;
+  background: #A84D35;
+  border: 1.5px solid #452E1E;
+  border-radius: 3px;
+  margin-top: -3px;
+  box-shadow: 0 1.5px 0 #452E1E;
+}
+
+/* Card Body Info */
+.card-quest-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-quest-header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.card-quest-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #3E2010;
+  line-height: 1.2;
+}
+
+.card-quest-desc {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6E4930;
+  margin: 2px 0 4px 0;
+  line-height: 1.3;
+}
+
+/* Inlaid Wood Progress Bar Row (No % label) */
+.card-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-progress-channel {
+  flex: 1;
+  background: #E5D5C1;
+  border: 1.5px solid #633316;
+  border-radius: 6px;
+  height: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.2);
+}
+
+.card-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.card-progress-fill.fill-gold {
+  background: linear-gradient(90deg, #F9C846 0%, #FFB703 100%);
+}
+
+.card-progress-fill.fill-diamond {
+  background: linear-gradient(90deg, #48CAE4 0%, #0096C7 100%);
+}
+
+.card-progress-fill.fill-silver {
+  background: linear-gradient(90deg, #D0D8DC 0%, #90A4AE 100%);
+}
+
+.card-progress-fill.fill-bronze {
+  background: linear-gradient(90deg, #F4A261 0%, #E76F51 100%);
+}
+
+.card-progress-count {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7D4925;
+  white-space: nowrap;
+}
+
+/* Action Button */
+.card-action-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.card-equip-btn {
+  background: #FFFDF9;
+  border: 2px solid #5A2E16;
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #452E1E;
+  cursor: pointer;
+  box-shadow: 0 2.5px 0 #3A1C0B;
+  white-space: nowrap;
+}
+
+.card-equip-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #3A1C0B;
+}
+
+.card-equipped-tag {
+  background: linear-gradient(180deg, #E58254 0%, #C8693E 100%);
+  border: 2px solid #5A2E16;
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 0 rgba(69, 46, 30, 0.5);
+  box-shadow: 0 2.5px 0 #3A1C0B;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-locked-tag {
+  background: #EAE2D5;
+  border: 1.5px solid #A89885;
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #8C7864;
+  white-space: nowrap;
+}
+
+/* Push Close Button */
+.drawer-push-close-btn {
+  width: 100%;
+  background: #984E27;
+  border: 2.5px solid #45210E;
+  border-radius: 16px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #FFF8EE;
+  text-shadow: 1px 1px 0 #280E03;
+  box-shadow: 0 3px 0 #280E03;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.drawer-push-close-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #280E03;
+}
+/* DATE WHEEL PICKER MODAL (Matching User Screenshot) */
+.wheel-picker-sheet {
+  background: #FFFDF9;
+  border-top: 3.5px solid var(--timber-heavy);
+  border-left: 3.5px solid var(--timber-heavy);
+  border-right: 3.5px solid var(--timber-heavy);
+  border-radius: 28px 28px 0 0;
+  width: 100%;
+  padding: 0 0 20px 0;
+  box-shadow: 0 -8px 24px rgba(69, 46, 30, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.wheel-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 14px 20px;
+  border-bottom: 1px solid #EFE6D8;
+}
+
+.wheel-btn-cancel {
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: #8C786A;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.wheel-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.wheel-btn-confirm {
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--terracotta);
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* 3-Column Scroll Wheel Stage */
+.wheel-columns-stage {
+  height: 200px;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: 0 16px;
+}
+
+/* Center Highlight Selection Band (Pill Container) */
+.wheel-selection-highlight {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  right: 16px;
+  height: 44px;
+  transform: translateY(-50%);
+  background: #FAF0E6;
+  border-radius: 14px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Individual Scrolling Column */
+.wheel-column {
+  flex: 1;
+  height: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: relative;
+  z-index: 2;
+  padding: 78px 0;
+}
+
+.wheel-column::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-item {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #8C786A;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.wheel-item.selected {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+

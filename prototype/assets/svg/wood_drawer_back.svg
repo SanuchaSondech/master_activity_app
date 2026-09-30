@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+  <defs>
+    <!-- Seamless Flat Base Tone matching Cabinet Interior -->
+    <linearGradient id="drawerWoodBase" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EFE3D0"/>
+      <stop offset="100%" stop-color="#EFE3D0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 100% Solid Seamless Base Layer -->
+  <rect width="400" height="240" fill="url(#drawerWoodBase)"/>
+
+  <!-- Continuous Seamless Wood Grain Fibers (Periodic boundary condition: X=0 matches X=400) -->
+  <!-- Primary Warm Timber Fibers -->
+  <path d="M0,20 C110,12 280,28 400,20" fill="none" stroke="#B8874E" stroke-width="1.3" opacity="0.32"/>
+  <path d="M0,22 C112,14 282,30 400,22" fill="none" stroke="#D2A46B" stroke-width="0.8" opacity="0.25"/>
+
+  <path d="M0,52 C80,60 260,44 400,52" fill="none" stroke="#A8753C" stroke-width="1.4" opacity="0.28"/>
+  <path d="M0,54 C82,62 262,46 400,54" fill="none" stroke="#D9AC74" stroke-width="0.7" opacity="0.2"/>
+
+  <path d="M0,86 C130,78 270,94 400,86" fill="none" stroke="#B8874E" stroke-width="1.2" opacity="0.3"/>
+  
+  <path d="M0,120 C90,130 290,110 400,120" fill="none" stroke="#A8753C" stroke-width="1.5" opacity="0.28"/>
+  <path d="M0,122 C92,132 292,112 400,122" fill="none" stroke="#D2A46B" stroke-width="0.8" opacity="0.2"/>
+
+  <path d="M0,154 C120,146 270,162 400,154" fill="none" stroke="#B8874E" stroke-width="1.2" opacity="0.32"/>
+
+  <path d="M0,188 C70,198 280,178 400,188" fill="none" stroke="#A8753C" stroke-width="1.4" opacity="0.28"/>
+  <path d="M0,190 C72,200 282,180 400,190" fill="none" stroke="#D9AC74" stroke-width="0.7" opacity="0.2"/>
+
+  <path d="M0,222 C110,214 270,230 400,222" fill="none" stroke="#B8874E" stroke-width="1.3" opacity="0.3"/>
+
+  <!-- Subtle Micro-growth Rings -->
+  <path d="M0,36 C140,42 240,32 400,36" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+  <path d="M0,70 C100,64 290,74 400,70" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+  <path d="M0,104 C150,110 230,100 400,104" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+  <path d="M0,138 C110,132 280,142 400,138" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+  <path d="M0,172 C130,178 250,168 400,172" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+  <path d="M0,206 C90,200 290,210 400,206" fill="none" stroke="#C8965C" stroke-width="0.9" opacity="0.18"/>
+</svg>

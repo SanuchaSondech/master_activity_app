@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="90" viewBox="0 0 200 90">
+  <defs>
+    <!-- Seamless Flat Base Tone matching Cabinet Interior -->
+    <linearGradient id="cabWoodBase" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EFE3D0"/>
+      <stop offset="100%" stop-color="#EFE3D0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 100% Solid Seamless Base Layer -->
+  <rect width="200" height="90" fill="url(#cabWoodBase)"/>
+
+  <!-- Continuous Seamless Wood Grain Fibers (Periodic boundary condition: X=0 matches X=200) -->
+  <path d="M0,15 C60,8 140,22 200,15" fill="none" stroke="#B8874E" stroke-width="1.2" opacity="0.32"/>
+  <path d="M0,35 C50,42 150,28 200,35" fill="none" stroke="#A8753C" stroke-width="1.3" opacity="0.28"/>
+  <path d="M0,55 C70,48 130,62 200,55" fill="none" stroke="#B8874E" stroke-width="1.2" opacity="0.3"/>
+  <path d="M0,75 C60,82 140,68 200,75" fill="none" stroke="#A8753C" stroke-width="1.3" opacity="0.28"/>
+
+  <!-- Subtle Micro-growth Rings -->
+  <path d="M0,25 C80,30 120,20 200,25" fill="none" stroke="#C8965C" stroke-width="0.8" opacity="0.18"/>
+  <path d="M0,45 C40,40 160,50 200,45" fill="none" stroke="#C8965C" stroke-width="0.8" opacity="0.18"/>
+  <path d="M0,65 C70,70 130,60 200,65" fill="none" stroke="#C8965C" stroke-width="0.8" opacity="0.18"/>
+  <path d="M0,85 C50,80 150,90 200,85" fill="none" stroke="#C8965C" stroke-width="0.8" opacity="0.18"/>
+</svg>

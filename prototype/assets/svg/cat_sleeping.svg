@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 70" width="120" height="70">
+  <!-- Cat Body -->
+  <ellipse cx="60" cy="48" rx="42" ry="20" fill="#E58742" stroke="#452E1E" stroke-width="4"/>
+  <!-- Dark Orange Stripes on Back -->
+  <path d="M48 30 C50 38 48 44 46 50" fill="none" stroke="#C46424" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 28 C62 36 60 44 58 52" fill="none" stroke="#C46424" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M72 30 C74 38 72 44 70 50" fill="none" stroke="#C46424" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Curled Tail -->
+  <path d="M96 52 C108 52 114 40 108 32 C104 26 96 30 96 34" fill="none" stroke="#E58742" stroke-width="8" stroke-linecap="round"/>
+  <path d="M96 52 C108 52 114 40 108 32 C104 26 96 30 96 34" fill="none" stroke="#452E1E" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Sleeping Head -->
+  <circle cx="36" cy="44" r="22" fill="#E58742" stroke="#452E1E" stroke-width="4"/>
+  <!-- Ears -->
+  <polygon points="20,30 14,12 30,24" fill="#E58742" stroke="#452E1E" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="20,26 17,16 26,23" fill="#FADBC8"/>
+  <polygon points="42,24 54,12 50,30" fill="#E58742" stroke="#452E1E" stroke-width="3.5" stroke-linejoin="round"/>
+  <polygon points="44,24 51,16 48,27" fill="#FADBC8"/>
+  <!-- Sleeping Eyes (curved lines) -->
+  <path d="M23 44 C26 49 31 49 33 44" fill="none" stroke="#452E1E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M39 44 C42 49 47 49 49 44" fill="none" stroke="#452E1E" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Nose and Mouth -->
+  <polygon points="36,49 33,46 39,46" fill="#A84D35"/>
+  <path d="M33 52 C35 55 36 55 36 52 C36 55 37 55 39 52" fill="none" stroke="#452E1E" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Paws tucked -->
+  <ellipse cx="28" cy="62" rx="9" ry="5" fill="#FAF5E8" stroke="#452E1E" stroke-width="3"/>
+  <ellipse cx="46" cy="62" rx="9" ry="5" fill="#FAF5E8" stroke="#452E1E" stroke-width="3"/>
+</svg>

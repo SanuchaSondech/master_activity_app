@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Wooden/Bronze Coin Body with Chunky Outline -->
+  <circle cx="40" cy="40" r="35" fill="#D98236" stroke="#452E1E" stroke-width="4.5"/>
+  <circle cx="40" cy="40" r="28" fill="#F1A953" stroke="#452E1E" stroke-width="2.5"/>
+  <circle cx="40" cy="40" r="24" fill="#F8C275"/>
+  <!-- Chunky Star Emblem -->
+  <polygon points="40,20 44,32 56,33 46,41 50,53 40,45 30,53 34,41 24,33 36,32" fill="#FAF5E8" stroke="#452E1E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shiny highlight dot -->
+  <circle cx="40" cy="38" r="3.5" fill="#D98236"/>
+</svg>

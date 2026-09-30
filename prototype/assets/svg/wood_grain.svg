@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+  <defs>
+    <linearGradient id="woodBase" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#DEB078"/>
+      <stop offset="50%" stop-color="#CD985C"/>
+      <stop offset="100%" stop-color="#B88042"/>
+    </linearGradient>
+  </defs>
+  <!-- Base Wood Tone -->
+  <rect width="200" height="120" fill="url(#woodBase)"/>
+  
+  <!-- Subtle Organic Wood Grain Fibers -->
+  <path d="M0,20 Q60,26 120,18 T200,24" fill="none" stroke="#A66E34" stroke-width="1.2" opacity="0.35"/>
+  <path d="M0,38 Q80,48 150,36 T200,42" fill="none" stroke="#8C5722" stroke-width="1.4" opacity="0.3"/>
+  <path d="M0,60 Q50,52 110,64 T200,58" fill="none" stroke="#A66E34" stroke-width="1.2" opacity="0.35"/>
+  <path d="M0,82 Q90,92 160,78 T200,86" fill="none" stroke="#8C5722" stroke-width="1.5" opacity="0.25"/>
+  <path d="M0,104 Q70,98 130,108 T200,102" fill="none" stroke="#A66E34" stroke-width="1.2" opacity="0.35"/>
+
+  <!-- Wood Knot Ellipse -->
+  <ellipse cx="145" cy="40" rx="14" ry="6" fill="none" stroke="#8C5722" stroke-width="1.5" opacity="0.35"/>
+  <ellipse cx="145" cy="40" rx="7" ry="3" fill="#8C5722" opacity="0.25"/>
+  <path d="M110,40 Q130,28 145,28 Q165,28 180,40" fill="none" stroke="#8C5722" stroke-width="1.2" opacity="0.25"/>
+  <path d="M115,42 Q130,52 145,52 Q160,52 175,42" fill="none" stroke="#8C5722" stroke-width="1.2" opacity="0.25"/>
+</svg>
