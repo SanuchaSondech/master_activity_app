@@ -4,6 +4,7 @@
     "track_name": "การจัดการ To-do List",
     "current_value": 50,
     "unit": "รายการ",
+    "icon": "assets/svg/medal_todo.svg",
     "tiers": [
       {
         "tier": "bronze",
@@ -11,7 +12,7 @@
         "required": 5,
         "title": "ก้าวแรกของความสำเร็จ",
         "description": "ทำรายการ To-do list สำเร็จครบ 5 รายการ",
-        "icon": "assets/svg/badge_bronze.svg"
+        "icon": "assets/svg/medal_todo.svg"
       },
       {
         "tier": "silver",
@@ -19,7 +20,7 @@
         "required": 20,
         "title": "ก้าวหน้าสม่ำเสมอ",
         "description": "ทำรายการ To-do list สำเร็จครบ 20 รายการ",
-        "icon": "assets/svg/badge_silver.svg"
+        "icon": "assets/svg/medal_todo.svg"
       },
       {
         "tier": "gold",
@@ -27,7 +28,7 @@
         "required": 50,
         "title": "ยอดนักจัดการเวลา",
         "description": "ทำรายการ To-do list สำเร็จครบ 50 รายการ",
-        "icon": "assets/svg/badge_gold.svg"
+        "icon": "assets/svg/medal_todo.svg"
       },
       {
         "tier": "diamond",
@@ -35,47 +36,7 @@
         "required": 100,
         "title": "ปรมาจารย์แห่งเป้าหมาย",
         "description": "ทำรายการ To-do list สำเร็จครบ 100 รายการ",
-        "icon": "assets/svg/badge_diamond.svg"
-      }
-    ]
-  },
-  {
-    "track_id": "calendar_quest",
-    "track_name": "การสร้างสมุดปฏิทิน",
-    "current_value": 3,
-    "unit": "เล่ม",
-    "tiers": [
-      {
-        "tier": "bronze",
-        "tier_name": "ระดับทองแดง",
-        "required": 2,
-        "title": "ผู้ริเริ่มจดบันทึก",
-        "description": "สร้างสมุดปฏิทินครบ 2 เล่ม",
-        "icon": "assets/svg/badge_bronze.svg"
-      },
-      {
-        "tier": "silver",
-        "tier_name": "ระดับเงิน",
-        "required": 5,
-        "title": "นักสะสมความทรงจำ",
-        "description": "สร้างสมุดปฏิทินครบ 5 เล่ม",
-        "icon": "assets/svg/badge_silver.svg"
-      },
-      {
-        "tier": "gold",
-        "tier_name": "ระดับทอง",
-        "required": 10,
-        "title": "หอสมุดส่วนตัว",
-        "description": "สร้างสมุดปฏิทินครบ 10 เล่ม",
-        "icon": "assets/svg/badge_gold.svg"
-      },
-      {
-        "tier": "diamond",
-        "tier_name": "ระดับเพชร",
-        "required": 20,
-        "title": "ปราชญ์แห่งกาลเวลา",
-        "description": "สร้างสมุดปฏิทินครบ 20 เล่ม",
-        "icon": "assets/svg/badge_diamond.svg"
+        "icon": "assets/svg/medal_todo.svg"
       }
     ]
   },
@@ -84,6 +45,7 @@
     "track_name": "การจัดระเบียบความคิด",
     "current_value": 4,
     "unit": "แผ่น",
+    "icon": "assets/svg/medal_focus.svg",
     "tiers": [
       {
         "tier": "bronze",
@@ -91,7 +53,7 @@
         "required": 5,
         "title": "จุดประกายไอเดีย",
         "description": "แปะกระดาษโน้ตบนบอร์ดครบ 5 แผ่น",
-        "icon": "assets/svg/badge_bronze.svg"
+        "icon": "assets/svg/medal_focus.svg"
       },
       {
         "tier": "silver",
@@ -99,7 +61,7 @@
         "required": 15,
         "title": "ผู้จัดระเบียบความคิด",
         "description": "แปะกระดาษโน้ตบนบอร์ดครบ 15 แผ่น",
-        "icon": "assets/svg/badge_silver.svg"
+        "icon": "assets/svg/medal_focus.svg"
       },
       {
         "tier": "gold",
@@ -107,7 +69,7 @@
         "required": 30,
         "title": "สถาปนิกทางความคิด",
         "description": "แปะกระดาษโน้ตบนบอร์ดครบ 30 แผ่น",
-        "icon": "assets/svg/badge_gold.svg"
+        "icon": "assets/svg/medal_focus.svg"
       },
       {
         "tier": "diamond",
@@ -115,7 +77,7 @@
         "required": 50,
         "title": "อัจฉริยะนักเชื่อมโยง",
         "description": "แปะกระดาษโน้ตบนบอร์ดครบ 50 แผ่น",
-        "icon": "assets/svg/badge_diamond.svg"
+        "icon": "assets/svg/medal_focus.svg"
       }
     ]
   },
@@ -124,6 +86,7 @@
     "track_name": "การเช็คอินต่อเนื่อง",
     "current_value": 14,
     "unit": "วัน",
+    "icon": "assets/svg/medal_streak.svg",
     "tiers": [
       {
         "tier": "bronze",
@@ -131,7 +94,7 @@
         "required": 3,
         "title": "หนึ่งสัปดาห์แสนอบอุ่น",
         "description": "เช็คอินติดต่อกันครบ 3 วัน",
-        "icon": "assets/svg/badge_bronze.svg"
+        "icon": "assets/svg/medal_streak.svg"
       },
       {
         "tier": "silver",
@@ -139,7 +102,7 @@
         "required": 7,
         "title": "ครึ่งเดือนแห่งวินัย",
         "description": "เช็คอินติดต่อกันครบ 7 วัน",
-        "icon": "assets/svg/badge_silver.svg"
+        "icon": "assets/svg/medal_streak.svg"
       },
       {
         "tier": "gold",
@@ -147,7 +110,7 @@
         "required": 14,
         "title": "ยอดนักเช็คอิน",
         "description": "เช็คอินติดต่อกันครบ 14 วัน",
-        "icon": "assets/svg/badge_gold.svg"
+        "icon": "assets/svg/medal_streak.svg"
       },
       {
         "tier": "diamond",
@@ -155,7 +118,7 @@
         "required": 30,
         "title": "ความมุ่งมั่นไร้ที่สิ้นสุด",
         "description": "เช็คอินติดต่อกันครบ 30 วัน",
-        "icon": "assets/svg/badge_diamond.svg"
+        "icon": "assets/svg/medal_streak.svg"
       }
     ]
   }

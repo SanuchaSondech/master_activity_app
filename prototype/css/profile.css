@@ -317,22 +317,25 @@ body {
   border-radius: 12px;
 }
 
-/* LEVEL 2: FEATURED SHOWCASE - REALISTIC WOODEN CABINET WITH GLASS DOORS */
+/* LEVEL 2: FEATURED SHOWCASE - REALISTIC WOODEN GLASS SHOWCASE DRAWER */
 .glass-trophy-cabinet {
   background: url('../assets/svg/wood_grain.svg') repeat, #C8955A;
   background-size: 160px 96px;
   border: 3px solid var(--timber-heavy);
-  border-radius: 18px;
-  padding: 6px;
-  box-shadow: 0 4px 0 var(--timber-heavy);
+  border-radius: 16px;
+  padding: 5px 5px 5px 5px;
+  box-shadow: 0 3.5px 0 var(--timber-heavy);
   cursor: pointer;
   position: relative;
   transition: transform 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .glass-trophy-cabinet:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--timber-heavy);
+  box-shadow: 0 1.5px 0 var(--timber-heavy);
 }
 
 /* Interior Wooden Backing Chamber with Wood Texture */
@@ -343,103 +346,73 @@ body {
     #EFE3D0;
   background-size: 200px 90px;
   border: 2px solid var(--timber-heavy);
-  border-radius: 12px;
-  padding: 12px 10px 8px 10px;
+  border-radius: 11px;
+  padding: 3px 10px 4px 10px;
   position: relative;
   overflow: hidden;
-  box-shadow: inset 0 3px 6px rgba(69, 46, 30, 0.2);
+  box-shadow: inset 0 2.5px 5px rgba(69, 46, 30, 0.2);
 }
 
-/* Double Wooden-Framed Glass Doors (French Doors) */
-.glass-door-leaf {
+/* Full Seamless Crystal Clear Glass Window Cover */
+.cabinet-glass-cover {
   position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
   bottom: 0;
-  width: 50%;
   pointer-events: none;
   z-index: 5;
-  transition: transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
-  box-sizing: border-box;
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(225, 245, 255, 0.1) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.8), inset 0 -1.5px 3px rgba(69, 46, 30, 0.15);
   overflow: hidden;
 }
 
-/* Slim Wooden Door Frames with Crystal Clear Glass Panes */
-.glass-door-leaf.left {
-  left: 0;
-  border-top: 3.5px solid #B67F44;
-  border-bottom: 4px solid #8C5722;
-  border-left: 4px solid #B67F44;
-  border-right: 1.5px solid var(--timber-heavy);
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(225, 245, 255, 0.15) 100%);
-  transform-origin: left center;
-  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.6);
-}
-
-.glass-door-leaf.right {
-  right: 0;
-  border-top: 3.5px solid #B67F44;
-  border-bottom: 4px solid #8C5722;
-  border-right: 4px solid #8C5722;
-  border-left: 1.5px solid var(--timber-heavy);
-  border-top-right-radius: 10px;
-  border-bottom-right-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(225, 245, 255, 0.15) 100%);
-  transform-origin: right center;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.6);
-}
-
-/* Glass Sheen Streak Across Wooden Panes */
-.glass-door-leaf::after {
-  content: "";
+/* Gentle Diagonal Glass Sheen Streak Across the Window */
+.glass-sheen-line {
   position: absolute;
-  top: -20px;
-  left: 10px;
-  width: 25px;
+  top: -40px;
+  left: 18%;
+  width: 30px;
   height: 180px;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   transform: rotate(25deg);
 }
 
-/* Paired Center Brass Door Handles */
-.glass-leaf-handle {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 8px;
-  height: 36px;
+/* Horizontal Vintage Brass Drawer Pull Handle Along Bottom */
+.cabinet-drawer-bottom-handle {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  z-index: 6;
+  justify-content: center;
+  width: 100%;
+  height: 8px;
+  position: relative;
+  padding: 0 44px;
+  box-sizing: border-box;
 }
 
-.glass-leaf-handle.left {
-  right: 4px;
-}
-
-.glass-leaf-handle.right {
-  left: 4px;
-}
-
-.handle-mount {
+.drawer-pull-mount {
   width: 7px;
-  height: 5px;
+  height: 7px;
   background: #E5A93C;
   border: 1.5px solid var(--timber-heavy);
-  border-radius: 2px;
+  border-radius: 50%;
   box-shadow: 0 1px 0 var(--timber-heavy);
+  z-index: 2;
+  flex-shrink: 0;
 }
 
-.handle-bar {
-  width: 4px;
-  height: 26px;
-  background: linear-gradient(90deg, #FDE2A7, #E5A93C, #B06500);
-  border: 1.5px solid var(--timber-heavy);
-  border-radius: 3px;
-  box-shadow: 1px 1px 2px rgba(69, 46, 30, 0.4);
+.drawer-pull-bar {
+  flex: 1;
+  max-width: 100px;
+  height: 4px;
+  background: linear-gradient(180deg, #FDE047 0%, #D97706 100%);
+  border: 1.2px solid var(--timber-heavy);
+  border-radius: 2px;
+  margin: 0 -2px;
+  box-shadow: 0 1px 0 var(--timber-heavy);
+  z-index: 1;
 }
 
 .cabinet-medals-row {
@@ -458,19 +431,25 @@ body {
 }
 
 .cabinet-medal-pedestal img {
-  width: 52px;
-  height: 52px;
-  filter: drop-shadow(0 3px 2px rgba(69, 46, 30, 0.25));
+  width: 50px;
+  height: 50px;
+  filter: drop-shadow(0 2.5px 2px rgba(69, 46, 30, 0.25));
 }
 
+/* Dynamic SVG Tier Color Tinting Classes for Prototype <img> Rendering */
+.medal-tier-bronze { filter: drop-shadow(0 2.5px 2px rgba(69, 46, 30, 0.25)) sepia(0.65) hue-rotate(-25deg) saturate(1.8) !important; }
+.medal-tier-silver { filter: drop-shadow(0 2.5px 2px rgba(69, 46, 30, 0.25)) grayscale(0.85) contrast(1.1) !important; }
+.medal-tier-gold { filter: drop-shadow(0 2.5px 2px rgba(69, 46, 30, 0.25)) !important; }
+.medal-tier-diamond { filter: drop-shadow(0 2.5px 2px rgba(69, 46, 30, 0.25)) hue-rotate(160deg) saturate(1.6) !important; }
+
 .pedestal-base {
-  width: 44px;
-  height: 7px;
+  width: 42px;
+  height: 6px;
   background: #A84D35;
   border: 1.5px solid var(--timber-heavy);
-  border-radius: 4px;
+  border-radius: 3.5px;
   margin-top: -3px;
-  box-shadow: 0 2px 0 var(--timber-heavy);
+  box-shadow: 0 1.5px 0 var(--timber-heavy);
 }
 
 /* LEVEL 3: THEME & COLOR PALETTES */
@@ -550,14 +529,14 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1.5px 3.5px rgba(0, 0, 0, 0.4);
   z-index: 2;
   transition: transform 0.15s ease;
   pointer-events: none;
@@ -565,22 +544,25 @@ body {
 
 /* 1) Purchase Lock Badge (Terracotta Padlock) */
 .palette-lock-badge.purchase,
-.swatch-capsule[data-unlock="purchase"] .palette-lock-badge {
+.swatch-capsule[data-unlock="purchase"] .palette-lock-badge,
+.swatch-capsule[data-unlock="coming_soon"] .palette-lock-badge {
   background: #C85A3F;
-  border: 1.2px solid #FFF5EE;
+  border: 1.5px solid #FFF5EE;
 }
 
 /* 2) Achievement Lock Badge (Forest Green Trophy) */
 .palette-lock-badge.achievement,
 .swatch-capsule[data-unlock="achievement"] .palette-lock-badge {
   background: #2D6A4F;
-  border: 1.2px solid #F0F6F4;
+  border: 1.5px solid #F0F6F4;
 }
 
-.palette-lock-badge svg {
-  width: 9.5px;
-  height: 9.5px;
-  color: #FFFFFF;
+.palette-lock-badge svg,
+.palette-lock-badge img {
+  width: 11px;
+  height: 11px;
+  display: block;
+  object-fit: contain;
 }
 
 /* Hide check badge when locked */
@@ -752,28 +734,27 @@ body {
 
 /* LEVEL 4: BARN DOOR MEMBERSHIP ACCORDION */
 .barn-membership-container {
-  background: #E88358;
-  border: 3px solid var(--timber-heavy);
-  border-radius: 22px;
+  background: #FFFDF9;
+  border: 2px solid var(--timber-heavy);
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 4px 0 var(--timber-heavy);
+  box-shadow: 0 2.5px 0 var(--timber-heavy);
 }
 
 .barn-header-bar {
-  padding: 12px 16px;
+  padding: 11px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  background: linear-gradient(180deg, #E58254 0%, #C8693E 100%);
-  color: #FFFFFF;
+  background: linear-gradient(180deg, #F5CFB0 0%, #E8B48F 100%);
+  color: var(--text-primary);
 }
 
 .barn-title-text {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 900;
-  color: #FFFFFF;
-  text-shadow: 1.5px 1.5px 0 var(--timber-heavy);
+  color: #3A1C0B;
 }
 
 .barn-toggle-tag {
@@ -818,7 +799,7 @@ body {
 .barn-membership-container.open .barn-interior-content {
   max-height: 520px;
   padding: 14px 16px 18px;
-  border-top: 3px solid var(--timber-heavy);
+  border-top: 2px solid var(--timber-heavy);
 }
 
 /* Floating Boba Tea Sticker Callout Badge on Primary Button (Bottom Positioned) */
@@ -945,32 +926,95 @@ body {
   cursor: pointer;
 }
 
-/* LEVEL 5: UTILITY - SECURITY & ACCOUNT */
-.utility-pill-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* LEVEL 5: UTILITY - SECURITY & ACCOUNT (Unified List Panel) */
+.utility-panel-box {
+  background: #FFFDF9;
+  border: 2px solid var(--timber-heavy);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2.5px 0 var(--timber-heavy);
 }
 
-.utility-pill-item {
-  background: var(--bg-paper);
-  border: 2px solid var(--timber-medium);
-  border-radius: 16px;
-  padding: 10px 14px;
+.utility-panel-row {
+  padding: 12px 14px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--text-primary);
+  justify-content: space-between;
   cursor: pointer;
-  box-shadow: 0 2px 0 rgba(69, 46, 30, 0.15);
+  background: #FFFDF9;
+  transition: background 0.15s ease;
 }
 
-.utility-pill-item.danger {
-  color: #B8502B;
-  border-color: #C8693E;
-  background: #FFF5F2;
+.utility-panel-row:active {
+  background: #FAF4E8;
+}
+
+.utility-panel-row.danger:active {
+  background: #FFEBE5;
+}
+
+.utility-panel-divider {
+  height: 1px;
+  background: #E8D9C5;
+  margin: 0 14px;
+}
+
+.utility-row-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--terracotta);
+  flex-shrink: 0;
+}
+
+.utility-row-icon.danger {
+  color: #C85A3F;
+}
+
+.utility-panel-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.utility-panel-title.danger {
+  color: #C85A3F;
+}
+
+.utility-panel-desc {
+  font-size: 11px;
+  font-weight: 700;
+  color: #8C7662;
+  margin-top: 2px;
+}
+
+.utility-panel-desc.danger {
+  color: #B86B56;
+}
+
+.utility-panel-arrow {
+  width: 16px;
+  height: 16px;
+  color: #A96E3A;
+  flex-shrink: 0;
+}
+
+.utility-panel-arrow.danger {
+  color: #C85A3F;
+}
+
+/* Privacy Policy Text Link Footer */
+.privacy-text-link {
+  font-size: 12px;
+  font-weight: 800;
+  color: #8C7662;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.privacy-text-link:active {
+  color: var(--terracotta);
 }
 
 /* MODAL: ALL MEDALS CATALOG */

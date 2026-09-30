@@ -10,10 +10,12 @@
 
 <body>
 
-  <!-- Mobile Viewport Mockup Frame -->
+  <!-- ================================================================= -->
+  <!-- MOBILE VIEWPORT CONTAINER                                         -->
+  <!-- ================================================================= -->
   <div class="device-viewport">
 
-    <!-- Mock Status Bar -->
+    <!-- Mock Status Bar (Mobile Canvas Frame) -->
     <div class="mock-status-bar">
       <span>9:25</span>
       <div style="display:flex; gap:6px; align-items:center;">
@@ -23,194 +25,154 @@
       </div>
     </div>
 
-    <!-- 1. APPBAR TIMBER LOG (Top Level Hierarchy) -->
+    <!-- ================================================================= -->
+    <!-- SECTION 1: APPBAR (Cozy Timber Log Header)                         -->
+    <!-- ================================================================= -->
     <div class="appbar-container">
       <header class="timber-appbar">
-        <!-- Cute Sleeping Orange Cat on the Timber Plank -->
+        <!-- Sleeping Cat Illustration on Timber Plank -->
         <img src="assets/svg/cat_sleeping.svg" alt="Sleeping Cat" class="appbar-sleeping-cat">
 
-        <!-- Back Button -->
-        <button class="back-btn-pill" id="backBtn" title="ย้อนกลับ">
+        <!-- Back Button with 3D Press Physics -->
+        <button class="back-btn-pill" id="backBtn" title="ย้อนกลับ" aria-label="ย้อนกลับ">
           <span class="back-arrow-icon">&lsaquo;</span>
         </button>
 
-        <!-- Bold Bubble Title with 3D Timber Stroke -->
+        <!-- Screen Title (Font-weight 900, Warm Timber Color) -->
         <h1 class="appbar-bubble-title">โปรไฟล์ของฉัน</h1>
 
-        <!-- Spacer for Symmetry -->
+        <!-- Spacer for Symmetrical Layout -->
         <div class="appbar-spacer"></div>
       </header>
     </div>
 
-    <!-- Main Screen Body Scroll Area (Direct, Breathing Canvas - No Nested Cards) -->
+    <!-- ================================================================= -->
+    <!-- MAIN SCROLLABLE BODY AREA (Breathing Parchment Canvas)            -->
+    <!-- ================================================================= -->
     <main class="screen-scroll-view">
 
-      <!-- LEVEL 1: HERO - BREATHE OPEN PROFILE (No outer card, No title box) -->
+      <!-- --------------------------------------------------------------- -->
+      <!-- SECTION 2: PROFILE HERO & IDENTITY (No Box-in-Box)               -->
+      <!-- --------------------------------------------------------------- -->
       <section class="profile-hero-open">
-        <!-- Left: Rounded-Square Avatar Photo -->
+        <!-- Left: Rounded-Square Avatar with Edit Tag -->
         <div class="citizen-avatar-box" id="avatarBtn" title="แตะเพื่อเปลี่ยนรูปโปรไฟล์">
           <img id="avatarDisplay" src="assets/svg/avatar_cat.svg" alt="Avatar Cat" class="avatar-square-img">
           <div class="avatar-pencil-tag">&#9998;</div>
         </div>
 
-        <!-- Right: Pure, Clean Info Fields Without Boxes -->
+        <!-- Right: Profile Name, Title & Birthday Info -->
         <div class="citizen-info-column">
-          <!-- Name Row -->
+          <!-- Display Name Row -->
           <div class="profile-name-row">
             <span class="profile-display-name" id="profileDisplayName">Sanucha Sondech</span>
             <button class="name-edit-btn" id="editNameBtn" title="แก้ไขชื่อ">&#9998;</button>
           </div>
 
-          <!-- Clean Title Text (NO BOX / NO BORDER) -->
+          <!-- Clean Equipped Title Badge (Dynamic update from Medals) -->
           <div class="profile-clean-title" id="equippedTitlePill" title="แตะเพื่อเลือกฉายา">
             <span id="titleLabelText">ฉายา: ยอดนักจัดการเวลา</span>
           </div>
 
-          <!-- Birthday with SVG Cake Line-art -->
+          <!-- Birthday Row with Cake Icon (Triggers Cupertino Wheel) -->
           <div class="birthday-inline-info" id="birthdayBtn" title="แตะเพื่อเปลี่ยนวันเกิด">
-            <svg class="cake-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2C12.5 3 12.8 3.8 12 4.5C11.2 3.8 11.5 3 12 2Z" fill="currentColor" />
-              <path d="M12 5V7" />
-              <path
-                d="M7 10C7 9 8 8 9.5 8H14.5C16 8 17 9 17 10V12C16.2 12.8 15.5 12.2 14.5 12C13.5 11.8 12.8 12.8 12 12.3C11.2 11.8 10.5 12.8 9.5 12C8.5 12.2 7.8 12.8 7 12V10Z" />
-              <path
-                d="M5 14C5 13 6 12 7.5 12H16.5C18 12 19 13 19 14V19C19 19.5 18.5 20 18 20H6C5.5 20 5 19.5 5 19V14Z" />
-              <path d="M3 20H21" />
-            </svg>
+            <img src="assets/svg/icon_cake.svg" class="cake-icon-svg" alt="Cake Icon">
             <span id="birthdayText">15 พฤษภาคม 1998</span>
           </div>
         </div>
       </section>
 
-      <!-- LEVEL 2: FEATURED SHOWCASE - REALISTIC GLASS TROPHY CABINET -->
+      <!-- --------------------------------------------------------------- -->
+      <!-- SECTION 3: ACHIEVEMENT TROPHY CABINET (Showcase & Drawer)        -->
+      <!-- --------------------------------------------------------------- -->
       <section>
         <div class="section-headline">
           <div class="section-headline-left">
-            <svg class="section-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9H18V12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12V9Z" />
-              <path d="M6 10H4C2.89543 10 2 10.8954 2 12C2 13.1046 2.89543 14 4 14H6" />
-              <path d="M18 10H20C21.1046 10 22 10.8954 22 12C22 13.1046 21.1046 14 20 14H18" />
-              <path d="M12 18V21" />
-              <path d="M8 21H16" />
-              <polygon points="12,11 12.8,12.6 14.5,12.8 13.2,14 13.6,15.7 12,14.8 10.4,15.7 10.8,14 9.5,12.8 11.2,12.6"
-                fill="currentColor" />
-            </svg>
+            <img src="assets/svg/icon_trophy.svg" class="section-line-icon" alt="Trophy Icon">
             <span class="section-title-text">ตู้เหรียญรางวัลความสำเร็จ</span>
           </div>
         </div>
 
-        <!-- Realistic Glass Trophy Showcase with Double French Glass Doors -->
-        <div class="glass-trophy-cabinet" id="trophyCabinetBtn" title="แตะเพื่อเปิดตู้ดูเหรียญทั้งหมด">
+        <!-- Glass Display Showcase Drawer -->
+        <div class="glass-trophy-cabinet" id="trophyCabinetBtn" title="แตะเพื่อเลื่อนเปิดลิ้นชักดูเหรียญทั้งหมด">
           <div class="cabinet-glass-chamber">
-            <!-- Center Glass Door Frames (Double Doors) -->
-            <div class="glass-door-leaf left">
-              <div class="glass-leaf-handle left">
-                <div class="handle-mount top"></div>
-                <div class="handle-bar"></div>
-                <div class="handle-mount bottom"></div>
-              </div>
-            </div>
-            <div class="glass-door-leaf right">
-              <div class="glass-leaf-handle right">
-                <div class="handle-mount top"></div>
-                <div class="handle-bar"></div>
-                <div class="handle-mount bottom"></div>
-              </div>
+            <!-- Full Seamless Glass Cover with Soft Reflection Sheen -->
+            <div class="cabinet-glass-cover">
+              <div class="glass-sheen-line"></div>
             </div>
 
-            <!-- Medals displayed inside the glass case -->
+            <!-- Medals on Pedestals (1 Base SVG per Track + CSS/Dart Tinting) -->
             <div class="cabinet-medals-row">
-              <!-- Top 1: Diamond Tier -->
-              <div class="cabinet-medal-pedestal">
-                <img src="assets/svg/badge_diamond.svg" alt="Diamond Medal">
+              <!-- Track 1: To-do List (Gold Tier) -->
+              <div class="cabinet-medal-pedestal" title="ยอดนักจัดการเวลา (ระดับทอง)">
+                <img src="assets/svg/medal_todo.svg" class="medal-tier-gold" alt="To-do Medal">
                 <div class="pedestal-base"></div>
               </div>
 
-              <!-- Top 2: Gold Tier -->
-              <div class="cabinet-medal-pedestal">
-                <img src="assets/svg/badge_gold.svg" alt="Gold Medal">
+              <!-- Track 2: Focus Notes (Bronze Tier) -->
+              <div class="cabinet-medal-pedestal" title="จุดประกายไอเดีย (ระดับทองแดง)">
+                <img src="assets/svg/medal_focus.svg" class="medal-tier-bronze" alt="Focus Medal">
                 <div class="pedestal-base"></div>
               </div>
 
-              <!-- Top 3: Silver Tier -->
-              <div class="cabinet-medal-pedestal">
-                <img src="assets/svg/badge_silver.svg" alt="Silver Medal">
-                <div class="pedestal-base"></div>
-              </div>
-
-              <!-- Top 4: Bronze Tier -->
-              <div class="cabinet-medal-pedestal">
-                <img src="assets/svg/badge_bronze.svg" alt="Bronze Medal">
+              <!-- Track 3: Daily Streak (Gold Tier) -->
+              <div class="cabinet-medal-pedestal" title="ยอดนักเช็คอิน (ระดับทอง)">
+                <img src="assets/svg/medal_streak.svg" class="medal-tier-gold" alt="Streak Medal">
                 <div class="pedestal-base"></div>
               </div>
             </div>
+          </div>
+
+          <!-- Horizontal Vintage Brass Drawer Pull Handle Along Bottom -->
+          <div class="cabinet-drawer-bottom-handle">
+            <div class="drawer-pull-mount left"></div>
+            <div class="drawer-pull-bar"></div>
+            <div class="drawer-pull-mount right"></div>
           </div>
         </div>
       </section>
 
-      <!-- LEVEL 3: CUSTOMIZATION - THEMES & COLOR PALETTES -->
+      <!-- --------------------------------------------------------------- -->
+      <!-- SECTION 4: THEMES & COLOR PALETTES (Decoupled System)            -->
+      <!-- --------------------------------------------------------------- -->
       <section class="theme-section-block">
         <div class="section-headline">
           <div class="section-headline-left">
-            <svg class="section-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path
-                d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C13.66 22 15 20.66 15 19C15 18.23 14.71 17.53 14.23 17C13.76 16.5 13.5 15.82 13.5 15.08C13.5 13.42 14.84 12.08 16.5 12.08H18C20.21 12.08 22 10.29 22 8.08C22 4.72 17.52 2 12 2Z" />
-              <circle cx="7.5" cy="10.5" r="1.5" fill="currentColor" />
-              <circle cx="12" cy="7.5" r="1.5" fill="currentColor" />
-              <circle cx="16.5" cy="9" r="1.5" fill="currentColor" />
-              <circle cx="8" cy="15" r="1.5" fill="currentColor" />
-            </svg>
+            <img src="assets/svg/icon_palette.svg" class="section-line-icon" alt="Palette Icon">
             <span class="section-title-text">ธีมและพาเลทสี</span>
           </div>
         </div>
 
-        <!-- 3A: Theme Capsules with In-Button SVGs (Cat, Hamster, Dog) -->
+        <!-- 4A: Theme Character Capsules (Cat is Active, Others Locked for Dev) -->
         <div>
           <div class="theme-capsule-row">
-            <!-- Theme Cat (Free ✅ - Active) -->
-            <button class="theme-capsule-btn active" data-theme="cat" data-unlock="free">
+            <!-- Theme Cat (Free & Currently Active) -->
+            <button class="theme-capsule-btn active" data-theme="cat" data-unlock="free" title="แมวเหมียว (เปิดใช้งานอยู่)">
               <img src="assets/svg/theme_cat.svg" alt="Cat Theme" style="width:20px; height:20px;">
               <span>แมวเหมียว</span>
             </button>
 
-            <!-- Theme Hamster (Locked - One-time Purchase) -->
-            <button class="theme-capsule-btn locked" data-theme="hamster" data-unlock="purchase" data-price="19"
-              title="ล็อกอยู่ - แตะเพื่อซื้อ">
+            <!-- Theme Hamster (Locked - Coming Soon in Full Release) -->
+            <button class="theme-capsule-btn locked" data-theme="hamster" data-unlock="purchase" data-price="19" title="ล็อกอยู่ - เร็ว ๆ นี้">
               <img src="assets/svg/theme_hamster.svg" alt="Hamster Theme" style="width:20px; height:20px;">
               <span>แฮมสเตอร์</span>
-              <svg class="item-lock-icon purchase" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </svg>
+              <img src="assets/svg/icon_lock_padlock.svg" class="item-lock-icon purchase" alt="Lock">
             </button>
 
-            <!-- Theme Dog (Locked - Achievement Unlock) -->
-            <button class="theme-capsule-btn locked" data-theme="dog" data-unlock="achievement" data-req="gold_todo"
-              title="ล็อกอยู่ - ต้องปลดล็อกความสำเร็จ">
+            <!-- Theme Dog (Locked - Coming Soon in Full Release) -->
+            <button class="theme-capsule-btn locked" data-theme="dog" data-unlock="achievement" data-req="gold_todo" title="ล็อกอยู่ - เร็ว ๆ นี้">
               <img src="assets/svg/theme_dog.svg" alt="Dog Theme" style="width:20px; height:20px;">
               <span>เจ้าหมา</span>
-              <svg class="item-lock-icon achievement" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 9H18V12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12V9Z" />
-                <path d="M6 10H4C2.89543 10 2 10.8954 2 12C2 13.1046 2.89543 14 4 14H6" />
-                <path d="M18 10H20C21.1046 10 22 10.8954 22 12C22 13.1046 21.1046 14 20 14H18" />
-                <path d="M12 18V21" />
-                <path d="M8 21H16" />
-              </svg>
+              <img src="assets/svg/icon_lock_padlock.svg" class="item-lock-icon purchase" alt="Lock">
             </button>
           </div>
         </div>
 
-        <!-- 3B: Color Palette Swatches (Exactly 4 Palettes: Toast, Frosty Ocean, Sweet Lavender, Forest) -->
+        <!-- 4B: Color Palette Swatches (Toast Butter Active, Others Locked) -->
         <div>
           <div class="swatch-row">
-            <!-- Palette 1: Toast Butter (Free ✅ - Active Currently Used) -->
-            <div class="swatch-capsule active" data-palette="toast" data-unlock="free"
-              title="เนยปิ้ง (โทนปัจจุบัน - ฟรี)">
+            <!-- Palette 1: Toast Butter (Active Currently Used) -->
+            <div class="swatch-capsule active" data-palette="toast" data-unlock="free" title="เนยปิ้ง (โทนปัจจุบัน)">
               <span class="palette-stripe" style="background:#FFFDF7;"></span>
               <span class="palette-stripe" style="background:#FAF6EE;"></span>
               <span class="palette-stripe" style="background:#F4A261;"></span>
@@ -220,9 +182,8 @@
               <span class="palette-check-badge">&#10003;</span>
             </div>
 
-            <!-- Palette 2: Frosty Ocean (Free ✅ - โทนฟ้าน้ำเงินขาว) -->
-            <div class="swatch-capsule" data-palette="frosty_ocean" data-unlock="free"
-              title="ไอเย็นสายน้ำทะเล (โทนฟ้าขาว - ฟรี)">
+            <!-- Palette 2: Frosty Ocean (Locked - Coming Soon) -->
+            <div class="swatch-capsule locked" data-palette="frosty_ocean" data-unlock="coming_soon" title="ไอเย็นสายน้ำทะเล (ล็อกอยู่ - เร็ว ๆ นี้)">
               <span class="palette-stripe" style="background:#F4F8FC;"></span>
               <span class="palette-stripe" style="background:#EBF3FA;"></span>
               <span class="palette-stripe" style="background:#93C5FD;"></span>
@@ -230,11 +191,13 @@
               <span class="palette-stripe" style="background:#1D4ED8;"></span>
               <span class="palette-stripe" style="background:#0F172A;"></span>
               <span class="palette-check-badge">&#10003;</span>
+              <div class="palette-lock-badge purchase">
+                <img src="assets/svg/icon_lock_padlock.svg" alt="Lock">
+              </div>
             </div>
 
-            <!-- Palette 3: Sweet Lavender (Free ✅ - โทนชมพูม่วงหวาน) -->
-            <div class="swatch-capsule" data-palette="sweet_lavender" data-unlock="free"
-              title="ละมุนชมพูม่วง (โทนชมพูม่วง - ฟรี)">
+            <!-- Palette 3: Sweet Lavender (Locked - Coming Soon) -->
+            <div class="swatch-capsule locked" data-palette="sweet_lavender" data-unlock="coming_soon" title="ละมุนชมพูม่วง (ล็อกอยู่ - เร็ว ๆ นี้)">
               <span class="palette-stripe" style="background:#FFF5F9;"></span>
               <span class="palette-stripe" style="background:#FCE8F3;"></span>
               <span class="palette-stripe" style="background:#F472B6;"></span>
@@ -242,11 +205,13 @@
               <span class="palette-stripe" style="background:#C026D3;"></span>
               <span class="palette-stripe" style="background:#4A2B3D;"></span>
               <span class="palette-check-badge">&#10003;</span>
+              <div class="palette-lock-badge purchase">
+                <img src="assets/svg/icon_lock_padlock.svg" alt="Lock">
+              </div>
             </div>
 
-            <!-- Palette 4: Forest Pine (Locked 🔒 - One-time Purchase 9 THB) -->
-            <div class="swatch-capsule locked" data-palette="forest" data-unlock="purchase" data-price="9"
-              title="ป่าสน 6 สี (ล็อกอยู่ - ซื้อ 9 บาท)">
+            <!-- Palette 4: Forest Pine (Locked - Coming Soon / Purchase) -->
+            <div class="swatch-capsule locked" data-palette="forest" data-unlock="purchase" data-price="9" title="ป่าสน 6 สี (ล็อกอยู่ - เร็ว ๆ นี้)">
               <span class="palette-stripe" style="background:#E5EFEA;"></span>
               <span class="palette-stripe" style="background:#B2D8C7;"></span>
               <span class="palette-stripe" style="background:#81B29A;"></span>
@@ -255,22 +220,17 @@
               <span class="palette-stripe" style="background:#293241;"></span>
               <span class="palette-check-badge">&#10003;</span>
               <div class="palette-lock-badge purchase">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
+                <img src="assets/svg/icon_lock_padlock.svg" alt="Lock">
               </div>
             </div>
 
-            <!-- More Palette Button "..." (Hidden because palettes = 4) -->
-            <button class="theme-capsule-btn more-btn swatch-more-btn" id="morePalettesBtn" title="ดูชุดสีเพิ่มเติม"
-              style="display:none;">
+            <!-- More Palette Button (Hidden when palettes <= 4) -->
+            <button class="theme-capsule-btn more-btn swatch-more-btn" id="morePalettesBtn" title="ดูชุดสีเพิ่มเติม" style="display:none;">
               <span class="more-btn-icon">&bull;&bull;&bull;</span>
             </button>
           </div>
 
-          <!-- Expandable More Palettes Drawer (Container ready for future additions) -->
+          <!-- Future Expandable Palettes Drawer Container -->
           <div class="expandable-drawer" id="morePalettesDrawer">
             <div class="expandable-drawer-inner">
               <div class="drawer-grid"></div>
@@ -279,45 +239,41 @@
         </div>
       </section>
 
-      <!-- LEVEL 4: BARN DOOR MEMBERSHIP ACCORDION (Integrated, Natural) -->
+      <!-- --------------------------------------------------------------- -->
+      <!-- SECTION 5: PREMIUM MEMBERSHIP (Barn Door Accordion)              -->
+      <!-- --------------------------------------------------------------- -->
       <section>
+        <div class="section-headline">
+          <div class="section-headline-left">
+            <img src="assets/svg/icon_crown.svg" class="section-line-icon" alt="Crown Icon">
+            <span class="section-title-text">สิทธิพิเศษพรีเมียม</span>
+          </div>
+        </div>
+
         <div class="barn-membership-container" id="barnDoorAccordion">
+          <!-- Accordion Toggle Header Bar -->
           <div class="barn-header-bar" id="barnDoorToggleBtn">
             <div style="display:flex; align-items:center; gap:8px;">
-              <svg class="section-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                stroke-linecap="round" stroke-linejoin="round" style="color:#FFFFFF;">
-                <path d="M4 18L3 8L8 12L12 6L16 12L21 8L20 18H4Z" />
-                <circle cx="12" cy="14" r="1.5" fill="currentColor" />
-              </svg>
+              <img src="assets/svg/icon_crown.svg" class="section-line-icon" alt="Crown Icon">
               <div>
-                <div class="barn-title-text">ปลดล็อกฟีเจอร์พรีเมียม</div>
-                <div style="font-size:10.5px; font-weight:700; color:#FFE4D6;">เริ่มต้นเพียง 49 บาท/เดือน</div>
+                <div class="barn-title-text">ปลดล็อกฟีเจอร์ทั้งหมด</div>
+                <div style="font-size:10.5px; font-weight:700; color:#5E361A;">เริ่มต้นเพียง 49 บาท/เดือน</div>
               </div>
             </div>
             <div class="barn-toggle-tag" id="barnDoorIndicator" aria-label="Toggle accordion">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                stroke-linejoin="round">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
+              <img src="assets/svg/icon_chevron_down.svg" style="width:16px; height:16px;" alt="Chevron">
             </div>
           </div>
 
+          <!-- Accordion Collapsible Interior Content -->
           <div class="barn-interior-content" id="barnDoorContent">
-
-            <!-- 3 Key Member Perks (Clean Left/Right Row Alignment) -->
+            <!-- 4 Key Member Perks -->
             <div class="friendly-perks-list">
               <!-- Perk 1: Themes & Palettes -->
               <div class="cozy-perk-card">
                 <div style="display:flex; align-items:center; gap:8px;">
                   <div class="perk-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path
-                        d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C13.66 22 15 20.66 15 19C15 18.23 14.71 17.53 14.23 17C13.76 16.5 13.5 15.82 13.5 15.08C13.5 14.84 14.84 12.08 16.5 12.08H18C20.21 12.08 22 10.29 22 8.08C22 4.72 17.52 2 12 2Z" />
-                      <circle cx="7.5" cy="10.5" r="1.5" fill="currentColor" />
-                      <circle cx="12" cy="7.5" r="1.5" fill="currentColor" />
-                      <circle cx="16.5" cy="9" r="1.5" fill="currentColor" />
-                    </svg>
+                    <img src="assets/svg/icon_palette.svg" style="width:15px; height:15px;" alt="Palette">
                   </div>
                   <span class="perk-label-text">ธีมและพาเลทสี</span>
                 </div>
@@ -328,11 +284,7 @@
               <div class="cozy-perk-card">
                 <div style="display:flex; align-items:center; gap:8px;">
                   <div class="perk-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                      <polyline points="9 22 9 12 15 12 15 22" />
-                    </svg>
+                    <img src="assets/svg/icon_home_decor.svg" style="width:15px; height:15px;" alt="Home Decor">
                   </div>
                   <span class="perk-label-text">เพิ่มจำนวนของตกแต่งปฏิทิน</span>
                 </div>
@@ -343,13 +295,7 @@
               <div class="cozy-perk-card">
                 <div style="display:flex; align-items:center; gap:8px;">
                   <div class="perk-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
+                    <img src="assets/svg/icon_calendar.svg" style="width:15px; height:15px;" alt="Calendar">
                   </div>
                   <span class="perk-label-text">เพิ่มจำนวนปฏิทินที่สร้างได้</span>
                 </div>
@@ -360,11 +306,7 @@
               <div class="cozy-perk-card">
                 <div style="display:flex; align-items:center; gap:8px;">
                   <div class="perk-icon-circle">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                      stroke-linejoin="round">
-                      <path
-                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l8.78-8.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                    </svg>
+                    <img src="assets/svg/icon_heart.svg" style="width:15px; height:15px;" alt="Heart">
                   </div>
                   <span class="perk-label-text">สนับสนุนผู้พัฒนา</span>
                 </div>
@@ -372,80 +314,90 @@
               </div>
             </div>
 
-            <!-- Dual Subscription Options: 1) Primary Monthly (with Boba Sticker) 2) Secondary Yearly -->
+            <!-- Subscription CTA Buttons -->
             <div style="display:flex; flex-direction:column; gap:18px; margin-top:14px;">
-              <!-- 1. PRIMARY BUTTON: Monthly Plan (49 THB/month) with Boba Tea Sticker Attached -->
+              <!-- Monthly CTA with Boba Tea Sticker -->
               <button class="barn-submit-button"
                 onclick="alert('จำลองการปลดล็อกพรีเมียมรายเดือนสำเร็จ! (49 บาท/เดือน)')"
                 style="background:linear-gradient(180deg, #E07A5F 0%, #C85A3F 100%); color:#FFFFFF; border-color:#3A1C0B; box-shadow:0 3.5px 0 #3A1C0B; text-shadow:0 1px 0 rgba(0,0,0,0.3); margin:0; padding:12px 14px; position:relative;">
-                <!-- Boba Tea Sticker Callout Badge attached at top-right of Primary Monthly button -->
                 <span class="button-boba-sticker">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" style="width:12px; height:12px;">
-                    <path d="M17 8h1a4 4 0 0 1 0 8h-1" />
-                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" />
-                    <line x1="6" y1="2" x2="6" y2="8" />
-                    <line x1="10" y1="2" x2="10" y2="8" />
-                    <line x1="14" y1="2" x2="14" y2="8" />
-                  </svg>
+                  <img src="assets/svg/icon_boba_tea.svg" style="width:12px; height:12px;" alt="Boba Tea">
                   <span>ราคาเท่าชานมไข่มุกแค่ 1 แก้ว</span>
                 </span>
-                <span style="font-size:15px; font-weight:900;">สมัครรายเดือน <span
-                    style="text-decoration:line-through; opacity:0.75; font-size:13px; margin-right:3px; font-weight:700;">69</span>
-                  49 บาท</span>
+                <span style="font-size:14px; font-weight:900;">
+                  สมัครรายเดือน <span style="text-decoration:line-through; opacity:0.75; font-size:12.5px; margin-right:3px; font-weight:700;">69</span> 49 บาท
+                </span>
               </button>
 
-              <!-- 2. SECONDARY BUTTON: Yearly Plan (490 THB/year) -->
-              <button class="barn-submit-button" onclick="alert('จำลองการปลดล็อกพรีเมียมรายปีสำเร็จ! (490 บาท/ปี)')"
-                style="background:#FAF6EE; color:#3A1C0B; border:2px solid #3A1C0B; box-shadow:0 2.5px 0 #3A1C0B; margin:0; padding:10px 12px; position:relative;">
-                <span style="font-size:13.5px; font-weight:900;">สมัครรายปี <span
-                    style="text-decoration:line-through; opacity:0.7; font-size:12px; margin-right:3px; font-weight:700;">690</span>
-                  490 บาท</span>
-                <div style="font-size:10.5px; font-weight:700; color:#6E4930; margin-top:2px;">(เฉลี่ยเพียง 40.8
-                  บาท/เดือน)</div>
+              <!-- Yearly Plan CTA -->
+              <button class="barn-submit-button"
+                onclick="alert('จำลองการปลดล็อกพรีเมียมรายปีสำเร็จ! (490 บาท/ปี)')"
+                style="background:#FAF6EE; color:#3A1C0B; border:2px solid #3A1C0B; box-shadow:0 2.5px 0 #3A1C0B; margin:0; padding:10px 12px; position:relative; width:100%; display:flex; justify-content:center;">
+                <div style="display:inline-flex; flex-direction:column; align-items:flex-end;">
+                  <div style="font-size:14px; font-weight:900;">
+                    สมัครรายปี <span style="text-decoration:line-through; opacity:0.7; font-size:12.5px; margin-right:3px; font-weight:700;">690</span> 490 บาท
+                  </div>
+                  <div style="font-size:11.5px; font-weight:800; color:#6E4930; margin-top:2px;">(เฉลี่ยเพียง 40.8 บาท/เดือน)</div>
+                </div>
               </button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- LEVEL 5: UTILITY - SECURITY & ACCOUNT -->
+      <!-- --------------------------------------------------------------- -->
+      <!-- SECTION 6: UTILITY - SECURITY & ACCOUNT PANEL                    -->
+      <!-- --------------------------------------------------------------- -->
       <section>
         <div class="section-headline">
           <div class="section-headline-left">
-            <svg class="section-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3L4 6V12C4 16.5 7.5 20.2 12 21C16.5 20.2 20 16.5 20 12V6L12 3Z" />
-              <path d="M9 12L11 14L15 10" />
-            </svg>
+            <img src="assets/svg/icon_shield.svg" class="section-line-icon" alt="Shield Icon">
             <span class="section-title-text">ความปลอดภัยและบัญชี</span>
           </div>
         </div>
-        <div class="utility-pill-group">
-          <!-- Reset Password Pill Button -->
-          <div class="utility-pill-item"
-            onclick="alert('ระบบจำลอง: ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณเรียบร้อยแล้ว')">
-            <span>รีเซ็ตรหัสผ่าน (Reset Password)</span>
-            <span style="color:#A96E3A; font-size:16px;">&rsaquo;</span>
+
+        <div class="utility-panel-box">
+          <!-- Reset Password Row -->
+          <div class="utility-panel-row" onclick="alert('ระบบจำลอง: ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลของคุณเรียบร้อยแล้ว')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="assets/svg/icon_key.svg" class="utility-row-icon" alt="Key Icon">
+              <div>
+                <div class="utility-panel-title">รีเซ็ตรหัสผ่าน</div>
+                <div class="utility-panel-desc">ส่งลิงก์เปลี่ยนรหัสไปยังอีเมลของคุณ</div>
+              </div>
+            </div>
+            <img src="assets/svg/icon_arrow_right.svg" class="utility-panel-arrow" alt="Arrow">
           </div>
 
-          <!-- Logout Pill Button -->
-          <div class="utility-pill-item danger"
-            onclick="if(confirm('คุณต้องการออกจากระบบ Master Activity ใช่หรือไม่?')) alert('ออกจากระบบเรียบร้อยแล้ว');">
-            <span>ออกจากระบบ (Logout)</span>
-            <span style="font-size:16px;">&rsaquo;</span>
+          <div class="utility-panel-divider"></div>
+
+          <!-- Logout Row (Danger State) -->
+          <div class="utility-panel-row danger" onclick="if(confirm('คุณต้องการออกจากระบบ Master Activity ใช่หรือไม่?')) alert('ออกจากระบบเรียบร้อยแล้ว');">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="assets/svg/icon_logout.svg" class="utility-row-icon" alt="Logout Icon">
+              <div>
+                <div class="utility-panel-title danger">ออกจากระบบ</div>
+                <div class="utility-panel-desc danger">ออกจากบัญชี Master Activity ในเครื่องนี้</div>
+              </div>
+            </div>
+            <img src="assets/svg/icon_arrow_right.svg" class="utility-panel-arrow danger" alt="Arrow">
           </div>
         </div>
       </section>
 
-      <!-- App Version Label -->
-      <div style="text-align:center; font-size:11px; font-weight:700; color:var(--text-muted); margin:4px 0 16px 0;">
-        Master Activity &bull; v1.0.0 (Cozy Timber Log)
+      <!-- App Footer & Privacy Link -->
+      <div style="text-align:center; margin:16px 0 18px 0;">
+        <a href="#" onclick="alert('ระบบจำลอง: วาร์ปไปยังหน้านโยบายความเป็นส่วนตัว (Privacy Policy)'); return false;" class="privacy-text-link">นโยบายความเป็นส่วนตัว</a>
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:6px;">
+          Master Activity &bull; v1.0.0
+        </div>
       </div>
 
     </main>
 
-    <!-- REALISTIC WOODEN CABINET DRAWER MODAL (Matching Cabinet Wood Craft Aesthetic) -->
+    <!-- ================================================================= -->
+    <!-- MODAL 1: REALISTIC WOODEN CABINET DRAWER MODAL                     -->
+    <!-- ================================================================= -->
     <div class="cozy-modal-backdrop" id="cabinetModalBackdrop">
       <div class="cabinet-drawer-sheet">
         <!-- Vintage Brass Pull Handle -->
@@ -479,7 +431,9 @@
       </div>
     </div>
 
-    <!-- Dedicated Cupertino-style Date Wheel Picker Modal (Matching User Screenshot) -->
+    <!-- ================================================================= -->
+    <!-- MODAL 2: CUPERTINO 3-COLUMN BIRTHDAY DATE WHEEL PICKER             -->
+    <!-- ================================================================= -->
     <div class="cozy-modal-backdrop" id="birthdayWheelModalBackdrop">
       <div class="wheel-picker-sheet">
         <div class="wheel-header-bar">
@@ -490,22 +444,17 @@
 
         <!-- 3-Column Scroll Wheel Stage (Day, Month, Year พ.ศ.) -->
         <div class="wheel-columns-stage">
-          <!-- Center Rounded Highlight Pill -->
           <div class="wheel-selection-highlight"></div>
-
-          <!-- Column 1: วัน (Day 1-31) -->
           <div class="wheel-column" id="wheelColDay"></div>
-
-          <!-- Column 2: เดือน (Month 12 Thai Months) -->
           <div class="wheel-column" id="wheelColMonth"></div>
-
-          <!-- Column 3: ปี (Year พ.ศ.) -->
           <div class="wheel-column" id="wheelColYear"></div>
         </div>
       </div>
     </div>
 
-    <!-- Centered Dialog Modal for Unlock & Action Forms -->
+    <!-- ================================================================= -->
+    <!-- MODAL 3: CENTER ACTION & COMING SOON MODAL DIALOG                 -->
+    <!-- ================================================================= -->
     <div class="cozy-modal-backdrop center-modal" id="actionModalBackdrop">
       <div class="cozy-center-card">
         <div class="center-modal-header">

@@ -1,11 +1,30 @@
-// Authentic Master Activity Profile Prototype JS
+/**
+ * ============================================================================
+ * MASTER ACTIVITY - PROFILE SCREEN PROTOTYPE (profile.js)
+ * ============================================================================
+ * Design System: Cozy Timber Craft • Anti Box-in-Box • 3D Tactile Physics
+ * 
+ * TABLE OF CONTENTS:
+ * 1. ACHIEVEMENT DATA & STATE (Progressive Evolving Tracks)
+ * 2. ACHIEVEMENT CABINET & DRAWER RENDERING (1 SVG per Track + Dynamic Tiers)
+ * 3. THEME & COLOR PALETTE SELECTION (Strategic Dev Focus & Coming Soon)
+ * 4. BARN DOOR MEMBERSHIP ACCORDION
+ * 5. PROFILE IDENTITY & EDIT MODALS
+ * 6. CUPERTINO 3-COLUMN BIRTHDAY PICKER (Day / Thai Month / Year BE)
+ * 7. GLOBAL MODAL UTILITIES & EVENT HANDLERS
+ * ============================================================================
+ */
+
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Trophy Cabinet Drawer: Progressive Evolving Achievement Tracks
+
+  // ==========================================================================
+  // 1. ACHIEVEMENT DATA & STATE (3 Active Tracks, 4 Tiers per Track)
+  // ==========================================================================
   const questTracks = [
     {
       track_id: "todo_quest",
       track_name: "To-do List",
-      current_value: 50, // User currently completed 50! (Gold tier, aiming for Diamond 100)
+      current_value: 50, // Simulated user progress: completed 50 items (Gold Tier)
       unit: "รายการ",
       tiers: [
         {
@@ -13,71 +32,35 @@ document.addEventListener("DOMContentLoaded", () => {
           tier_name: "ระดับทองแดง",
           required: 5,
           title: "ก้าวแรกของความสำเร็จ",
-          icon: "assets/svg/badge_bronze.svg"
+          icon: "assets/svg/medal_todo.svg"
         },
         {
           tier: "silver",
           tier_name: "ระดับเงิน",
           required: 20,
           title: "ก้าวหน้าสม่ำเสมอ",
-          icon: "assets/svg/badge_silver.svg"
+          icon: "assets/svg/medal_todo.svg"
         },
         {
           tier: "gold",
           tier_name: "ระดับทอง",
           required: 50,
           title: "ยอดนักจัดการเวลา",
-          icon: "assets/svg/badge_gold.svg"
+          icon: "assets/svg/medal_todo.svg"
         },
         {
           tier: "diamond",
           tier_name: "ระดับเพชร",
           required: 100,
           title: "ปรมาจารย์แห่งเป้าหมาย",
-          icon: "assets/svg/badge_diamond.svg"
-        }
-      ]
-    },
-    {
-      track_id: "calendar_quest",
-      track_name: "สมุดปฏิทิน",
-      current_value: 3,
-      unit: "เล่ม",
-      tiers: [
-        {
-          tier: "bronze",
-          tier_name: "ระดับทองแดง",
-          required: 2,
-          title: "ผู้ริเริ่มจดบันทึก",
-          icon: "assets/svg/badge_bronze.svg"
-        },
-        {
-          tier: "silver",
-          tier_name: "ระดับเงิน",
-          required: 5,
-          title: "นักสะสมความทรงจำ",
-          icon: "assets/svg/badge_silver.svg"
-        },
-        {
-          tier: "gold",
-          tier_name: "ระดับทอง",
-          required: 10,
-          title: "หอสมุดส่วนตัว",
-          icon: "assets/svg/badge_gold.svg"
-        },
-        {
-          tier: "diamond",
-          tier_name: "ระดับเพชร",
-          required: 20,
-          title: "ปราชญ์แห่งกาลเวลา",
-          icon: "assets/svg/badge_diamond.svg"
+          icon: "assets/svg/medal_todo.svg"
         }
       ]
     },
     {
       track_id: "focus_quest",
       track_name: "กระดาษโน้ตบนบอร์ด",
-      current_value: 4,
+      current_value: 4, // Simulated user progress: completed 4 items (Below Bronze)
       unit: "แผ่น",
       tiers: [
         {
@@ -85,35 +68,35 @@ document.addEventListener("DOMContentLoaded", () => {
           tier_name: "ระดับทองแดง",
           required: 5,
           title: "จุดประกายไอเดีย",
-          icon: "assets/svg/badge_bronze.svg"
+          icon: "assets/svg/medal_focus.svg"
         },
         {
           tier: "silver",
           tier_name: "ระดับเงิน",
           required: 15,
           title: "ผู้จัดระเบียบความคิด",
-          icon: "assets/svg/badge_silver.svg"
+          icon: "assets/svg/medal_focus.svg"
         },
         {
           tier: "gold",
           tier_name: "ระดับทอง",
           required: 30,
           title: "สถาปนิกทางความคิด",
-          icon: "assets/svg/badge_gold.svg"
+          icon: "assets/svg/medal_focus.svg"
         },
         {
           tier: "diamond",
           tier_name: "ระดับเพชร",
           required: 50,
           title: "อัจฉริยะนักเชื่อมโยง",
-          icon: "assets/svg/badge_diamond.svg"
+          icon: "assets/svg/medal_focus.svg"
         }
       ]
     },
     {
       track_id: "streak_quest",
       track_name: "เช็คอินต่อเนื่อง",
-      current_value: 14,
+      current_value: 14, // Simulated user progress: completed 14 days (Gold Tier)
       unit: "วัน",
       tiers: [
         {
@@ -121,28 +104,28 @@ document.addEventListener("DOMContentLoaded", () => {
           tier_name: "ระดับทองแดง",
           required: 3,
           title: "หนึ่งสัปดาห์แสนอบอุ่น",
-          icon: "assets/svg/badge_bronze.svg"
+          icon: "assets/svg/medal_streak.svg"
         },
         {
           tier: "silver",
           tier_name: "ระดับเงิน",
           required: 7,
           title: "ครึ่งเดือนแห่งวินัย",
-          icon: "assets/svg/badge_silver.svg"
+          icon: "assets/svg/medal_streak.svg"
         },
         {
           tier: "gold",
           tier_name: "ระดับทอง",
           required: 14,
           title: "ยอดนักเช็คอิน",
-          icon: "assets/svg/badge_gold.svg"
+          icon: "assets/svg/medal_streak.svg"
         },
         {
           tier: "diamond",
           tier_name: "ระดับเพชร",
           required: 30,
           title: "ความมุ่งมั่นไร้ที่สิ้นสุด",
-          icon: "assets/svg/badge_diamond.svg"
+          icon: "assets/svg/medal_streak.svg"
         }
       ]
     }
@@ -150,7 +133,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentEquippedTitle = "ยอดนักจัดการเวลา";
 
-  // Calculate dynamic display state for each quest
+  // ==========================================================================
+  // 2. ACHIEVEMENT CABINET & DRAWER RENDERING
+  // ==========================================================================
+
+  /**
+   * Calculates progressive status, unlock state, progress percentage and CSS classes for a quest track.
+   * @param {Object} quest - The quest track object.
+   * @returns {Object} Computed display state.
+   */
   function calculateQuestDisplay(quest) {
     const val = quest.current_value;
     const achievedTiers = quest.tiers.filter(t => val >= t.required);
@@ -175,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
       displayTitle = highestTier.title;
       displayTierTag = highestTier.tier_name;
       tierPillClass = `tier-${highestTier.tier}`;
-      
+
       if (highestTier.tier === "diamond") {
         fillClass = "fill-diamond";
       } else if (highestTier.tier === "gold") {
@@ -187,12 +178,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (nextTier) {
-        // Has achieved tier, but has next tier to reach
         progressTarget = nextTier.required;
         progressPercent = Math.min(100, Math.round((val / progressTarget) * 100));
         descText = `ทำ${quest.track_name} สำเร็จแล้ว ${val} ${quest.unit}`;
       } else {
-        // Reached MAX tier
         isMax = true;
         progressTarget = highestTier.required;
         progressPercent = 100;
@@ -200,7 +189,6 @@ document.addEventListener("DOMContentLoaded", () => {
         descText = `ทำ${quest.track_name} สำเร็จครบถ้วนแล้ว`;
       }
     } else {
-      // Below bronze - locked
       isUnlocked = false;
       displayIcon = "assets/svg/badge_locked.svg";
       displayTitle = nextTier ? nextTier.title : quest.track_name;
@@ -212,6 +200,11 @@ document.addEventListener("DOMContentLoaded", () => {
       fillClass = "fill-bronze";
     }
 
+    let tierClass = "medal-tier-bronze";
+    if (highestTier) {
+      tierClass = `medal-tier-${highestTier.tier}`;
+    }
+
     return {
       quest,
       isUnlocked,
@@ -220,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
       displayTitle,
       displayTierTag,
       tierPillClass,
+      tierClass,
       progressCurrent,
       progressTarget,
       progressPercent,
@@ -229,7 +223,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  // Populate Medals in Cabinet Drawer
+  // Populate Medals in Cabinet Velvet Drawer
   const medalCatalogList = document.getElementById("medalCatalogList");
   function renderDrawerQuestCards() {
     if (!medalCatalogList) return;
@@ -238,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = calculateQuestDisplay(quest);
       const card = document.createElement("div");
       card.className = `drawer-quest-card ${data.isMax ? "max-unlocked" : ""} ${data.isUnlocked ? "" : "locked"}`;
-      
+
       let actionHtml = "";
       if (data.isEquipped) {
         actionHtml = `<span class="card-equipped-tag">กำลังใช้</span>`;
@@ -250,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       card.innerHTML = `
         <div class="card-medal-stage">
-          <img src="${data.displayIcon}" alt="${data.displayTitle}" class="card-medal-img">
+          <img src="${data.displayIcon}" alt="${data.displayTitle}" class="card-medal-img ${data.tierClass}">
           <div class="card-medal-pedestal"></div>
         </div>
         <div class="card-quest-body">
@@ -271,10 +265,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initial render
+  // Initial render of achievement drawer
   renderDrawerQuestCards();
 
-  // Install Title Handler
+  // Install Title Handler (Dynamic real-time badge equip)
   window.installTitle = (title) => {
     currentEquippedTitle = title;
     const titleLabel = document.getElementById("titleLabelText");
@@ -282,190 +276,38 @@ document.addEventListener("DOMContentLoaded", () => {
     renderDrawerQuestCards();
   };
 
-  // Cabinet Click to Open Drawer Modal
+  // Cabinet Click to Open Velvet Drawer Modal
   const cabinetBtn = document.getElementById("trophyCabinetBtn");
   const cabinetModal = document.getElementById("cabinetModalBackdrop");
-  cabinetBtn.addEventListener("click", () => {
-    cabinetModal.classList.add("active");
-  });
-  window.closeCabinetModal = () => {
-    cabinetModal.classList.remove("active");
-  };
-  cabinetModal.addEventListener("click", (e) => {
-    if (e.target === cabinetModal) window.closeCabinetModal();
-  });
-
-  // 2. Expandable Theme & Palette Drawers ("..." button)
-  const moreThemesBtn = document.getElementById("moreThemesBtn");
-  const moreThemesDrawer = document.getElementById("moreThemesDrawer");
-  if (moreThemesBtn && moreThemesDrawer) {
-    moreThemesBtn.addEventListener("click", () => {
-      moreThemesDrawer.classList.toggle("open");
+  if (cabinetBtn && cabinetModal) {
+    cabinetBtn.addEventListener("click", () => {
+      cabinetModal.classList.add("active");
+    });
+    window.closeCabinetModal = () => {
+      cabinetModal.classList.remove("active");
+    };
+    cabinetModal.addEventListener("click", (e) => {
+      if (e.target === cabinetModal) window.closeCabinetModal();
     });
   }
 
-  const morePalettesBtn = document.getElementById("morePalettesBtn");
-  const morePalettesDrawer = document.getElementById("morePalettesDrawer");
-  const allPaletteCapsules = document.querySelectorAll(".swatch-capsule[data-palette]");
+  // ==========================================================================
+  // 3. THEME & COLOR PALETTE SELECTION (Strategic Development Focus)
+  // ==========================================================================
 
-  // Dynamic Threshold: Hide '···' button if palettes <= 5, show if > 5
-  if (morePalettesBtn) {
-    if (allPaletteCapsules.length <= 5) {
-      morePalettesBtn.style.display = "none";
-    } else {
-      morePalettesBtn.style.display = "inline-flex";
-    }
-
-    if (morePalettesDrawer) {
-      morePalettesBtn.addEventListener("click", () => {
-        const isOpen = morePalettesDrawer.classList.toggle("open");
-        morePalettesBtn.classList.toggle("open", isOpen);
-        const iconSpan = morePalettesBtn.querySelector(".more-btn-icon");
-        if (iconSpan) {
-          iconSpan.innerHTML = isOpen ? "&times;" : "&bull;&bull;&bull;";
-        }
-        morePalettesBtn.setAttribute("title", isOpen ? "พับเก็บชุดสี" : "ดูชุดสีเพิ่มเติม");
-      });
-    }
-  }
-
-  // 3. Dynamic Unlock Modal for Locked Themes & Palettes
-  const actionModal = document.getElementById("actionModalBackdrop");
-  const actionTitle = document.getElementById("actionModalTitle");
-  const actionContent = document.getElementById("actionModalContent");
-
-  function showUnlockModal(item) {
-    if (!actionModal || !actionTitle || !actionContent) return;
-
-    actionTitle.textContent = item.title;
-
-    let previewHtml = "";
-    if (item.type === "theme") {
-      previewHtml = `
-        <div style="text-align:center; padding:10px 0;">
-          <img src="assets/svg/theme_${item.themeId}.svg" style="width:52px; height:52px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.15));">
-        </div>
-      `;
-    } else {
-      const stripes = item.swatchElement ? item.swatchElement.innerHTML : "";
-      previewHtml = `
-        <div style="height:32px; border-radius:10px; overflow:hidden; border:2px solid #3A1C0B; display:flex; margin:10px 0 14px 0; box-shadow:0 2.5px 0 #3A1C0B; position:relative;">
-          ${stripes}
-        </div>
-      `;
-    }
-
-    let detailHtml = "";
-    if (item.unlockType === "purchase") {
-      detailHtml = `
-        <div class="unlock-modal-body">
-          <div class="rustic-unlock-tag purchase-tag">
-            <svg class="unlock-tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-            <span>ซื้อครั้งเดียว ปลดล็อกตลอดไป</span>
-          </div>
-          ${previewHtml}
-          <div class="unlock-desc-text">
-            ปลดล็อก <strong>${item.title}</strong> ถาวร<br>
-            ใช้งานได้ตลอดไป ไม่มีค่าบริการรายเดือน
-          </div>
-          <button class="barn-submit-button" id="confirmPurchaseBtn" style="margin-bottom:4px; width:100%;">
-            ปลดล็อกถาวร (${item.price} บาท)
-          </button>
-        </div>
-      `;
-    } else {
-      let reqText = "ทำ To-do List ครบ 50 รายการ (ระดับทอง)";
-      if (item.req === "diamond_todo") {
-        reqText = "ทำ To-do List ครบ 100 รายการ (เหรียญเพชร 'ปรมาจารย์แห่งเป้าหมาย')";
-      } else if (item.req === "gold_calendar") {
-        reqText = "จดสมุดปฏิทิน ครบ 10 เล่ม (เหรียญทอง 'หอสมุดส่วนตัว')";
-      }
-      detailHtml = `
-        <div class="unlock-modal-body">
-          <div class="rustic-unlock-tag achievement-tag">
-            <svg class="unlock-tag-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 9H18V12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12V9Z"/>
-              <path d="M6 10H4C2.89543 10 2 10.8954 2 12C2 13.1046 2.89543 14 4 14H6"/>
-              <path d="M18 10H20C21.1046 10 22 10.8954 22 12C22 13.1046 21.1046 14 20 14H18"/>
-              <path d="M12 18V21"/>
-              <path d="M8 21H16"/>
-            </svg>
-            <span>รางวัลจากการสะสมความสำเร็จ</span>
-          </div>
-          ${previewHtml}
-          <div class="rustic-requirement-box">
-            <div class="req-box-title">เงื่อนไขการปลดล็อก:</div>
-            <div class="req-box-desc">${reqText}</div>
-          </div>
-          <button class="barn-submit-button secondary-wood-btn" id="openCabinetFromModalBtn" style="margin-bottom:4px; width:100%;">
-            เปิดตู้เหรียญรางวัลความสำเร็จ
-          </button>
-        </div>
-      `;
-    }
-
-    actionContent.innerHTML = detailHtml;
-    actionModal.classList.add("active");
-
-    const confirmBtn = document.getElementById("confirmPurchaseBtn");
-    if (confirmBtn) {
-      confirmBtn.addEventListener("click", () => {
-        alert(`จำลองการสั่งซื้อสำเร็จ! ปลดล็อก ${item.title} ถาวรเรียบร้อยแล้ว`);
-        if (item.btnElement) {
-          item.btnElement.classList.remove("locked");
-          item.btnElement.querySelector(".item-lock-icon")?.remove();
-          item.btnElement.click();
-        }
-        if (item.swatchElement) {
-          item.swatchElement.classList.remove("locked");
-          item.swatchElement.querySelector(".palette-lock-badge")?.remove();
-          item.swatchElement.click();
-        }
-        actionModal.classList.remove("active");
-      });
-    }
-
-    const openCabinetBtn = document.getElementById("openCabinetFromModalBtn");
-    if (openCabinetBtn) {
-      openCabinetBtn.addEventListener("click", () => {
-        actionModal.classList.remove("active");
-        setTimeout(() => {
-          const cabinetModal = document.getElementById("cabinetModalBackdrop");
-          if (cabinetModal) cabinetModal.classList.add("active");
-        }, 200);
-      });
-    }
-  }
-
-  if (actionModal) {
-    actionModal.addEventListener("click", (e) => {
-      if (e.target === actionModal) actionModal.classList.remove("active");
-    });
-  }
-
-  // Theme Pill Click
+  // Theme Character Pill Click
   document.querySelectorAll(".theme-capsule-btn[data-theme]").forEach(btn => {
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("locked")) {
-        const themeId = btn.getAttribute("data-theme");
-        const unlockType = btn.getAttribute("data-unlock");
-        const price = btn.getAttribute("data-price") || "19";
-        const themeNames = {
-          hamster: "ธีมแฮมสเตอร์",
-          dog: "ธีมเจ้าหมา"
-        };
-        showUnlockModal({
-          title: themeNames[themeId] || "ธีมพิเศษ",
-          type: "theme",
-          unlockType: unlockType,
-          price: price,
-          themeId: themeId,
-          btnElement: btn,
-          req: btn.getAttribute("data-req")
-        });
+      const themeId = btn.getAttribute("data-theme");
+      if (themeId !== "cat") {
+        openActionModal("Coming Soon", `
+          <div style="text-align:center; padding:10px 0;">
+            <div style="font-size:13px; font-weight:700; color:#7A5230; line-height:1.6; margin-bottom:16px;">
+              ระบบเปลี่ยนธีมแอปพลิเคชั่นและพาเลทสีกำลังอยู่ในกระบวนการพัฒนา อดใจรอสักครู่นะครับ
+            </div>
+            <button class="barn-submit-button" onclick="closeActionModal()" style="width:100%;">ตกลง</button>
+          </div>
+        `);
         return;
       }
       document.querySelectorAll(".theme-capsule-btn[data-theme]").forEach(b => b.classList.remove("active"));
@@ -473,33 +315,19 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Swatch Click
+  // Color Palette Swatch Click
   document.querySelectorAll(".swatch-capsule[data-palette]").forEach(swatch => {
     swatch.addEventListener("click", () => {
-      if (swatch.classList.contains("locked")) {
-        const paletteId = swatch.getAttribute("data-palette");
-        const unlockType = swatch.getAttribute("data-unlock");
-        const price = swatch.getAttribute("data-price") || "9";
-        const paletteNames = {
-          forest: "ชุดสีป่าสน",
-          lemon: "ชุดสีเลมอน",
-          lavender: "ชุดสีลาเวนเดอร์",
-          midnight: "ชุดสีรัตติกาล",
-          sakura: "ชุดสีซากุระ",
-          matcha: "ชุดสีมัทฉะ",
-          sunset: "ชุดสีอาทิตย์อัสดง",
-          frosty_ocean: "ชุดสีไอเย็นสายน้ำทะเล",
-          sweet_lavender: "ชุดสีละมุนชมพูม่วง"
-        };
-        showUnlockModal({
-          title: paletteNames[paletteId] || "ชุดสีพิเศษ",
-          type: "palette",
-          unlockType: unlockType,
-          price: price,
-          paletteId: paletteId,
-          swatchElement: swatch,
-          req: swatch.getAttribute("data-req")
-        });
+      const paletteId = swatch.getAttribute("data-palette");
+      if (paletteId !== "toast") {
+        openActionModal("Coming Soon", `
+          <div style="text-align:center; padding:10px 0;">
+            <div style="font-size:13px; font-weight:700; color:#7A5230; line-height:1.6; margin-bottom:16px;">
+              ระบบเปลี่ยนธีมแอปพลิเคชั่นและพาเลทสีกำลังอยู่ในกระบวนการพัฒนา อดใจรอสักครู่นะครับ
+            </div>
+            <button class="barn-submit-button" onclick="closeActionModal()" style="width:100%;">ตกลง</button>
+          </div>
+        `);
         return;
       }
       document.querySelectorAll(".swatch-capsule[data-palette]").forEach(s => s.classList.remove("active"));
@@ -507,11 +335,12 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Barn Door Membership Accordion
+  // ==========================================================================
+  // 4. BARN DOOR MEMBERSHIP ACCORDION
+  // ==========================================================================
   const barnBox = document.getElementById("barnDoorAccordion");
   const barnToggleBtn = document.getElementById("barnDoorToggleBtn");
   const barnCloseBtn = document.getElementById("barnDoorCloseBtn");
-  const barnIndicator = document.getElementById("barnDoorIndicator");
 
   function toggleBarn(forceClose = false) {
     if (!barnBox) return;
@@ -532,27 +361,59 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 4. Action Modal for Name / Birthday / Avatar
+  // ==========================================================================
+  // 5. PROFILE IDENTITY & EDIT MODALS
+  // ==========================================================================
+  const actionModal = document.getElementById("actionModalBackdrop");
+  const actionTitle = document.getElementById("actionModalTitle");
+  const actionContent = document.getElementById("actionModalContent");
+
   function openActionModal(title, html) {
     if (!actionModal || !actionTitle || !actionContent) return;
     actionTitle.textContent = title;
     actionContent.innerHTML = html;
     actionModal.classList.add("active");
   }
+
   function closeActionModal() {
     if (actionModal) actionModal.classList.remove("active");
   }
 
-  // Edit Name
-  document.getElementById("editNameBtn").addEventListener("click", () => {
-    const cur = document.getElementById("profileDisplayName").textContent;
-    openActionModal("แก้ไขชื่อผู้ใช้", `
-      <input type="text" id="nameInputBox" value="${cur}" style="width:100%; padding:12px; font-size:15px; font-weight:800; border:2.5px solid #452E1E; border-radius:14px; background:#FAF5E8; margin-bottom:14px;">
-      <button class="barn-submit-button" onclick="saveName()">บันทึก</button>
-    `);
-  });
+  if (actionModal) {
+    actionModal.addEventListener("click", (e) => {
+      if (e.target === actionModal) closeActionModal();
+    });
+  }
 
-  // 5. Birthday Picker: Interactive Cupertino 3-Column Scroll Wheel (วัน, เดือน, ปี พ.ศ.)
+  // Edit Display Name
+  const editNameBtn = document.getElementById("editNameBtn");
+  if (editNameBtn) {
+    editNameBtn.addEventListener("click", () => {
+      const cur = document.getElementById("profileDisplayName")?.textContent || "Sanucha Sondech";
+      openActionModal("แก้ไขชื่อผู้ใช้", `
+        <input type="text" id="nameInputBox" value="${cur}" style="width:100%; padding:12px; font-size:15px; font-weight:800; border:2.5px solid #452E1E; border-radius:14px; background:#FAF5E8; margin-bottom:14px;">
+        <button class="barn-submit-button" onclick="saveName()">บันทึก</button>
+      `);
+    });
+  }
+
+  // Avatar Picker
+  const avatarBtn = document.getElementById("avatarBtn");
+  if (avatarBtn) {
+    avatarBtn.addEventListener("click", () => {
+      openActionModal("เลือกรูปโปรไฟล์", `
+        <div style="display:flex; justify-content:center; gap:16px; margin-bottom:18px;">
+          <img src="assets/svg/avatar_cat.svg" style="width:68px; height:68px; border:3px solid #452E1E; border-radius:20px; background:#FAF5E8; cursor:pointer;" onclick="selectAvatar('assets/svg/avatar_cat.svg')">
+        </div>
+        <button class="barn-submit-button" onclick="alert('จำลอง: เลือกรูปจากโทรศัพท์ของคุณ'); closeActionModal();">อัปโหลดจากเครื่อง</button>
+        <button class="barn-close-button" onclick="closeActionModal()" style="margin-top:8px;">ยกเลิก</button>
+      `);
+    });
+  }
+
+  // ==========================================================================
+  // 6. CUPERTINO 3-COLUMN BIRTHDAY DATE WHEEL PICKER
+  // ==========================================================================
   const thaiMonths = [
     "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
     "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
@@ -569,45 +430,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const wheelConfirmBtn = document.getElementById("wheelConfirmBtn");
 
   // Populate Day Column (1 - 31)
-  for (let d = 1; d <= 31; d++) {
-    const item = document.createElement("div");
-    item.className = `wheel-item ${d === selectedDay ? "selected" : ""}`;
-    item.textContent = d;
-    item.dataset.val = d;
-    item.addEventListener("click", () => {
-      selectedDay = d;
-      updateWheelSelection(wheelColDay, d);
-    });
-    wheelColDay.appendChild(item);
+  if (wheelColDay) {
+    for (let d = 1; d <= 31; d++) {
+      const item = document.createElement("div");
+      item.className = `wheel-item ${d === selectedDay ? "selected" : ""}`;
+      item.textContent = d;
+      item.dataset.val = d;
+      item.addEventListener("click", () => {
+        selectedDay = d;
+        updateWheelSelection(wheelColDay, d);
+      });
+      wheelColDay.appendChild(item);
+    }
   }
 
   // Populate Month Column (12 Thai Months)
-  thaiMonths.forEach((m, idx) => {
-    const item = document.createElement("div");
-    item.className = `wheel-item ${idx === selectedMonthIndex ? "selected" : ""}`;
-    item.textContent = m;
-    item.dataset.val = idx;
-    item.addEventListener("click", () => {
-      selectedMonthIndex = idx;
-      updateWheelSelection(wheelColMonth, idx);
+  if (wheelColMonth) {
+    thaiMonths.forEach((m, idx) => {
+      const item = document.createElement("div");
+      item.className = `wheel-item ${idx === selectedMonthIndex ? "selected" : ""}`;
+      item.textContent = m;
+      item.dataset.val = idx;
+      item.addEventListener("click", () => {
+        selectedMonthIndex = idx;
+        updateWheelSelection(wheelColMonth, idx);
+      });
+      wheelColMonth.appendChild(item);
     });
-    wheelColMonth.appendChild(item);
-  });
+  }
 
   // Populate Year Column (พ.ศ. 2510 - 2570)
-  for (let y = 2570; y >= 2510; y--) {
-    const item = document.createElement("div");
-    item.className = `wheel-item ${y === selectedYearBE ? "selected" : ""}`;
-    item.textContent = y;
-    item.dataset.val = y;
-    item.addEventListener("click", () => {
-      selectedYearBE = y;
-      updateWheelSelection(wheelColYear, y);
-    });
-    wheelColYear.appendChild(item);
+  if (wheelColYear) {
+    for (let y = 2570; y >= 2510; y--) {
+      const item = document.createElement("div");
+      item.className = `wheel-item ${y === selectedYearBE ? "selected" : ""}`;
+      item.textContent = y;
+      item.dataset.val = y;
+      item.addEventListener("click", () => {
+        selectedYearBE = y;
+        updateWheelSelection(wheelColYear, y);
+      });
+      wheelColYear.appendChild(item);
+    }
   }
 
   function updateWheelSelection(col, val) {
+    if (!col) return;
     col.querySelectorAll(".wheel-item").forEach(item => {
       if (parseInt(item.dataset.val) === val) {
         item.classList.add("selected");
@@ -618,48 +486,59 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Birthday Click Opens Wheel Modal
-  document.getElementById("birthdayBtn").addEventListener("click", () => {
-    wheelModal.classList.add("active");
-    setTimeout(() => {
-      updateWheelSelection(wheelColDay, selectedDay);
-      updateWheelSelection(wheelColMonth, selectedMonthIndex);
-      updateWheelSelection(wheelColYear, selectedYearBE);
-    }, 50);
-  });
+  const birthdayBtn = document.getElementById("birthdayBtn");
+  if (birthdayBtn && wheelModal) {
+    birthdayBtn.addEventListener("click", () => {
+      wheelModal.classList.add("active");
+      setTimeout(() => {
+        updateWheelSelection(wheelColDay, selectedDay);
+        updateWheelSelection(wheelColMonth, selectedMonthIndex);
+        updateWheelSelection(wheelColYear, selectedYearBE);
+      }, 50);
+    });
 
-  // Cancel & Confirm
-  wheelCancelBtn.addEventListener("click", () => wheelModal.classList.remove("active"));
-  wheelConfirmBtn.addEventListener("click", () => {
-    document.getElementById("birthdayText").textContent = `${selectedDay} ${thaiMonths[selectedMonthIndex]} ${selectedYearBE}`;
-    wheelModal.classList.remove("active");
-  });
-  wheelModal.addEventListener("click", (e) => {
-    if (e.target === wheelModal) wheelModal.classList.remove("active");
-  });
-  // Avatar Picker
-  document.getElementById("avatarBtn").addEventListener("click", () => {
-    openActionModal("เลือกรูปโปรไฟล์", `
-      <div style="display:flex; justify-content:center; gap:16px; margin-bottom:18px;">
-        <img src="assets/svg/avatar_cat.svg" style="width:68px; height:68px; border:3px solid #452E1E; border-radius:20px; background:#FAF5E8; cursor:pointer;" onclick="selectAvatar('assets/svg/avatar_cat.svg')">
-      </div>
-      <button class="barn-submit-button" onclick="alert('จำลอง: เลือกรูปจากโทรศัพท์ของคุณ'); closeActionModal();">อัปโหลดจากเครื่อง</button>
-      <button class="barn-close-button" onclick="closeActionModal()" style="margin-top:8px;">ยกเลิก</button>
-    `);
-  });
+    if (wheelCancelBtn) {
+      wheelCancelBtn.addEventListener("click", () => wheelModal.classList.remove("active"));
+    }
+    if (wheelConfirmBtn) {
+      wheelConfirmBtn.addEventListener("click", () => {
+        const bText = document.getElementById("birthdayText");
+        if (bText) {
+          bText.textContent = `${selectedDay} ${thaiMonths[selectedMonthIndex]} ${selectedYearBE}`;
+        }
+        wheelModal.classList.remove("active");
+      });
+    }
+    wheelModal.addEventListener("click", (e) => {
+      if (e.target === wheelModal) wheelModal.classList.remove("active");
+    });
+  }
 
-  // Global Helpers
+  // ==========================================================================
+  // 7. GLOBAL UTILITIES & EVENT HANDLERS
+  // ==========================================================================
   window.closeActionModal = closeActionModal;
+
   window.saveName = () => {
-    const val = document.getElementById("nameInputBox").value.trim();
-    if (val) document.getElementById("profileDisplayName").textContent = val;
+    const val = document.getElementById("nameInputBox")?.value.trim();
+    if (val) {
+      const nameElem = document.getElementById("profileDisplayName");
+      if (nameElem) nameElem.textContent = val;
+    }
     closeActionModal();
   };
+
   window.selectAvatar = (src) => {
-    document.getElementById("avatarDisplay").src = src;
+    const avDisplay = document.getElementById("avatarDisplay");
+    if (avDisplay) avDisplay.src = src;
     closeActionModal();
   };
-  document.getElementById("backBtn").addEventListener("click", () => {
-    alert("ย้อนกลับหน้าหลัก Master Activity");
-  });
+
+  const backBtn = document.getElementById("backBtn");
+  if (backBtn) {
+    backBtn.addEventListener("click", () => {
+      alert("ย้อนกลับหน้าหลัก Master Activity");
+    });
+  }
+
 });
