@@ -75,11 +75,28 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     if (widget.activeCalendarTitles == null || widget.activeCalendarTitles!.isEmpty) {
       return events;
     }
+
+    String normalize(String s) {
+      return s
+          .replaceAll('🗓️', '')
+          .replaceAll('📅', '')
+          .replaceAll('📖', '')
+          .trim()
+          .toLowerCase();
+    }
+
+    final normalizedActive = widget.activeCalendarTitles!.map(normalize).toSet();
+
     return events.where((e) {
-      return widget.activeCalendarTitles!.any((active) =>
-          e.calendarName.trim() == active.trim() ||
-          active.contains(e.calendarId) ||
-          e.calendarName.contains(active));
+      final normName = normalize(e.calendarName);
+      return widget.activeCalendarTitles!.any((active) {
+        final normActive = normalize(active);
+        return normName == normActive ||
+            normActive.contains(normName) ||
+            normName.contains(normActive) ||
+            active.contains(e.calendarId) ||
+            e.calendarId == active;
+      }) || normalizedActive.contains(normName);
     }).toList();
   }
 
@@ -88,16 +105,19 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         .read(calendarRepositoryProvider)
         .updateEvent(event.copyWith(isCompleted: !event.isCompleted));
     ref.read(eventStoreRevisionProvider.notifier).state++;
+    ref.invalidate(calendarEventsProvider(widget.selectedDate));
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
     await ref.read(calendarRepositoryProvider).updateEvent(updated);
     ref.read(eventStoreRevisionProvider.notifier).state++;
+    ref.invalidate(calendarEventsProvider(widget.selectedDate));
   }
 
   Future<void> _deleteEvent(CalendarEvent event) async {
     await ref.read(calendarRepositoryProvider).deleteEvent(event);
     ref.read(eventStoreRevisionProvider.notifier).state++;
+    ref.invalidate(calendarEventsProvider(widget.selectedDate));
     if (mounted) {
       final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -131,6 +151,8 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       onCreated: (newEvent) async {
         await ref.read(calendarRepositoryProvider).addEvent(newEvent);
         ref.read(eventStoreRevisionProvider.notifier).state++;
+        ref.invalidate(calendarEventsProvider(widget.selectedDate));
+        ref.invalidate(calendarEventsProvider(newEvent.date));
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
