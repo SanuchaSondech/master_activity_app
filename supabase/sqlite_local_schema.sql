@@ -105,6 +105,10 @@ CREATE TABLE IF NOT EXISTS calendar_events (
   category TEXT,
   icon TEXT,
   color TEXT NOT NULL DEFAULT '#E07A5F',
+  recurrence_type TEXT, -- none | daily | weekly | monthly | yearly
+  recurrence_end_type TEXT, -- forever | count | until_date
+  recurrence_count INTEGER,
+  recurrence_until TEXT, -- Format: YYYY-MM-DD
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -112,9 +116,26 @@ CREATE TABLE IF NOT EXISTS calendar_events (
 CREATE INDEX IF NOT EXISTS idx_sqlite_events_user_date ON calendar_events(user_id, event_date);
 CREATE INDEX IF NOT EXISTS idx_sqlite_events_cal_date ON calendar_events(calendar_id, event_date);
 CREATE INDEX IF NOT EXISTS idx_sqlite_events_sync ON calendar_events(updated_at);
+CREATE INDEX IF NOT EXISTS idx_sqlite_events_recurrence ON calendar_events(user_id, recurrence_type) WHERE recurrence_type IS NOT NULL;
 
 -- ==============================================================================
--- 6. FOCUS_ELEMENTS TABLE (Daily Focus Canvas: Post-it, Pins, Stickers)
+-- 6. EVENT_COMPLETIONS TABLE (Daily Completion for Recurring Events)
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS event_completions (
+  id TEXT PRIMARY KEY, -- Deterministic UUIDv5 (from event_id + completed_date)
+  event_id TEXT NOT NULL REFERENCES calendar_events(id) ON DELETE CASCADE,
+  completed_date TEXT NOT NULL, -- Format: YYYY-MM-DD
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE(event_id, completed_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_id ON event_completions(event_id);
+CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_date ON event_completions(event_id, completed_date);
+CREATE INDEX IF NOT EXISTS idx_sqlite_completions_date ON event_completions(completed_date);
+
+
+-- ==============================================================================
+-- 7. FOCUS_ELEMENTS TABLE (Daily Focus Canvas: Post-it, Pins, Stickers)
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS focus_elements (
   id TEXT PRIMARY KEY, -- Client-Generated UUID (const Uuid().v4())

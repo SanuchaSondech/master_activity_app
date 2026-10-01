@@ -154,6 +154,10 @@ CREATE TABLE IF NOT EXISTS public.calendar_events (
   category TEXT NULL,
   icon TEXT NULL,
   color VARCHAR(9) NOT NULL DEFAULT '#E07A5F',
+  recurrence_type VARCHAR(20) NULL,
+  recurrence_end_type VARCHAR(20) NULL,
+  recurrence_count INT NULL,
+  recurrence_until DATE NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now()),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now())
 );
@@ -163,8 +167,20 @@ CREATE TRIGGER trg_calendar_events_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
 -- ==============================================================================
--- 8. FOCUS_ELEMENTS TABLE (Post-it, Pins, Stickers on Daily Canvas)
+-- 8. EVENT_COMPLETIONS TABLE (Daily Completion for Recurring Events)
 -- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.event_completions (
+  id UUID PRIMARY KEY, -- Deterministic UUIDv5 (from event_id + completed_date)
+  event_id UUID NOT NULL REFERENCES public.calendar_events(id) ON DELETE CASCADE,
+  completed_date DATE NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc', now()),
+  UNIQUE(event_id, completed_date)
+);
+
+-- ==============================================================================
+-- 9. FOCUS_ELEMENTS TABLE (Post-it, Pins, Stickers on Daily Canvas)
+-- ==============================================================================
+
 CREATE TABLE IF NOT EXISTS public.focus_elements (
   id UUID PRIMARY KEY, -- Client-Generated UUID (Uuid().v4() from Flutter)
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE, -- auth.currentUser!.id
@@ -286,6 +302,12 @@ CREATE INDEX IF NOT EXISTS idx_calendars_sync ON public.calendars(user_id, updat
 CREATE INDEX IF NOT EXISTS idx_events_user_date ON public.calendar_events(user_id, event_date);
 CREATE INDEX IF NOT EXISTS idx_events_cal_date ON public.calendar_events(calendar_id, event_date);
 CREATE INDEX IF NOT EXISTS idx_events_sync ON public.calendar_events(user_id, updated_at);
+CREATE INDEX IF NOT EXISTS idx_cloud_events_recurrence ON public.calendar_events(user_id, recurrence_type) WHERE recurrence_type IS NOT NULL;
+
+-- Event Completions (Recurring Event History)
+CREATE INDEX IF NOT EXISTS idx_cloud_completions_event_id ON public.event_completions(event_id);
+CREATE INDEX IF NOT EXISTS idx_cloud_completions_event_date ON public.event_completions(event_id, completed_date);
+CREATE INDEX IF NOT EXISTS idx_cloud_completions_date ON public.event_completions(completed_date);
 
 -- Focus Elements
 CREATE INDEX IF NOT EXISTS idx_focus_user_date ON public.focus_elements(user_id, target_date);
@@ -293,6 +315,7 @@ CREATE INDEX IF NOT EXISTS idx_focus_sync ON public.focus_elements(user_id, upda
 
 -- Server Deleted Records (Pull sync query)
 CREATE INDEX IF NOT EXISTS idx_server_deleted_sync ON public.server_deleted_records(user_id, deleted_at);
+
 
 -- ==============================================================================
 -- 12. ROW LEVEL SECURITY (RLS) POLICIES (Deny by default)
@@ -302,8 +325,10 @@ ALTER TABLE public.subscription_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_subscriptions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.calendars ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.calendar_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.event_completions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.focus_elements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.server_deleted_records ENABLE ROW LEVEL SECURITY;
+
 
 -- Subscription Plans (Public read for authenticated users)
 CREATE POLICY "Authenticated users can read subscription plans"
@@ -374,7 +399,20 @@ CREATE POLICY "Users can delete their own calendar events"
   ON public.calendar_events FOR DELETE
   USING (auth.uid() = user_id);
 
+-- Event Completions (RLS validation through calendar_events.user_id)
+CREATE POLICY "Users can manage completions of their own events"
+  ON public.event_completions
+  FOR ALL
+  USING (
+    EXISTS (
+      SELECT 1 FROM public.calendar_events
+      WHERE public.calendar_events.id = public.event_completions.event_id
+        AND public.calendar_events.user_id = auth.uid()
+    )
+  );
+
 -- Focus Elements
+
 CREATE POLICY "Users can view their own focus canvas elements"
   ON public.focus_elements FOR SELECT
   USING (auth.uid() = user_id);
