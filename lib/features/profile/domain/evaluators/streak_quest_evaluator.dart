@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/database/app_database.dart';
 import 'quest_track_evaluator.dart';
 
@@ -18,16 +19,34 @@ class StreakQuestEvaluator extends QuestTrackEvaluator {
       final Database db = await _appDatabase.database;
       // ดึงรายชื่อวันที่ที่มีกิจกรรมสำเร็จ หรือมีบันทึกไดอารี่ เรียงจากล่าสุดย้อนหลัง
       final eventDates = await db.rawQuery(
-        'SELECT DISTINCT event_date as d FROM calendar_events WHERE user_id = ? AND is_completed = 1 ORDER BY event_date DESC',
-        [userId],
+        'SELECT DISTINCT event_date as d FROM calendar_events WHERE (user_id = ? OR user_id = ?) AND is_completed = 1 ORDER BY event_date DESC',
+        [userId, 'guest_user'],
       );
-
-      if (eventDates.isEmpty) return 0;
 
       final Set<String> activeDates = eventDates
           .map((r) => r['d']?.toString() ?? '')
           .where((s) => s.isNotEmpty)
           .toSet();
+
+      // หากใน Local ยังไม่มีข้อมูล ให้ลองดึงจาก Supabase
+      if (activeDates.isEmpty) {
+        try {
+          final supabase = Supabase.instance.client;
+          if (supabase.auth.currentSession != null && userId != 'guest_user') {
+            final res = await supabase
+                .from('calendar_events')
+                .select('event_date')
+                .eq('user_id', userId)
+                .eq('is_completed', true);
+            for (final r in res) {
+              final d = r['event_date']?.toString();
+              if (d != null && d.isNotEmpty) activeDates.add(d);
+            }
+          }
+        } catch (_) {}
+      }
+
+      if (activeDates.isEmpty) return 0;
 
       final now = DateTime.now();
       int streak = 0;
