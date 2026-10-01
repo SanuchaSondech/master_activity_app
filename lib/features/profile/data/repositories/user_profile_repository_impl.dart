@@ -116,16 +116,76 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   Future<void> _syncRemoteProfileSilently(String userId) async {
     try {
       final remoteDto = await _remoteDataSource.fetchRemoteProfile(userId);
-      if (remoteDto != null) {
-        final localDto = await _localDataSource.getProfile(userId);
-        if (localDto == null ||
-            DateTime.parse(remoteDto.updatedAt)
-                .isAfter(DateTime.parse(localDto.updatedAt))) {
-          await _localDataSource.saveProfile(remoteDto);
-          final domain = remoteDto.toDomain();
-          _memoryCache[userId] = domain;
-          _profileStreamController.add(domain);
+      final localDto = await _localDataSource.getProfile(userId);
+
+      if (remoteDto == null) {
+        if (localDto != null) {
+          unawaited(_remoteDataSource.updateRemoteProfile(localDto));
         }
+        return;
+      }
+
+      if (localDto == null) {
+        await _localDataSource.saveProfile(remoteDto);
+        final domain = remoteDto.toDomain();
+        _memoryCache[userId] = domain;
+        _profileStreamController.add(domain);
+        return;
+      }
+
+      // Smart Merge: รวบรวมเหรียญรางวัลจากทั้ง Local และ Supabase (Union Set)
+      final localAchievements = Set<String>.from(localDto.unlockedAchievements);
+      final remoteAchievements = Set<String>.from(remoteDto.unlockedAchievements);
+      final mergedAchievements = {...localAchievements, ...remoteAchievements}.toList();
+
+      final localHasNewProgress =
+          localAchievements.difference(remoteAchievements).isNotEmpty ||
+          localDto.currentExp > remoteDto.currentExp;
+
+      final mergedExp = localDto.currentExp > remoteDto.currentExp
+          ? localDto.currentExp
+          : remoteDto.currentExp;
+      final mergedLevel = localDto.currentLevel > remoteDto.currentLevel
+          ? localDto.currentLevel
+          : remoteDto.currentLevel;
+
+      final remoteUpdatedAt = DateTime.tryParse(remoteDto.updatedAt) ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final localUpdatedAt = DateTime.tryParse(localDto.updatedAt) ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+
+      final mergedDto = UserProfileDto(
+        id: localDto.id,
+        displayName: remoteUpdatedAt.isAfter(localUpdatedAt)
+            ? (remoteDto.displayName ?? localDto.displayName)
+            : (localDto.displayName ?? remoteDto.displayName),
+        avatarUrl: remoteUpdatedAt.isAfter(localUpdatedAt)
+            ? (remoteDto.avatarUrl ?? localDto.avatarUrl)
+            : (localDto.avatarUrl ?? remoteDto.avatarUrl),
+        timezone: localDto.timezone,
+        birthday: remoteUpdatedAt.isAfter(localUpdatedAt)
+            ? (remoteDto.birthday ?? localDto.birthday)
+            : (localDto.birthday ?? remoteDto.birthday),
+        equippedTitle: (remoteDto.equippedTitle.isNotEmpty &&
+                remoteDto.equippedTitle != 'ผู้เริ่มต้น')
+            ? remoteDto.equippedTitle
+            : localDto.equippedTitle,
+        currentLevel: mergedLevel,
+        currentExp: mergedExp,
+        unlockedAchievements: mergedAchievements,
+        createdAt: localDto.createdAt,
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+
+      // บันทึกสถานะรวมลง SQLite และ Memory Cache
+      await _localDataSource.saveProfile(mergedDto);
+      final domain = mergedDto.toDomain();
+      _memoryCache[userId] = domain;
+      _profileStreamController.add(domain);
+
+      // หากฝั่ง Local มีความก้าวหน้าที่ Cloud ยังไม่มี ให้ส่งขึ้น Supabase ทันที
+      if (localHasNewProgress) {
+        unawaited(_remoteDataSource.updateRemoteProfile(mergedDto));
       }
     } catch (_) {}
   }

@@ -86,6 +86,9 @@ class UserProfileDto {
       'avatar_url': avatarUrl,
       'timezone': timezone,
       'equipped_title': equippedTitle,
+      'current_level': currentLevel,
+      'current_exp': currentExp,
+      'unlocked_achievements': unlockedAchievements,
       'updated_at': updatedAt,
     };
     if (birthday != null && birthday!.isNotEmpty) {

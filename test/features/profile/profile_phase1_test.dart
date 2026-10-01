@@ -111,6 +111,33 @@ void main() {
       expect(restoredEntity.hasUnlocked('todo_master_bronze'), isTrue);
       expect(restoredEntity.hasUnlocked('todo_master_gold'), isFalse);
     });
+
+    test('UserProfileDto toSupabaseMap serializes unlocked_achievements, level and exp correctly', () {
+      final now = DateTime.now();
+      final entity = UserProfile(
+        id: 'u123',
+        displayName: 'นักผจญภัย',
+        avatarUrl: 'https://example.com/avatar.png',
+        birthday: DateTime(2000, 1, 1),
+        equippedTitle: 'ผู้เริ่มต้น',
+        currentLevel: 2,
+        currentExp: 150,
+        unlockedAchievements: const ['todo_quest_bronze', 'streak_quest_silver'],
+        createdAt: now,
+        updatedAt: now,
+      );
+
+      final dto = UserProfileDto.fromDomain(entity);
+      final supabaseMap = dto.toSupabaseMap();
+
+      expect(supabaseMap['id'], 'u123');
+      expect(supabaseMap['display_name'], 'นักผจญภัย');
+      expect(supabaseMap['equipped_title'], 'ผู้เริ่มต้น');
+      expect(supabaseMap['current_level'], 2);
+      expect(supabaseMap['current_exp'], 150);
+      expect(supabaseMap['unlocked_achievements'], ['todo_quest_bronze', 'streak_quest_silver']);
+      expect(supabaseMap['birthday'], '2000-01-01');
+    });
   });
 
   group('AchievementProgressEngine & Gamification Business Logic', () {
