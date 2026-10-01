@@ -5,6 +5,8 @@ import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../calendar/presentation/widgets/rustic_log_appbar.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/user_profile_provider.dart';
+import '../widgets/cabinet/achievement_drawer_sheet.dart';
+import '../widgets/cabinet/trophy_cabinet_showcase.dart';
 import '../widgets/profile_hero_header.dart';
 
 /// 🌲 หน้าจอโปรไฟล์ผู้ใช้ฉบับเต็ม (Profile Screen)
@@ -50,7 +52,21 @@ class ProfileScreen extends ConsumerWidget {
 
                   const SizedBox(height: 16),
 
-                  // ส่วนแสดงพื้นที่ว่างสำหรับ Phase 3 (ตู้สะสมเหรียญ Trophy Cabinet) และ Phase 4 (ธีมและสิทธิ์)
+                  // 2. ตู้กระจกแสดงเหรียญรางวัล (Trophy Cabinet Showcase)
+                  TrophyCabinetShowcase(
+                    onOpenDrawer: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: Colors.transparent,
+                        isScrollControlled: true,
+                        builder: (ctx) => const AchievementDrawerSheet(),
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // ส่วนแสดงพื้นที่ว่างสำหรับ Phase 4 (ธีมสัตว์เลี้ยง, สิทธิพิเศษพรีเมียม และความปลอดภัย)
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -68,13 +84,13 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         Icon(
-                          Icons.emoji_events_rounded,
-                          size: 32,
+                          Icons.palette_rounded,
+                          size: 30,
                           color: colors.woodDark.withValues(alpha: 0.5),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'ตู้เก็บถ้วยรางวัลและลิ้นชักเหรียญเกียรติยศ',
+                          'พาเลทธีมสัตว์เลี้ยง & สิทธิ์สมาชิกพรีเมียม',
                           style: GoogleFonts.prompt(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -83,7 +99,7 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'กำลังโหลดข้อมูลใน Phase 3...',
+                          'กำลังโหลดข้อมูลใน Phase 4...',
                           style: GoogleFonts.prompt(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
