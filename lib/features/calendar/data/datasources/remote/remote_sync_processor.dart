@@ -29,6 +29,28 @@ class RemoteSyncProcessor {
     } else if (payloadJson != null) {
       final Map<String, dynamic> payload =
           jsonDecode(payloadJson) as Map<String, dynamic>;
+      if (tableName == 'profiles') {
+        // ตาราง profiles ใน supabase ใช้ id (auth.uid()) ไม่มี user_id
+        final profilePayload = <String, dynamic>{
+          'id': recordId,
+          if (payload.containsKey('display_name')) 'display_name': payload['display_name'],
+          if (payload.containsKey('avatar_url')) 'avatar_url': payload['avatar_url'],
+          if (payload.containsKey('timezone')) 'timezone': payload['timezone'],
+          if (payload.containsKey('birthday') && payload['birthday'] != null) 'birthday': payload['birthday'],
+          'updated_at': payload['updated_at'] ?? DateTime.now().toIso8601String(),
+        };
+
+        if (action == 'INSERT') {
+          await client.from('profiles').upsert(profilePayload);
+        } else if (action == 'UPDATE') {
+          await client
+              .from('profiles')
+              .update(profilePayload)
+              .eq('id', recordId);
+        }
+        return;
+      }
+
       payload['user_id'] = userId;
 
       // 🛡️ ปรับ Type ให้ตรงกับ Postgres Schema ก่อนส่ง (SQLite ใช้ 0/1 แทน boolean)

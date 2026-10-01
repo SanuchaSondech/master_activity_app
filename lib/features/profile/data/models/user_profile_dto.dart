@@ -61,7 +61,7 @@ class UserProfileDto {
     );
   }
 
-  /// แปลงกลับเป็น Map สำหรับจัดเก็บลง SQLite / Supabase
+  /// แปลงกลับเป็น Map สำหรับจัดเก็บลง SQLite
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -76,6 +76,21 @@ class UserProfileDto {
       'created_at': createdAt,
       'updated_at': updatedAt,
     };
+  }
+
+  /// แปลงกลับเป็น Map สำหรับจัดเก็บลง Supabase Cloud (public.profiles)
+  Map<String, dynamic> toSupabaseMap() {
+    final map = <String, dynamic>{
+      'id': id,
+      'display_name': displayName,
+      'avatar_url': avatarUrl,
+      'timezone': timezone,
+      'updated_at': updatedAt,
+    };
+    if (birthday != null && birthday!.isNotEmpty) {
+      map['birthday'] = birthday;
+    }
+    return map;
   }
 
   /// แปลงเป็น Clean Architecture Domain Entity

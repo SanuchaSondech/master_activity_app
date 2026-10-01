@@ -31,10 +31,22 @@ class UserProfileRemoteDataSource {
   /// อัปเดตข้อมูลขึ้น Supabase
   Future<void> updateRemoteProfile(UserProfileDto profile) async {
     try {
-      await _supabaseClient.from('profiles').upsert(profile.toMap());
+      final payload = profile.toSupabaseMap();
+      // อัปเดตแถวข้อมูลของผู้ใช้ตาม id
+      await _supabaseClient
+          .from('profiles')
+          .update(payload)
+          .eq('id', profile.id);
+      debugPrint('✅ UserProfileRemoteDataSource: updated profile ${profile.id} in Supabase');
     } catch (e) {
       debugPrint('⚠️ UserProfileRemoteDataSource.updateRemoteProfile error: $e');
-      // ยอมรับความล้มเหลวแบบ Graceful Degradation เนื่องจากมี Outbox Queue รองรับ
+      // หากยังไม่มีแถว ให้ลอง upsert ดู
+      try {
+        await _supabaseClient.from('profiles').upsert(profile.toSupabaseMap());
+        debugPrint('✅ UserProfileRemoteDataSource: upserted profile ${profile.id} in Supabase');
+      } catch (upsertError) {
+        debugPrint('⚠️ UserProfileRemoteDataSource fallback upsert error: $upsertError');
+      }
     }
   }
 }
