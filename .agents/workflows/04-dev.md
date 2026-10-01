@@ -60,31 +60,31 @@
 ### 📂 โครงสร้างโฟลเดอร์จริง (Clean Architecture)
 ```
 lib/
-├── app/                  # app.dart, routes.dart, constants.dart
+├── app/                  # app.dart, routes.dart (rootNavigatorKey), constants.dart
 ├── core/
-│   ├── database/         # app_database.dart (SQLite Database Helper)
-│   ├── models/           # Models ส่วนกลาง (calendar_event_model.dart, calendar_shelf_item_model.dart ฯลฯ)
+│   ├── database/         # app_database.dart (SQLite Database Helper v3)
+│   ├── errors/           # app_error_handler.dart, failures.dart, errors.dart (🌟 รวมศูนย์การแปลง Error ทั้งหมด)
+│   ├── models/           # Models ส่วนกลาง (calendar_event_model.dart, calendar_shelf_item_model.dart, focus_canvas_element_model.dart)
 │   ├── network/          # supabase_client_provider.dart, network_info.dart
-│   ├── theme/            # 2-Axis Decoupled Theme System
-│   │   ├── extensions/   # app_theme_colors_extension.dart, theme_context_x.dart
-│   │   ├── loaders/      # color_palette_loader.dart, theme_skin_loader.dart
-│   │   ├── models/       # color_palette_model.dart, theme_skin_model.dart, castle_theme.dart
-│   │   ├── surfaces/     # cozy_storybook_surface.dart, glassmorphism_surface.dart, neumorphism_surface.dart
-│   │   ├── widgets/      # theme_palette_selector.dart, theme_surface.dart
-│   │   ├── theme.dart    # 🌟 Master Barrel Export หลัก
-│   │   └── theme_providers.dart # Riverpod State Notifiers & createThemedData
-│   ├── utils/            # date_formatter.dart, debt_calculator.dart, color_utils.dart
-│   └── widgets/          # Widgets ส่วนกลาง (event_modal/, calendar_details/, motion/)
+│   ├── theme/            # 2-Axis Decoupled Theme System (theme.dart Master Barrel Export)
+│   ├── utils/            # date_formatter.dart, color_utils.dart, app_assets.dart
+│   └── widgets/          # MasterCalendar, RusticLogAppBar, CozyTimeBar, FocusToolbox
 └── features/
-    ├── auth/             # Authentication & Castle Auth Gate
+    ├── auth/             # Authentication & Castle Gate (auth_notifier_provider.dart)
     ├── calendar/         # Master Calendar, Shelf, Focus Workspace
     │   ├── data/         # datasources (local/remote), repositories, services (sync_service)
-    │   ├── domain/       # repositories contracts (event, shelf, focus, composite)
-    │   └── presentation/ # views, widgets, providers (event_providers, shelf_providers, sync_providers)
+    │   ├── domain/       # repositories contracts (event, shelf, focus, composite calendar_repository)
+    │   └── presentation/ # views, widgets, providers (calendar_providers, shelf_providers, sync_providers)
+    ├── profile/          # Profile Screen, Trophy Cabinet & Medals Drawer
+    │   ├── data/         # datasources, loaders (quest_definition_loader), models, repositories
+    │   ├── domain/       # entities, evaluators (todo, focus, streak), repositories, services (engine)
+    │   └── presentation/ # views (profile_screen), widgets (hero, cabinet, perks, security), providers
     ├── diary/            # My Index Diary (Post-it + Mood Tracker)
     ├── voting_space/     # Group Voting (Borda Count + Wheel)
     ├── expense_splitter/ # Expense Sharing (Min-Cash-Flow + QR)
     └── subscription/     # Free vs VIP Entitlements
+assets/
+└── quests/quests.json    # 📜 นิยามเควสต์และเหรียญรางวัลแบบไดนามิก (Decoupled Quests)
 ```
 
 ---
@@ -105,6 +105,21 @@ lib/
    - ห้ามสร้างไฟล์ alias หรือ export stub ซ้ำซ้อนที่ Root
 4. **กฎ Free vs VIP Enforcement**:
    - ตรวจสอบโควตาที่ระดับ Repository/Logic เสมอ เช่น จำกัดปฏิทิน 3 เล่มในแพ็กเกจฟรี (`_shelfMemoryCache.length >= 3`) ไม่ใช่แค่ซ่อนปุ่มบน UI
+5. **กฎห้ามเขียน Error String เอง — รวมศูนย์ที่ Core Errors (Centralized Error Rule)**:
+   - ห้ามเขียนข้อความ Error ภาษาไทย/อังกฤษแบบ Hardcoded ใน Feature/View/Datasource เด็ดขาด
+   - การจัดการ Error ทุกชนิด (Auth, Network, Server, Validation, Storage) ต้องแปลงผ่าน `AppErrorHandler.translate(error)` และโยนเป็น `AppFailure` จาก `lib/core/errors/` เสมอ เพื่อให้โครงสร้างสะอาดและ UI แสดงผลภาษาไทยที่เป็นมิตร
+6. **กฎการล้าง RAM Cache และ Sync Flags เมื่อเปลี่ยนสถานะ Auth (Auth Transition & RAM Cleanup Rule)**:
+   - การเคลียร์ SQLite ด้วย `AppDatabase.instance.clearAll()` เพียงอย่างเดียว **ไม่เพียงพอ**
+   - ตัวแปรแคชในหน่วยความจำ RAM (เช่น `UserProfileRepository.clearCache()`, `CalendarRepository.clearAllCache()`, Static `FocusCanvasRepository.clearAll()`) และแฟล็กสถานะเซสชัน (`_syncedMonths`, `_syncedDates`, `_hasSyncedShelf`) จะยังค้างอยู่ใน Memory
+   - เมื่อ `signOut()` หรือ `signInWithEmail/Google` สำเร็จ: ต้องเรียก `_clearAllMemoryCaches()` และ `_invalidateAllUserData()` เพื่อบังคับให้ Riverpod และ Repositories เริ่มต้นดึงข้อมูลสดใหม่จาก Cloud เสมอ ไม่แสดงข้อมูลเก่าค้างจาก RAM
+7. **กฎการแสดง Achievement Celebration Dialog จาก Background Trigger**:
+   - การประเมินเควสต์ในเบื้องหลัง (`AchievementTriggerService`) ต้องทำงานแบบ Asynchronous ไม่บล็อกเธรด UI (120 FPS)
+   - การเปิด Modal ป๊อปอัปฉลองความสำเร็จต้องใช้ `rootNavigatorKey.currentContext` ควบคู่กับ `WidgetsBinding.instance.addPostFrameCallback`
+   - ต้องมีระบบ Dialog Queue เพื่อให้แสดงทีละรายการอย่างต่อเนื่องเมื่อผู้ใช้ปลดล็อกพร้อมกันหลายเหรียญตรา ป้องกันการ Crash หรือเปิดซ้อนทับกัน
+   - เมื่อผู้ใช้ทำกิจกรรมที่ส่งผลต่อเควสต์ (เช่น ติ๊ก To-Do, สตรีค, เพิ่ม/ลบ Focus Elements) ต้องเรียก Trigger หมวดหมู่นั้นๆ ทันที
+8. **กฎการสแกนและค้นหาโค้ดแบบเจาะจง (Zero Full-Scan Anti-Loop Rule)**:
+   - ห้ามสั่งค้นหาหรือวิเคราะห์ไฟล์ทั้งโปรเจกต์เด็ดขาด (ห้าม grep หรือ analyze ทั่วทั้ง repo โดยไม่ระบุ scope)
+   - ต้องระบุโฟลเดอร์หรือไฟล์ที่เกี่ยวข้องโดยตรงเสมอ เช่น `flutter analyze lib/features/profile lib/app` เพื่อความเร็ว ประหยัด Context และป้องกันการติดลูป
 
 ---
 
@@ -165,6 +180,9 @@ lib/
 ## กฎเหล็กในการทำงานของ Dev (Strict Rules)
 1. **Zero Errors & Zero Warnings**: โค้ดทุกล็อตต้องผ่าน `flutter analyze` 0 issues เสมอ
 2. **Zero Hallucination**: ห้ามคิดชื่อฟิลด์หรือชื่อคลาสเอง อ้างอิงตามไฟล์จริงในโปรเจกต์เท่านั้น
-3. **Diff-First & Precision**: ระบุจุดแก้ไขและบล็อกโค้ดที่ชัดเจน ไม่เขียนโค้ดลอยๆ
-4. **Offline-First & Reactive 0ms**: โค้ดต้องตอบสนองทันที ไม่กระพริบ และมี Invalidation ครบถ้วน
-5. **Security & Secrets**: ห้ามนำ Secrets / API Keys มา hardcode ในซอร์สโค้ดเด็ดขาด
+3. **No Full Project Scans**: วิเคราะห์/ค้นหาเฉพาะไฟล์หรือโมดูลที่เกี่ยวข้อง ห้ามสแกนทั้ง Repository
+4. **Diff-First & Precision**: ระบุจุดแก้ไขและบล็อกโค้ดที่ชัดเจน ไม่เขียนโค้ดลอยๆ
+5. **Offline-First & Reactive 0ms**: โค้ดต้องตอบสนองทันที ไม่กระพริบ และมี Invalidation ครบถ้วน
+6. **Centralized Error Handling**: ใช้ `AppErrorHandler` จาก `lib/core/errors/` เสมอ ห้ามเขียน error string เอง
+7. **Complete Auth Cleanup**: เมื่อ Logout/Login ต้องล้างทั้ง SQLite, RAM Caches, Session Flags และ Riverpod Providers
+8. **Security & Secrets**: ห้ามนำ Secrets / API Keys มา hardcode ในซอร์สโค้ดเด็ดขาด
