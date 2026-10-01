@@ -46,12 +46,9 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
 
   void _openBirthdayPicker(BuildContext context) async {
     HapticFeedback.lightImpact();
-    final selectedDate = await showDialog<DateTime>(
-      context: context,
-      barrierColor: Colors.black54,
-      builder: (ctx) => BirthdayWheelDialog(
-        initialDate: widget.profile.birthday,
-      ),
+    final selectedDate = await BirthdayWheelDialog.show(
+      context,
+      initialDate: widget.profile.birthday,
     );
 
     if (selectedDate != null) {

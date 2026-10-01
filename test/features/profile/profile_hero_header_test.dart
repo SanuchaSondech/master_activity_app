@@ -53,8 +53,8 @@ void main() {
       ),
     );
 
-    expect(find.text('เลือกวันเกิดของคุณ'), findsOneWidget);
-    expect(find.text('บันทึกวันเกิด'), findsOneWidget);
+    expect(find.text('เลือกวันเกิด'), findsOneWidget);
+    expect(find.text('ตกลง'), findsOneWidget);
     expect(find.text('ยกเลิก'), findsOneWidget);
   });
 }
