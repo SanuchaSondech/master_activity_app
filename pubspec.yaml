@@ -90,6 +90,7 @@ flutter:
     - assets/svg/icons/perks/
     - assets/themes/
     - assets/palettes/
+    - assets/quests/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

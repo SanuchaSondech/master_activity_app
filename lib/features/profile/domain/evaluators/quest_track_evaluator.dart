@@ -6,15 +6,13 @@ abstract class QuestTrackEvaluator {
   /// หมวดหมู่ที่ตัวประเมินนี้รับผิดชอบ (เช่น 'todo', 'focus', 'streak')
   String get category;
 
-  /// ดึงข้อมูลสเปกเควสต์ประจำหมวดนี้
-  AchievementQuest get quest;
-
-  /// คำนวณค่าตัวเลขสถิติปัจจุบันของผู้ใช้จากระบบ (เช่น จำนวนงานที่เสร็จ, จำนวนนาทีโฟกัส)
+  /// คำนวณค่าตัวเลขสถิติปัจจุบันของผู้ใช้จากระบบ (เช่น จำนวนงานที่สร้าง/เสร็จ, จำนวนนาทีโฟกัส)
   Future<int> getCurrentValue(String userId);
 
   /// ตรวจสอบหาเหรียญรางวัลใหม่ที่ถึงเกณฑ์แล้วแต่ผู้ใช้ยังไม่เคยได้รับ
   /// คืนค่ารายการ `QuestTierRequirement` ที่ปลดล็อกใหม่
   Future<List<QuestTierRequirement>> evaluateNewUnlocks({
+    required AchievementQuest quest,
     required String userId,
     required List<String> currentUnlockedIds,
   }) async {

@@ -29,6 +29,30 @@ class QuestTierRequirement {
     required this.description,
   });
 
+  /// แปลงจาก Map ของ JSON
+  factory QuestTierRequirement.fromMap(Map<String, dynamic> map) {
+    final tierName = (map['tier'] as String? ?? 'bronze').toLowerCase();
+    final tier = MedalTier.values.firstWhere(
+      (t) => t.name == tierName,
+      orElse: () => MedalTier.bronze,
+    );
+    return QuestTierRequirement(
+      tier: tier,
+      targetValue: (map['target_value'] as num? ?? 10).toInt(),
+      title: (map['title'] as String?) ?? '',
+      description: (map['description'] as String?) ?? '',
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'tier': tier.name,
+      'target_value': targetValue,
+      'title': title,
+      'description': description,
+    };
+  }
+
   /// ID เฉพาะของเหรียญรางวัลในระดับนี้ เช่น 'todo_master_bronze'
   String getTierId(String questId) => '${questId}_${tier.name}';
 }
@@ -49,6 +73,30 @@ class AchievementQuest {
     required this.iconAsset,
     required this.tiers,
   });
+
+  /// แปลงจาก Map ของ JSON
+  factory AchievementQuest.fromMap(Map<String, dynamic> map) {
+    final rawTiers = (map['tiers'] as List?) ?? [];
+    return AchievementQuest(
+      id: (map['id'] as String?) ?? '',
+      category: (map['category'] as String?) ?? '',
+      baseTitle: (map['base_title'] as String?) ?? '',
+      iconAsset: (map['icon_asset'] as String?) ?? '',
+      tiers: rawTiers
+          .map((t) => QuestTierRequirement.fromMap(t as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'category': category,
+      'base_title': baseTitle,
+      'icon_asset': iconAsset,
+      'tiers': tiers.map((t) => t.toMap()).toList(),
+    };
+  }
 
   /// คำนวณเหรียญระดับสูงสุดที่ปลดล็อกแล้ว โดยอิงจากรายการ unlockedAchievements ของผู้ใช้
   MedalTier? getHighestUnlockedTier(List<String> unlockedAchievements) {

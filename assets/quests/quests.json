@@ -1,0 +1,80 @@
+[
+  {
+    "id": "todo_master",
+    "category": "todo",
+    "base_title": "ผู้พิชิตงาน To-Do",
+    "icon_asset": "assets/svg/medals/medal_todo.svg",
+    "tiers": [
+      {
+        "tier": "bronze",
+        "target_value": 10,
+        "title": "ผู้เริ่มต้นจัดการ",
+        "description": "สร้างหรือทำรายการ To-Do ครบ 10 รายการ"
+      },
+      {
+        "tier": "silver",
+        "target_value": 50,
+        "title": "นักจัดการมือโปร",
+        "description": "สร้างหรือทำรายการ To-Do ครบ 50 รายการ"
+      },
+      {
+        "tier": "gold",
+        "target_value": 100,
+        "title": "ปรมาจารย์แห่งความสำเร็จ",
+        "description": "สร้างหรือทำรายการ To-Do ครบ 100 รายการ"
+      }
+    ]
+  },
+  {
+    "id": "focus_champion",
+    "category": "focus",
+    "base_title": "ยอดสมาธิ & ไดอารี่",
+    "icon_asset": "assets/svg/medals/medal_focus.svg",
+    "tiers": [
+      {
+        "tier": "bronze",
+        "target_value": 5,
+        "title": "จุดเริ่มต้นแห่งสมาธิ",
+        "description": "สร้างบันทึกและสมาธิครบ 5 ครั้ง"
+      },
+      {
+        "tier": "silver",
+        "target_value": 20,
+        "title": "ผู้มุ่งมั่นแน่วแน่",
+        "description": "สร้างบันทึกและสมาธิครบ 20 ครั้ง"
+      },
+      {
+        "tier": "gold",
+        "target_value": 50,
+        "title": "จิตสงบนิ่งดั่งขุนเขา",
+        "description": "สร้างบันทึกและสมาธิครบ 50 ครั้ง"
+      }
+    ]
+  },
+  {
+    "id": "streak_legend",
+    "category": "streak",
+    "base_title": "ตำนานแห่งความสม่ำเสมอ",
+    "icon_asset": "assets/svg/medals/medal_streak.svg",
+    "tiers": [
+      {
+        "tier": "bronze",
+        "target_value": 3,
+        "title": "วินัยเริ่มต้น",
+        "description": "ทำกิจกรรมต่อเนื่องติดต่อกัน 3 วัน"
+      },
+      {
+        "tier": "silver",
+        "target_value": 7,
+        "title": "ผู้พิชิตสัปดาห์",
+        "description": "ทำกิจกรรมต่อเนื่องติดต่อกัน 7 วัน"
+      },
+      {
+        "tier": "gold",
+        "target_value": 30,
+        "title": "ตำนาน 30 วันไม่สะดุด",
+        "description": "ทำกิจกรรมต่อเนื่องติดต่อกัน 30 วัน"
+      }
+    ]
+  }
+]

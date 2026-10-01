@@ -43,33 +43,32 @@ class MockUserProfileRepository implements UserProfileRepository {
   }
 }
 
+const mockQuest = AchievementQuest(
+  id: 'mock_todo_quest',
+  category: 'mock_todo',
+  baseTitle: 'Mock Todo',
+  iconAsset: 'assets/svg/medals/medal_todo.svg',
+  tiers: [
+    QuestTierRequirement(
+      tier: MedalTier.bronze,
+      targetValue: 10,
+      title: 'Bronze Tier',
+      description: 'Finish 10 items',
+    ),
+    QuestTierRequirement(
+      tier: MedalTier.silver,
+      targetValue: 50,
+      title: 'Silver Tier',
+      description: 'Finish 50 items',
+    ),
+  ],
+);
+
 class MockQuestEvaluator extends QuestTrackEvaluator {
   int value = 0;
 
   @override
   String get category => 'mock_todo';
-
-  @override
-  AchievementQuest get quest => const AchievementQuest(
-        id: 'mock_todo_quest',
-        category: 'mock_todo',
-        baseTitle: 'Mock Todo',
-        iconAsset: 'assets/svg/medals/medal_todo.svg',
-        tiers: [
-          QuestTierRequirement(
-            tier: MedalTier.bronze,
-            targetValue: 10,
-            title: 'Bronze Tier',
-            description: 'Finish 10 items',
-          ),
-          QuestTierRequirement(
-            tier: MedalTier.silver,
-            targetValue: 50,
-            title: 'Silver Tier',
-            description: 'Finish 50 items',
-          ),
-        ],
-      );
 
   @override
   Future<int> getCurrentValue(String userId) async => value;
@@ -123,6 +122,7 @@ void main() {
       final engine = AchievementProgressEngine(
         userProfileRepository: repo,
         evaluators: [evaluator],
+        quests: [mockQuest],
       );
 
       // ครั้งที่ 1: ค่าปัจจุบันยังไม่ถึง 10 -> ยังไม่ปลดล็อก

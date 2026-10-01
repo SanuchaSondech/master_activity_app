@@ -1,7 +1,5 @@
 import 'package:sqflite/sqflite.dart';
 import '../../../../core/database/app_database.dart';
-import '../../../../core/utils/app_assets.dart';
-import '../entities/achievement_quest.dart';
 import 'quest_track_evaluator.dart';
 
 /// 🔥 ตัวประเมินความสำเร็จหมวดหมู่สตรีคความต่อเนื่อง (Streak Days)
@@ -13,34 +11,6 @@ class StreakQuestEvaluator extends QuestTrackEvaluator {
 
   @override
   String get category => 'streak';
-
-  @override
-  AchievementQuest get quest => const AchievementQuest(
-        id: 'streak_legend',
-        category: 'streak',
-        baseTitle: 'ตำนานแห่งความสม่ำเสมอ',
-        iconAsset: MedalAssets.streakConst,
-        tiers: [
-          QuestTierRequirement(
-            tier: MedalTier.bronze,
-            targetValue: 3,
-            title: 'วินัยเริ่มต้น',
-            description: 'ทำกิจกรรมต่อเนื่องติดต่อกัน 3 วัน',
-          ),
-          QuestTierRequirement(
-            tier: MedalTier.silver,
-            targetValue: 7,
-            title: 'ผู้พิชิตสัปดาห์',
-            description: 'ทำกิจกรรมต่อเนื่องติดต่อกัน 7 วัน',
-          ),
-          QuestTierRequirement(
-            tier: MedalTier.gold,
-            targetValue: 30,
-            title: 'ตำนาน 30 วันไม่สะดุด',
-            description: 'ทำกิจกรรมต่อเนื่องติดต่อกัน 30 วัน',
-          ),
-        ],
-      );
 
   @override
   Future<int> getCurrentValue(String userId) async {

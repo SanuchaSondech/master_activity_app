@@ -1,3 +1,4 @@
+import '../../data/loaders/quest_definition_loader.dart';
 import '../entities/achievement_quest.dart';
 import '../evaluators/focus_quest_evaluator.dart';
 import '../evaluators/quest_track_evaluator.dart';
@@ -24,26 +25,29 @@ class NewlyUnlockedAchievement {
 class AchievementProgressEngine {
   final UserProfileRepository userProfileRepository;
   final List<QuestTrackEvaluator> _evaluators;
+  final List<AchievementQuest> _quests;
 
   AchievementProgressEngine({
     required this.userProfileRepository,
     List<QuestTrackEvaluator>? evaluators,
+    List<AchievementQuest>? quests,
   })  : _evaluators = evaluators ??
             [
               TodoQuestEvaluator(),
               FocusQuestEvaluator(),
               StreakQuestEvaluator(),
-            ];
+            ],
+        _quests = quests ?? QuestDefinitionLoader.fallbackQuests();
 
   /// ดึงรายการเควสต์ทั้งหมดที่มีในระบบ
   List<AchievementQuest> getAllQuests() {
-    return _evaluators.map((e) => e.quest).toList();
+    return _quests;
   }
 
   /// ดึงเควสต์เฉพาะหมวด
   AchievementQuest? getQuestByCategory(String category) {
-    for (final e in _evaluators) {
-      if (e.category == category) return e.quest;
+    for (final q in _quests) {
+      if (q.category == category) return q;
     }
     return null;
   }
@@ -70,7 +74,11 @@ class AchievementProgressEngine {
     final List<NewlyUnlockedAchievement> results = [];
 
     for (final evaluator in evaluatorsToRun) {
+      final quest = getQuestByCategory(evaluator.category);
+      if (quest == null) continue;
+
       final newTiers = await evaluator.evaluateNewUnlocks(
+        quest: quest,
         userId: userId,
         currentUnlockedIds: currentUnlocked,
       );
@@ -78,7 +86,7 @@ class AchievementProgressEngine {
       for (final tier in newTiers) {
         results.add(
           NewlyUnlockedAchievement(
-            quest: evaluator.quest,
+            quest: quest,
             requirement: tier,
           ),
         );
@@ -102,7 +110,11 @@ class AchievementProgressEngine {
     final List<NewlyUnlockedAchievement> results = [];
 
     for (final evaluator in _evaluators) {
+      final quest = getQuestByCategory(evaluator.category);
+      if (quest == null) continue;
+
       final newTiers = await evaluator.evaluateNewUnlocks(
+        quest: quest,
         userId: userId,
         currentUnlockedIds: currentUnlocked,
       );
@@ -110,7 +122,7 @@ class AchievementProgressEngine {
       for (final tier in newTiers) {
         results.add(
           NewlyUnlockedAchievement(
-            quest: evaluator.quest,
+            quest: quest,
             requirement: tier,
           ),
         );

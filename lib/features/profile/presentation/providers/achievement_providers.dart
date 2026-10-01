@@ -1,15 +1,26 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_state_provider.dart';
+import '../../data/loaders/quest_definition_loader.dart';
 import '../../domain/entities/achievement_quest.dart';
 import '../../domain/services/achievement_progress_engine.dart';
 import 'user_profile_provider.dart';
+
+/// Provider โหลดรายการเควสต์จาก assets/quests/quests.json
+final questDefinitionsProvider = FutureProvider<List<AchievementQuest>>((ref) async {
+  return await QuestDefinitionLoader.loadAll();
+});
 
 /// Provider สำหรับ AchievementProgressEngine
 final achievementProgressEngineProvider =
     Provider<AchievementProgressEngine>((ref) {
   final repo = ref.watch(userProfileRepositoryProvider);
-  return AchievementProgressEngine(userProfileRepository: repo);
+  final asyncQuests = ref.watch(questDefinitionsProvider);
+  final quests = asyncQuests.valueOrNull ?? QuestDefinitionLoader.fallbackQuests();
+  return AchievementProgressEngine(
+    userProfileRepository: repo,
+    quests: quests,
+  );
 });
 
 /// StreamController สำหรับส่งสัญญาณเมื่อมีการปลดล็อกความสำเร็จใหม่ (ใช้สำหรับโชว์ Modal ฉลองบน UI)
