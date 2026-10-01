@@ -1,4 +1,4 @@
-# 🎨 Phase 4: Theme Matrix, Barn Door Perks & Security Integration
+  # 🎨 Phase 4: Theme Matrix, Barn Door Perks & Security Integration
 
 > **Phase**: 4 of 4  
 > **เป้าหมาย**: ผสานระบบ 2-Axis Theme Matrix, สร้าง Barn Door Premium Accordion, แผงความปลอดภัย & บัญชีผู้ใช้ และประกอบหน้าจอหลักพร้อมลงทะเบียน GoRouter `/profile`  
