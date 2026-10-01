@@ -36,6 +36,11 @@ class NotFoundFailure extends Failure {
   const NotFoundFailure(super.message, {super.code});
 }
 
+/// Failure representing platform channel or hardware/device errors (e.g., ImagePicker, Camera).
+class PlatformFailure extends Failure {
+  const PlatformFailure(super.message, {super.code});
+}
+
 /// Failure for unhandled or unknown errors.
 class UnknownFailure extends Failure {
   const UnknownFailure(super.message, {super.code});

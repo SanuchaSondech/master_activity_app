@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/errors/errors.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_datasource.dart';
 
@@ -132,34 +133,8 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  /// 💬 แปลงข้อผิดพลาดจาก Supabase Auth ให้เป็นภาษาไทยที่สุภาพ เข้าใจง่าย และอบอุ่น
+  /// 💬 แปลงข้อผิดพลาดจาก Supabase Auth ให้เป็นภาษาไทยผ่าน AppErrorHandler
   String _formatAuthException(AuthException e) {
-    final msg = e.message.toLowerCase();
-    if (msg.contains('rate limit') ||
-        msg.contains('over_email_send_rate_limit') ||
-        msg.contains('too many requests')) {
-      return 'ระบบส่งอีเมลบ่อยเกินไป กรุณารอสักครู่ (ประมาณ 1 นาที) แล้วลองใหม่อีกครั้งนะเหมียว ⏳';
-    } else if (msg.contains('user already registered') ||
-        msg.contains('already exists') ||
-        msg.contains('user_already_exists')) {
-      return 'อีเมลนี้มีผู้ลงทะเบียนไว้แล้ว กรุณาสลับไปที่แท็บเข้าสู่ระบบ';
-    } else if (msg.contains('email not confirmed') || msg.contains('not confirmed')) {
-      return 'อีเมลนี้ยังไม่ได้ยืนยันตัวตน กรุณาตรวจสอบลิงก์ในกล่องข้อความของคุณ';
-    } else if (msg.contains('invalid login credentials') ||
-        msg.contains('invalid_grant') ||
-        msg.contains('wrong password')) {
-      return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
-    } else if (msg.contains('password should be at least') ||
-        msg.contains('weak_password')) {
-      return 'รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร';
-    } else if (msg.contains('invalid email') || msg.contains('email address is invalid')) {
-      return 'รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีเมลอีกครั้ง';
-    } else if (msg.contains('network') ||
-        msg.contains('socket') ||
-        msg.contains('failed host lookup') ||
-        msg.contains('connection refused')) {
-      return 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';
-    }
-    return e.message;
+    return AppErrorHandler.handleAuthException(e).message;
   }
 }

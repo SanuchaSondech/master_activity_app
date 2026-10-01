@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:master_activity_app/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:master_activity_app/core/errors/errors.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../providers/user_profile_provider.dart';
 
@@ -84,13 +85,15 @@ class _AvatarSelectionSheetState extends ConsumerState<AvatarSelectionSheet> {
       _syncToSupabase(savedPath, userId);
     } catch (e) {
       if (mounted) {
+        final failure = AppErrorHandler.handle(e);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'ไม่สามารถเลือกรูปภาพได้: $e',
+              failure.message,
               style: GoogleFonts.prompt(),
             ),
             backgroundColor: const Color(0xFFD64545),
+            duration: const Duration(seconds: 4),
           ),
         );
       }
