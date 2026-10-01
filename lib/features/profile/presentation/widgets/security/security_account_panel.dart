@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
 import 'package:master_activity_app/core/utils/app_assets.dart';
+import 'package:master_activity_app/features/auth/presentation/providers/auth_notifier_provider.dart';
 import 'package:master_activity_app/features/auth/presentation/providers/auth_state_provider.dart';
 
 /// 🛡️ แผงความปลอดภัยและบัญชีผู้ใช้ (Security & Account Panel)
@@ -164,7 +166,11 @@ class SecurityAccountPanel extends ConsumerWidget {
     );
 
     if (confirmed == true) {
-      await ref.read(authRepositoryProvider).signOut();
+      if (context.mounted) {
+        // นำทางออกจากหน้า Profile กลับไปที่หน้า Login ทันที
+        context.go('/login');
+      }
+      await ref.read(authNotifierProvider.notifier).signOut();
     }
   }
 

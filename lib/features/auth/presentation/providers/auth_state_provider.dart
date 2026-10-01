@@ -36,8 +36,12 @@ final currentUserProvider = Provider<User?>((ref) {
 
 /// Provider ช่วยเช็คว่าผู้ใช้ล็อกอินอยู่หรือไม่ (คืนค่า true ถ้าล็อกอินแล้ว, false ถ้ายังไม่ล็อกอิน)
 final isAuthenticatedProvider = Provider<bool>((ref) {
-  final user = ref.watch(currentUserProvider);
-  return user != null;
+  final supabase = ref.watch(supabaseClientProvider);
+  if (supabase == null) return false;
+  // คอยเฝ้าดู Stream เพื่อให้อัปเดตค่า User อัตโนมัติเมื่อสถานะเปลี่ยน
+  ref.watch(authStateChangesProvider);
+  // ตรวจสอบทั้ง session และ user จาก SupabaseClient แบบ synchronous เพื่อความสดใหม่แม่นยำ
+  return supabase.auth.currentSession != null && supabase.auth.currentUser != null;
 });
 
 /// StateProvider บันทึกสถานะว่ากำลังอยู่ในโหมดตั้งรหัสผ่านใหม่ (Password Recovery) หรือไม่
@@ -51,6 +55,9 @@ class AuthRefreshListenable extends ChangeNotifier {
       if (data.event == AuthChangeEvent.passwordRecovery) {
         ref.read(isPasswordRecoveryFlowProvider.notifier).state = true;
       }
+      // รีเฟรช provider ทันทีเพื่อให้ค่าใน ref.read() สดใหม่อย่างแน่นอนก่อนที่ GoRouter redirect จะทำงาน
+      ref.invalidate(currentUserProvider);
+      ref.invalidate(isAuthenticatedProvider);
       // แจ้งเตือนผู้ฟัง (เช่น GoRouter) ให้ทำงานใหม่
       notifyListeners();
     });

@@ -1,5 +1,10 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/database/app_database.dart';
+import '../../../calendar/presentation/providers/sync_providers.dart';
+import '../../../calendar/presentation/providers/shelf_providers.dart';
+import '../../../profile/presentation/providers/user_profile_provider.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_state_provider.dart';
 
@@ -71,11 +76,32 @@ class AuthNotifier extends AsyncNotifier<void> {
     }
   }
 
-  /// ออกจากระบบ
+  /// ออกจากระบบ พร้อมล้างข้อมูล SQLite และ Memory ในเครื่อง
   Future<void> signOut() async {
     state = const AsyncValue.loading();
     try {
+      // 1. ส่งการเปลี่ยนแปลงที่ค้างอยู่ขึ้น Supabase ให้เสร็จสิ้นก่อนถ้ามีเน็ต
+      try {
+        final syncService = ref.read(syncServiceProvider);
+        await syncService.flushPendingSyncQueue();
+      } catch (e) {
+        debugPrint('⚠️ Flush before sign out error: $e');
+      }
+
+      // 2. ล้างข้อมูลทั้งหมดในเครื่อง SQLite ป้องกันข้อมูลผู้ใช้เดิมตกค้าง
+      try {
+        await AppDatabase.instance.clearAll();
+      } catch (e) {
+        debugPrint('⚠️ Clear local database error: $e');
+      }
+
+      // 3. ออกจากระบบที่ Supabase Auth
       await _authRepo.signOut();
+
+      // 4. รีเซ็ต Providers สำคัญเพื่อล้าง RAM Cache
+      ref.invalidate(shelfCalendarsProvider);
+      ref.invalidate(userProfileProvider);
+
       state = const AsyncValue.data(null);
     } catch (e, st) {
       state = AsyncValue.error(e, st);
