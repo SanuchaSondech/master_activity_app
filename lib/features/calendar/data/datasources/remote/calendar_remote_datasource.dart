@@ -99,6 +99,12 @@ class CalendarRemoteDataSource {
     return events.deleteEvent(eventId, userId: uid);
   }
 
+  Future<List<Map<String, dynamic>>> getCompletionsForMonth(DateTime month, {String? userId}) {
+    final uid = userId ?? currentUserId;
+    if (uid == null) return Future.value([]);
+    return events.getCompletionsForMonth(month, userId: uid);
+  }
+
   // ===========================================================================
   // ✨ Convenience Delegates for Focus Elements
   // ===========================================================================

@@ -17,7 +17,7 @@ class LocalEventDataSource {
   })  : _dbHelper = dbHelper ?? AppDatabase.instance,
         _outbox = outbox ?? LocalOutboxDataSource(dbHelper: dbHelper);
 
-  /// ดึงกิจกรรมทั้งหมดของเดือนที่ระบุจาก SQLite
+  /// ดึงกิจกรรมทั้งหมดของเดือนที่ระบุจาก SQLite (รวมทั้ง Regular Events และ Recurring Master Events ที่ยังมีผล)
   Future<List<CalendarEvent>> getEventsForMonth(DateTime month, {required String userId}) async {
     final db = await _dbHelper.database;
 
@@ -31,9 +31,13 @@ class LocalEventDataSource {
       SELECT e.*, c.title AS calendar_name
       FROM calendar_events e
       LEFT JOIN calendars c ON e.calendar_id = c.id
-      WHERE e.user_id = ? AND e.event_date >= ? AND e.event_date < ?
+      WHERE e.user_id = ? AND (
+        (e.recurrence_type IS NULL AND e.event_date >= ? AND e.event_date < ?)
+        OR
+        (e.recurrence_type IS NOT NULL AND e.event_date < ? AND (e.recurrence_until IS NULL OR e.recurrence_until >= ?))
+      )
       ORDER BY e.event_date ASC, e.start_time ASC
-    ''', [userId, startOfMonth, endOfMonth]);
+    ''', [userId, startOfMonth, endOfMonth, endOfMonth, startOfMonth]);
 
     return maps.map((m) => CalendarEvent.fromMap(m)).toList();
   }

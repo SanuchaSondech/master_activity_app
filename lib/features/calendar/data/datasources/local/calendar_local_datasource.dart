@@ -2,11 +2,13 @@ import '../../../../../core/database/app_database.dart';
 import '../../../../../core/models/calendar_event_model.dart';
 import '../../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../../core/models/calendar_shelf_item_model.dart';
+import 'local_completion_datasource.dart';
 import 'local_event_datasource.dart';
 import 'local_focus_datasource.dart';
 import 'local_outbox_datasource.dart';
 import 'local_shelf_datasource.dart';
 
+export 'local_completion_datasource.dart';
 export 'local_event_datasource.dart';
 export 'local_focus_datasource.dart';
 export 'local_outbox_datasource.dart';
@@ -16,17 +18,20 @@ export 'local_shelf_datasource.dart';
 /// รวบรวม Sub-DataSources ฝั่ง Local เข้าด้วยกัน:
 ///   - `shelf`: จัดการเล่มปฏิทิน (`calendars`)
 ///   - `events`: จัดการกิจกรรมประจำวัน (`calendar_events`)
+///   - `completions`: จัดการประวัติการทำเสร็จของกิจกรรมทำซ้ำ (`event_completions`)
 ///   - `focus`: จัดการกระดานไดอารี่/ของตกแต่ง (`focus_elements`)
 ///   - `outbox`: จัดการคิวงานค้างส่ง (`local_pending_changes`)
 class CalendarLocalDataSource {
   final LocalShelfDataSource shelf;
   final LocalEventDataSource events;
+  final LocalCompletionDataSource completions;
   final LocalFocusDataSource focus;
   final LocalOutboxDataSource outbox;
 
   CalendarLocalDataSource({
     LocalShelfDataSource? shelf,
     LocalEventDataSource? events,
+    LocalCompletionDataSource? completions,
     LocalFocusDataSource? focus,
     LocalOutboxDataSource? outbox,
     AppDatabase? dbHelper,
@@ -38,6 +43,11 @@ class CalendarLocalDataSource {
             ),
         events = events ??
             LocalEventDataSource(
+              dbHelper: dbHelper,
+              outbox: outbox ?? LocalOutboxDataSource(dbHelper: dbHelper),
+            ),
+        completions = completions ??
+            LocalCompletionDataSource(
               dbHelper: dbHelper,
               outbox: outbox ?? LocalOutboxDataSource(dbHelper: dbHelper),
             ),

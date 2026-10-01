@@ -60,6 +60,12 @@ class MockCalendarRepository implements CalendarRepository {
   Future<void> loadEventsForMonth(DateTime month) async {}
 
   @override
+  Future<void> toggleEventCompletion(CalendarEvent event, DateTime targetDate, bool isCompleted) async {}
+
+  @override
+  void clearAllCache() {}
+
+  @override
   Future<void> deleteFocusElement(String elementId) async {}
 
   @override
@@ -68,6 +74,7 @@ class MockCalendarRepository implements CalendarRepository {
   @override
   Future<void> saveFocusElements(DateTime date, List<FocusCanvasElement> elements) async {}
 }
+
 
 void main() {
   group('Phase 3: State Management & Architecture Hardening Tests', () {

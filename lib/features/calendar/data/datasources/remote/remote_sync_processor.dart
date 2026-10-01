@@ -20,6 +20,18 @@ class RemoteSyncProcessor {
     final String action = change['action'] as String;
     final String? payloadJson = change['payload_json'] as String?;
 
+    // 🛡️ ตาราง event_completions ไม่มีคอลัมน์ user_id อาศัย RLS ตรวจสอบผ่าน calendar_events.user_id
+    if (tableName == 'event_completions') {
+      if (action == 'DELETE') {
+        await client.from('event_completions').delete().eq('id', recordId);
+      } else if (payloadJson != null) {
+        final Map<String, dynamic> payload =
+            jsonDecode(payloadJson) as Map<String, dynamic>;
+        await client.from('event_completions').upsert(payload);
+      }
+      return;
+    }
+
     if (action == 'DELETE') {
       await client
           .from(tableName)

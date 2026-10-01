@@ -9,7 +9,7 @@ class RemoteEventDataSource {
 
   RemoteEventDataSource({this.supabase});
 
-  /// ดึงกิจกรรมทั้งเดือนจาก Supabase
+  /// ดึงกิจกรรมทั้งเดือนจาก Supabase (รวมทั้ง Regular Events และ Recurring Master Events ที่ยังมีผล)
   Future<List<CalendarEvent>> getEventsForMonth(
     DateTime month, {
     required String userId,
@@ -23,15 +23,60 @@ class RemoteEventDataSource {
     final String endOfMonth =
         '${nextMonth.year.toString().padLeft(4, '0')}-${nextMonth.month.toString().padLeft(2, '0')}-01';
 
-    final response = await client
+    // 1. ดึง Regular Events ในเดือนนี้
+    final regularRes = await client
         .from('calendar_events')
         .select('*, calendars(title)')
         .eq('user_id', userId)
+        .isFilter('recurrence_type', null)
         .gte('event_date', startOfMonth)
         .lt('event_date', endOfMonth)
         .order('event_date', ascending: true);
 
-    return (response as List).map((json) => CalendarEvent.fromMap(json)).toList();
+    // 2. ดึง Recurring Master Events ที่สร้างก่อนหรือในเดือนนี้ และยังไม่หมดอายุ
+    final recurringRes = await client
+        .from('calendar_events')
+        .select('*, calendars(title)')
+        .eq('user_id', userId)
+        .not('recurrence_type', 'is', null)
+        .lt('event_date', endOfMonth)
+        .or('recurrence_until.is.null,recurrence_until.gte.$startOfMonth')
+        .order('event_date', ascending: true);
+
+    final List<CalendarEvent> allEvents = [];
+    final seenIds = <String>{};
+
+    for (final json in [...(regularRes as List), ...(recurringRes as List)]) {
+      final ev = CalendarEvent.fromMap(json);
+      if (seenIds.add(ev.id)) {
+        allEvents.add(ev);
+      }
+    }
+
+    return allEvents;
+  }
+
+  /// 🔄 ดึงประวัติ event_completions ของเดือนที่ระบุจาก Supabase
+  Future<List<Map<String, dynamic>>> getCompletionsForMonth(
+    DateTime month, {
+    required String userId,
+  }) async {
+    final client = supabase;
+    if (client == null) return [];
+
+    final String startOfMonth =
+        '${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}-01';
+    final DateTime nextMonth = DateTime(month.year, month.month + 1, 1);
+    final String endOfMonth =
+        '${nextMonth.year.toString().padLeft(4, '0')}-${nextMonth.month.toString().padLeft(2, '0')}-01';
+
+    final response = await client
+        .from('event_completions')
+        .select()
+        .gte('completed_date', startOfMonth)
+        .lt('completed_date', endOfMonth);
+
+    return List<Map<String, dynamic>>.from(response as List);
   }
 
   /// ดึงกิจกรรมเฉพาะวันจาก Supabase

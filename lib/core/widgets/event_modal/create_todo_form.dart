@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 import '../../models/calendar_event_model.dart';
+import '../../models/event_recurrence_rule.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
 import '../../models/calendar_shelf_item_model.dart';
 import '../common/cozy_shake_widget.dart';
@@ -38,6 +39,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
   TimeOfDay _startTime = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 10, minute: 0);
   bool _isAllDay = false;
+  EventRecurrenceRule _recurrenceRule = EventRecurrenceRule.none();
 
   // 🪵 รายการหมวดหมู่ปฏิทิน (อิงตามเล่มปฏิทินที่ผู้ใช้สร้างบนหิ้งจริง)
   late List<Map<String, dynamic>> _calendarBooks;
@@ -152,6 +154,7 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
       endTime: _isAllDay ? null : '${_endTime.hour.toString().padLeft(2, '0')}:${_endTime.minute.toString().padLeft(2, '0')}',
       isAllDay: _isAllDay,
       isCompleted: false,
+      recurrenceRule: _recurrenceRule.isRecurring ? _recurrenceRule : null,
     );
 
     widget.onCreated(newEvent);
@@ -273,6 +276,11 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
                       setState(() => _endTime = t);
                     },
                     primaryColor: _selectedColor,
+                    recurrenceRule: _recurrenceRule,
+                    onRecurrenceRuleChanged: (r) {
+                      _clearError();
+                      setState(() => _recurrenceRule = r);
+                    },
                   ),
 
                   const SizedBox(height: 10),

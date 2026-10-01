@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/calendar_event_model.dart';
+import '../../models/event_recurrence_rule.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
 import '../common/cozy_shake_widget.dart';
 import 'calendar_book_selector.dart';
@@ -44,6 +45,7 @@ class _EventEditFormState extends State<EventEditForm> {
   late TimeOfDay _endTime;
   late bool _isAllDay;
   late int _selectedBookIndex;
+  late EventRecurrenceRule _recurrenceRule;
 
   bool _showTagPicker = false;
   bool _showIconPicker = false;
@@ -68,6 +70,7 @@ class _EventEditFormState extends State<EventEditForm> {
     _eventDate = widget.event.date;
     _isAllDay = widget.event.isAllDay;
     _selectedBookIndex = widget.initialBookIndex;
+    _recurrenceRule = widget.event.recurrenceRule ?? EventRecurrenceRule.none();
 
     _startTime = widget.event.startTime != null
         ? _parseTime(widget.event.startTime!)
@@ -149,6 +152,7 @@ class _EventEditFormState extends State<EventEditForm> {
           ? null
           : '${_endTime.hour.toString().padLeft(2, '0')}:${_endTime.minute.toString().padLeft(2, '0')}',
       isAllDay: _isAllDay,
+      recurrenceRule: _recurrenceRule.isRecurring ? _recurrenceRule : null,
     );
 
     widget.onSave(updated);
@@ -283,6 +287,11 @@ class _EventEditFormState extends State<EventEditForm> {
             setState(() => _endTime = t);
           },
           primaryColor: _selectedColor,
+          recurrenceRule: _recurrenceRule,
+          onRecurrenceRuleChanged: (r) {
+            _clearError();
+            setState(() => _recurrenceRule = r);
+          },
         ),
 
         const SizedBox(height: 10),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../utils/color_utils.dart';
+import 'event_recurrence_rule.dart';
 
 /// 📝 โมเดลข้อมูลกิจกรรมประจำวัน (Calendar Event Model)
 /// โครงสร้างลำดับชั้น (Hierarchy):
@@ -21,6 +22,8 @@ class CalendarEvent {
   final String? endTime;          // เวลาสิ้นสุด เช่น "10:30"
   final bool isAllDay;            // เป็นกิจกรรมตลอดวันหรือไม่
   final bool isCompleted;         // สถานะเสร็จสิ้นแล้วหรือไม่
+  final EventRecurrenceRule? recurrenceRule; // กติกาการทำซ้ำ
+  final String? masterEventId;    // รหัสอ้างอิง Master Event (สำหรับ Virtual Occurrences ป้องกัน ID ชนกัน)
 
   const CalendarEvent({
     required this.id,
@@ -36,7 +39,20 @@ class CalendarEvent {
     this.endTime,
     this.isAllDay = false,
     this.isCompleted = false,
+    this.recurrenceRule,
+    this.masterEventId,
   });
+
+  /// เช็คว่าเป็นกิจกรรมที่เกิดขึ้นซ้ำหรือไม่
+  bool get isRecurring =>
+      recurrenceRule != null && recurrenceRule!.frequency != RecurrenceFrequency.none;
+
+  /// เช็คว่าเป็นอินสแตนซ์เสมือนที่ถูกคลี่แสดงใน RAM หรือไม่
+  bool get isVirtualOccurrence =>
+      masterEventId != null && masterEventId != id;
+
+  /// ดึงรหัส Master ID ที่แท้จริงของกิจกรรม
+  String get actualMasterId => masterEventId ?? id;
 
   /// ดึงชื่อเล่มปฏิทินหลัก (หน่วยใหญ่ที่สุด)
   String get calendarBookTitle => calendarName;
@@ -55,6 +71,8 @@ class CalendarEvent {
     String? endTime,
     bool? isAllDay,
     bool? isCompleted,
+    EventRecurrenceRule? recurrenceRule,
+    String? masterEventId,
   }) {
     return CalendarEvent(
       id: id ?? this.id,
@@ -70,6 +88,8 @@ class CalendarEvent {
       endTime: endTime ?? this.endTime,
       isAllDay: isAllDay ?? this.isAllDay,
       isCompleted: isCompleted ?? this.isCompleted,
+      recurrenceRule: recurrenceRule ?? this.recurrenceRule,
+      masterEventId: masterEventId ?? this.masterEventId,
     );
   }
 
@@ -85,7 +105,7 @@ class CalendarEvent {
   Map<String, dynamic> toMap({String? userId}) {
     final dateStr =
         '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-    return {
+    final map = <String, dynamic>{
       'id': id,
       'user_id': ?userId,
       'calendar_id': calendarId,
@@ -100,6 +120,17 @@ class CalendarEvent {
       'icon': icon,
       'color': ColorUtils.toHex(color),
     };
+
+    if (recurrenceRule != null) {
+      map.addAll(recurrenceRule!.toMap());
+    } else {
+      map['recurrence_type'] = null;
+      map['recurrence_end_type'] = null;
+      map['recurrence_count'] = null;
+      map['recurrence_until'] = null;
+    }
+
+    return map;
   }
 
   /// สร้าง CalendarEvent จาก Map (รองรับทั้ง SQLite, Supabase REST API และการ JOIN ตาราง)
@@ -145,6 +176,8 @@ class CalendarEvent {
       endTime: (map['end_time'] ?? map['endTime']) as String?,
       isAllDay: parseBool(map['is_all_day'] ?? map['isAllDay']),
       isCompleted: parseBool(map['is_completed'] ?? map['isCompleted']),
+      recurrenceRule: EventRecurrenceRule.fromMap(map),
+      masterEventId: map['master_event_id'] as String?,
     );
   }
 

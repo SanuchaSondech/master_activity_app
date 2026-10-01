@@ -7,4 +7,6 @@ abstract interface class EventRepository {
   Future<void> deleteEvent(CalendarEvent event);
   Future<void> updateEvent(CalendarEvent event);
   Future<void> loadEventsForMonth(DateTime month);
+  Future<void> toggleEventCompletion(CalendarEvent event, DateTime targetDate, bool isCompleted);
 }
+

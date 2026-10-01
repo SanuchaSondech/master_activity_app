@@ -102,14 +102,17 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
   }
 
   Future<void> _toggleEventCompletion(CalendarEvent event) async {
+    final nextState = !event.isCompleted;
     await ref
         .read(calendarRepositoryProvider)
-        .updateEvent(event.copyWith(isCompleted: !event.isCompleted));
+        .toggleEventCompletion(event, widget.selectedDate, nextState);
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
     ref.invalidate(achievementProgressMapProvider);
-    ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
-    ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('streak');
+    if (nextState) {
+      ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
+      ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('streak');
+    }
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
@@ -120,6 +123,78 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
   }
 
   Future<void> _deleteEvent(CalendarEvent event) async {
+    final isRecurringOrVirtual = event.isRecurring || event.isVirtualOccurrence;
+
+    if (isRecurringOrVirtual && mounted) {
+      final colors = context.colors;
+      final bool? confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          backgroundColor: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.border),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.warning_amber_rounded, color: colors.danger, size: 22),
+              const SizedBox(width: 8),
+              Text(
+                'ลบกิจกรรมทำซ้ำ?',
+                style: TextStyle(
+                  fontFamily: 'Prompt',
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: colors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            'กิจกรรมนี้เกิดขึ้นซ้ำ การลบจะลบกิจกรรมนี้ทุกรอบรวมถึงประวัติการทำเสร็จทั้งหมด ต้องการดำเนินการต่อหรือไม่?',
+            style: TextStyle(
+              fontFamily: 'Prompt',
+              fontSize: 13,
+              color: colors.textSecondary,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'ยกเลิก',
+                style: TextStyle(
+                  fontFamily: 'Prompt',
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colors.danger,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text(
+                'ลบกิจกรรมทั้งหมด',
+                style: TextStyle(
+                  fontFamily: 'Prompt',
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      if (confirm != true) return;
+    }
+
     await ref.read(calendarRepositoryProvider).deleteEvent(event);
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
@@ -141,6 +216,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       );
     }
   }
+
 
   Future<void> _handleOpenCreateTodo([Rect? sourceRect]) async {
     if (widget.onAddEvent != null) {

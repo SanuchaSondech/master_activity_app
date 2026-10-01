@@ -181,6 +181,38 @@ class EventDetailDisplay extends StatelessWidget {
           ),
         ),
 
+        // 🔁 แถบแสดงการทำซ้ำ (Recurrence Summary Badge)
+        if (event.isRecurring) ...[
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: selectedColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: selectedColor.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.repeat_rounded, size: 14, color: selectedColor),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    event.recurrenceRule!.getCollapsedSummary(event.date),
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: selectedColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+
+
         if (event.description != null && event.description!.isNotEmpty) ...[
           const SizedBox(height: 10),
           Container(

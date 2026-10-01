@@ -24,7 +24,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -87,6 +87,40 @@ class AppDatabase {
       await db.execute('ALTER TABLE profiles ADD COLUMN current_level INTEGER NOT NULL DEFAULT 1;');
       await db.execute('ALTER TABLE profiles ADD COLUMN current_exp INTEGER NOT NULL DEFAULT 0;');
       await db.execute("ALTER TABLE profiles ADD COLUMN unlocked_achievements TEXT NOT NULL DEFAULT '[]';");
+    }
+
+    if (oldVersion < 4) {
+      // Version 4 Migration: ขยายตาราง calendar_events สำหรับ Recurring Events และสร้างตาราง event_completions
+      await db.execute('ALTER TABLE calendar_events ADD COLUMN recurrence_type TEXT;');
+      await db.execute('ALTER TABLE calendar_events ADD COLUMN recurrence_end_type TEXT;');
+      await db.execute('ALTER TABLE calendar_events ADD COLUMN recurrence_count INTEGER;');
+      await db.execute('ALTER TABLE calendar_events ADD COLUMN recurrence_until TEXT;');
+
+      await db.execute('''
+        CREATE INDEX IF NOT EXISTS idx_sqlite_events_recurrence 
+        ON calendar_events(user_id, recurrence_type) 
+        WHERE recurrence_type IS NOT NULL;
+      ''');
+
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS event_completions (
+          id TEXT PRIMARY KEY,
+          event_id TEXT NOT NULL REFERENCES calendar_events(id) ON DELETE CASCADE,
+          completed_date TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+          UNIQUE(event_id, completed_date)
+        );
+      ''');
+
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_id ON event_completions(event_id);',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_date ON event_completions(event_id, completed_date);',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_date ON event_completions(completed_date);',
+      );
     }
   }
 
@@ -167,6 +201,10 @@ class AppDatabase {
         category TEXT,
         icon TEXT,
         color TEXT NOT NULL DEFAULT '#E07A5F',
+        recurrence_type TEXT,
+        recurrence_end_type TEXT,
+        recurrence_count INTEGER,
+        recurrence_until TEXT,
         created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
         updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
       );
@@ -180,8 +218,33 @@ class AppDatabase {
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_sqlite_events_sync ON calendar_events(updated_at);',
     );
+    await db.execute('''
+      CREATE INDEX IF NOT EXISTS idx_sqlite_events_recurrence 
+      ON calendar_events(user_id, recurrence_type) 
+      WHERE recurrence_type IS NOT NULL;
+    ''');
 
-    // 5. ตาราง focus_elements (กระดานไดอารี่ประจำวัน)
+    // 5. ตาราง event_completions (ประวัติการติ๊กเสร็จของกิจกรรมทำซ้ำ)
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS event_completions (
+        id TEXT PRIMARY KEY,
+        event_id TEXT NOT NULL REFERENCES calendar_events(id) ON DELETE CASCADE,
+        completed_date TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+        UNIQUE(event_id, completed_date)
+      );
+    ''');
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_id ON event_completions(event_id);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_event_date ON event_completions(event_id, completed_date);',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sqlite_completions_date ON event_completions(completed_date);',
+    );
+
+    // 6. ตาราง focus_elements (กระดานไดอารี่ประจำวัน)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS focus_elements (
         id TEXT PRIMARY KEY,
@@ -205,7 +268,7 @@ class AppDatabase {
       'CREATE INDEX IF NOT EXISTS idx_sqlite_focus_sync ON focus_elements(updated_at);',
     );
 
-    // 6. ตาราง subscription_plans (แพ็กเกจสมาชิก)
+    // 7. ตาราง subscription_plans (แพ็กเกจสมาชิก)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS subscription_plans (
         id TEXT PRIMARY KEY,
@@ -222,7 +285,7 @@ class AppDatabase {
       );
     ''');
 
-    // 7. ตาราง user_subscriptions (สถานะสมาชิกของผู้ใช้)
+    // 8. ตาราง user_subscriptions (สถานะสมาชิกของผู้ใช้)
     await db.execute('''
       CREATE TABLE IF NOT EXISTS user_subscriptions (
         id TEXT PRIMARY KEY,
@@ -260,6 +323,7 @@ class AppDatabase {
   Future<void> clearAll() async {
     final db = await database;
     await db.delete('local_pending_changes');
+    await db.delete('event_completions');
     await db.delete('calendar_events');
     await db.delete('calendars');
     await db.delete('focus_elements');

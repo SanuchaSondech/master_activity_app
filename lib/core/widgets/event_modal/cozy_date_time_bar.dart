@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
+import '../../models/event_recurrence_rule.dart';
 import '../../utils/app_date_time_picker.dart';
 import '../../utils/calendar_matrix_helper.dart';
+import 'smart_recurrence_selector.dart';
 
-/// ⏰ แผงควบคุมวันที่และเวลา (พ.ศ. ภาษาไทย + ระบบเวลา 24 ชั่วโมง)
+/// ⏰ แผงควบคุมวันที่และเวลา (พ.ศ. ภาษาไทย + ระบบเวลา 24 ชั่วโมง + การทำซ้ำอัจฉริยะ)
 class CozyDateTimeBar extends StatelessWidget {
   final DateTime date;
   final ValueChanged<DateTime> onDateChanged;
@@ -14,6 +16,8 @@ class CozyDateTimeBar extends StatelessWidget {
   final TimeOfDay endTime;
   final ValueChanged<TimeOfDay> onEndTimeChanged;
   final Color primaryColor;
+  final EventRecurrenceRule? recurrenceRule;
+  final ValueChanged<EventRecurrenceRule>? onRecurrenceRuleChanged;
 
   const CozyDateTimeBar({
     super.key,
@@ -26,7 +30,10 @@ class CozyDateTimeBar extends StatelessWidget {
     required this.endTime,
     required this.onEndTimeChanged,
     this.primaryColor = const Color(0xFFE07A5F),
+    this.recurrenceRule,
+    this.onRecurrenceRuleChanged,
   });
+
 
   String _formatTime(TimeOfDay time) {
     final h = time.hour.toString().padLeft(2, '0');
@@ -249,8 +256,25 @@ class CozyDateTimeBar extends StatelessWidget {
               ],
             ),
           ],
+
+          // 🔁 แถวที่ 3 (ใหม่): การทำซ้ำอัจฉริยะ (Dedicated Recurrence Row - แสดงเสมอ ไม่ถูกซ่อนเมื่อเปิดตลอดวัน)
+          if (onRecurrenceRuleChanged != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: SmartRecurrenceSelector(
+                    baseDate: date,
+                    rule: recurrenceRule ?? EventRecurrenceRule.none(),
+                    onChanged: onRecurrenceRuleChanged!,
+                    primaryColor: primaryColor,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
-}
+}

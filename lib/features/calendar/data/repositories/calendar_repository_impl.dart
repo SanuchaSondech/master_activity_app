@@ -96,6 +96,14 @@ class CalendarRepositoryImpl implements CalendarRepository {
   Future<void> loadEventsForMonth(DateTime month) =>
       _eventRepo.loadEventsForMonth(month);
 
+  @override
+  Future<void> toggleEventCompletion(
+    CalendarEvent event,
+    DateTime targetDate,
+    bool isCompleted,
+  ) =>
+      _eventRepo.toggleEventCompletion(event, targetDate, isCompleted);
+
   // ===========================================================================
   // 🪵 2. ShelfRepository Delegation
   // ===========================================================================
