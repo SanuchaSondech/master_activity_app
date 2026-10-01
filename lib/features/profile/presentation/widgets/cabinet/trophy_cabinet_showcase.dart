@@ -63,16 +63,19 @@ class _TrophyCabinetShowcaseState extends ConsumerState<TrophyCabinetShowcase> {
                   size: 20,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'ตู้สะสมเหรียญเกียรติยศ',
-                  style: GoogleFonts.prompt(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.3,
+                Flexible(
+                  child: Text(
+                    'ตู้สะสมเหรียญเกียรติยศ',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.prompt(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: 0.3,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '${unlockedIds.length} ตรา',
                   style: GoogleFonts.prompt(
@@ -191,36 +194,40 @@ class _TrophyCabinetShowcaseState extends ConsumerState<TrophyCabinetShowcase> {
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       // หมุดทองเหลืองซ้าย
                       Container(
-                        width: 10,
-                        height: 10,
+                        width: 8,
+                        height: 8,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFFFDE047),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Icon(
                         Icons.table_restaurant_rounded,
-                        size: 18,
+                        size: 16,
                         color: colors.accent,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'เปิดลิ้นชักเหรียญรางวัล',
-                        style: GoogleFonts.prompt(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'เปิดลิ้นชักเหรียญรางวัล',
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.prompt(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       // หมุดทองเหลืองขวา
                       Container(
-                        width: 10,
-                        height: 10,
+                        width: 8,
+                        height: 8,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
                           color: Color(0xFFFDE047),

@@ -7,7 +7,10 @@ import '../../domain/entities/user_profile.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/cabinet/achievement_drawer_sheet.dart';
 import '../widgets/cabinet/trophy_cabinet_showcase.dart';
+import '../widgets/perks/barn_door_accordion.dart';
 import '../widgets/profile_hero_header.dart';
+import '../widgets/security/security_account_panel.dart';
+import '../widgets/theme_matrix/theme_matrix_section.dart';
 
 /// 🌲 หน้าจอโปรไฟล์ผู้ใช้ฉบับเต็ม (Profile Screen)
 /// ออกแบบตาม Rustic Storybook Design System ผสานกลิ่นอายงานไม้และสัตว์เลี้ยง
@@ -66,49 +69,20 @@ class ProfileScreen extends ConsumerWidget {
 
                   const SizedBox(height: 16),
 
-                  // ส่วนแสดงพื้นที่ว่างสำหรับ Phase 4 (ธีมสัตว์เลี้ยง, สิทธิพิเศษพรีเมียม และความปลอดภัย)
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: colors.woodDark, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: colors.woodDark.withValues(alpha: 0.15),
-                          offset: const Offset(0, 3),
-                          blurRadius: 0,
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.palette_rounded,
-                          size: 30,
-                          color: colors.woodDark.withValues(alpha: 0.5),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'พาเลทธีมสัตว์เลี้ยง & สิทธิ์สมาชิกพรีเมียม',
-                          style: GoogleFonts.prompt(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: colors.woodDark,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'กำลังโหลดข้อมูลใน Phase 4...',
-                          style: GoogleFonts.prompt(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: colors.woodDark.withValues(alpha: 0.6),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // 3. ส่วนเลือกธีมและพาเลทสีประจำตัว (2-Axis Theme Matrix)
+                  const ThemeMatrixSection(),
+
+                  const SizedBox(height: 16),
+
+                  // 4. สิทธิพิเศษพรีเมียมประตูโรงนา (Barn Door Accordion)
+                  const BarnDoorAccordion(),
+
+                  const SizedBox(height: 16),
+
+                  // 5. แผงความปลอดภัยและบัญชีผู้ใช้ (Security & Account Panel)
+                  const SecurityAccountPanel(),
+
+                  const SizedBox(height: 18),
                 ],
               ),
             );

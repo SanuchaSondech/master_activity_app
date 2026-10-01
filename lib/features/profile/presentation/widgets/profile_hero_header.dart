@@ -233,12 +233,15 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
                     height: 15,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    'วันเกิด: ${_formatBirthday(profile.birthday)}',
-                    style: GoogleFonts.prompt(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: colors.woodDark,
+                  Flexible(
+                    child: Text(
+                      'วันเกิด: ${_formatBirthday(profile.birthday)}',
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.prompt(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: colors.woodDark,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 4),
