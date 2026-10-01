@@ -23,7 +23,8 @@ class FakeTestAuthRepository implements AuthRepository {
   Future<SignUpOutcome> signUpWithEmail({
     required String email,
     required String password,
-  }) async => const SignUpOutcome(isSuccess: true, requiresEmailConfirmation: true);
+  }) async =>
+      const SignUpOutcome(isSuccess: true, requiresEmailConfirmation: true);
 
   @override
   Future<bool> signInWithGoogle() async => true;
@@ -44,72 +45,75 @@ class FakeTestAuthRepository implements AuthRepository {
 }
 
 void main() {
-  testWidgets('CalendarScreen renders profile action and triggers sign out modal', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'CalendarScreen renders profile action and triggers sign out modal',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fakeRepo = FakeTestAuthRepository();
+      final fakeRepo = FakeTestAuthRepository();
 
-    final router = GoRouter(
-      initialLocation: '/calendar',
-      routes: [
-        GoRoute(
-          path: '/calendar',
-          builder: (context, state) => const CalendarScreen(),
-        ),
-        GoRoute(
-          path: '/profile',
-          builder: (context, state) => const ProfileScreen(),
-        ),
-      ],
-    );
-
-    final testProfile = UserProfile.initial('test_user');
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(fakeRepo),
-          userProfileProvider.overrideWith(() => _MockUserProfileNotifier(testProfile)),
-          allQuestsProvider.overrideWithValue([]),
+      final router = GoRouter(
+        initialLocation: '/calendar',
+        routes: [
+          GoRoute(
+            path: '/calendar',
+            builder: (context, state) => const CalendarScreen(),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
+      );
+
+      final testProfile = UserProfile.initial('test_user');
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(fakeRepo),
+            userProfileProvider.overrideWith(
+              () => _MockUserProfileNotifier(testProfile),
+            ),
+            allQuestsProvider.overrideWithValue([]),
+          ],
+          child: MaterialApp.router(routerConfig: router),
         ),
-      ),
-    );
+      );
 
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
 
-    // 1. Verify AppBar and Profile button
-    expect(find.byTooltip('ข้อมูลผู้ใช้งาน'), findsOneWidget);
+      // 1. Verify AppBar and Profile button
+      expect(find.byTooltip('ข้อมูลผู้ใช้งาน'), findsOneWidget);
 
-    // 2. Tap profile button to navigate to /profile
-    await tester.tap(find.byTooltip('ข้อมูลผู้ใช้งาน'));
-    await tester.pumpAndSettle();
+      // 2. Tap profile button to navigate to /profile
+      await tester.tap(find.byTooltip('ข้อมูลผู้ใช้งาน'));
+      await tester.pumpAndSettle();
 
-    // 3. Verify ProfileScreen contents
-    expect(find.text('โปรไฟล์ของฉัน'), findsOneWidget);
-    expect(find.text('ตู้สะสมเหรียญเกียรติยศ'), findsOneWidget);
-    expect(find.text('ออกจากระบบ'), findsOneWidget);
+      // 3. Verify ProfileScreen contents
+      expect(find.text('โปรไฟล์ของฉัน'), findsOneWidget);
+      expect(find.text('ตู้เหรียญรางวัลความสำเร็จ'), findsOneWidget);
+      expect(find.text('ออกจากระบบ'), findsOneWidget);
 
-    // 4. Scroll to and tap sign out button
-    await tester.ensureVisible(find.text('ออกจากระบบ'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ออกจากระบบ'));
-    await tester.pumpAndSettle();
+      // 4. Scroll to and tap sign out button
+      await tester.ensureVisible(find.text('ออกจากระบบ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ออกจากระบบ'));
+      await tester.pumpAndSettle();
 
-    // Confirm dialog
-    expect(find.text('ยืนยันออกจากระบบ'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'ออกจากระบบ'));
-    await tester.pumpAndSettle();
+      // Confirm dialog
+      expect(find.text('ยืนยันออกจากระบบ'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ElevatedButton, 'ออกจากระบบ'));
+      await tester.pumpAndSettle();
 
-    // 5. Verify fakeRepo.signOut() was invoked
-    expect(fakeRepo.signOutCalled, isTrue);
-  });
+      // 5. Verify fakeRepo.signOut() was invoked
+      expect(fakeRepo.signOutCalled, isTrue);
+    },
+  );
 }
 
 class _MockUserProfileNotifier extends UserProfileNotifier {

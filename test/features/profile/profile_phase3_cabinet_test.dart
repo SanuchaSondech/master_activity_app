@@ -73,13 +73,9 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    expect(find.text('ตู้เหรียญรางวัลความสำเร็จ'), findsOneWidget);
 
-    expect(find.text('ตู้สะสมเหรียญเกียรติยศ'), findsOneWidget);
-    expect(find.text('1 ตรา'), findsOneWidget);
-    expect(find.text('เปิดลิ้นชักเหรียญรางวัล'), findsOneWidget);
-
-    await tester.tap(find.text('เปิดลิ้นชักเหรียญรางวัล'));
+    await tester.tap(find.byType(TrophyCabinetShowcase));
     await tester.pumpAndSettle();
 
     expect(drawerOpened, isTrue);

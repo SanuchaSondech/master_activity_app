@@ -22,6 +22,7 @@ class RusticLogAppBar extends StatefulWidget implements PreferredSizeWidget {
   final VoidCallback? onBackTap;
   final bool showBackButton;
   final bool showProfileButton;
+  final bool showIvyBranch;
   final String title;
 
   const RusticLogAppBar({
@@ -30,6 +31,7 @@ class RusticLogAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.onBackTap,
     this.showBackButton = false,
     this.showProfileButton = true,
+    this.showIvyBranch = true,
     this.title = 'Master Activity',
   });
 
@@ -352,9 +354,10 @@ class _RusticLogAppBarState extends State<RusticLogAppBar>
               ),
 
               // 🌿 3. เถาไอวี่เกาะขอบคานซ้าย (Ivy Vine: Breeze loop & Tap wiggle, GPU Layer)
-              Positioned(
-                left: -2,
-                top: topOffset - 8,
+              if (widget.showIvyBranch)
+                Positioned(
+                  left: -2,
+                  top: topOffset - 8,
                 child: RepaintBoundary(
                   child: GestureDetector(
                     key: const Key('ivy_vine_button'),

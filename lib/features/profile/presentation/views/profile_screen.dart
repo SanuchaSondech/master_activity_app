@@ -28,6 +28,7 @@ class ProfileScreen extends ConsumerWidget {
         title: 'โปรไฟล์ของฉัน',
         showBackButton: true,
         showProfileButton: false,
+        showIvyBranch: false,
         onBackTap: () {
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();

@@ -26,8 +26,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ธีมและพาเลทสี'), findsOneWidget);
-    expect(find.text('ของตกแต่งปฏิทิน'), findsOneWidget);
-    expect(find.text('เท่าชานม 1 แก้ว'), findsOneWidget);
+    expect(find.text('เพิ่มจำนวนของตกแต่งปฏิทิน'), findsOneWidget);
+    expect(find.text('ราคาเท่าชานมไข่มุกแค่ 1 แก้ว'), findsOneWidget);
   });
 
   testWidgets('SecurityAccountPanel renders reset password, sign out and footer',

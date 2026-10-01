@@ -36,13 +36,9 @@ void main() {
     // ตรวจสอบชื่อ
     expect(find.text('เจ้าเหมียวพเนจร'), findsOneWidget);
     // ตรวจสอบฉายา
-    expect(find.text('ยอดนักจัดการเวลา'), findsOneWidget);
-    // ตรวจสอบเลเวล
-    expect(find.text('Lv.3'), findsOneWidget);
-    // ตรวจสอบ EXP (240 % 100 = 40)
-    expect(find.text('40 / 100 EXP'), findsOneWidget);
-    // ตรวจสอบวันเกิด (15 เม.ย. 2541)
-    expect(find.textContaining('15 เม.ย.'), findsOneWidget);
+    expect(find.text('ฉายา: ยอดนักจัดการเวลา'), findsOneWidget);
+    // ตรวจสอบวันเกิด (15 เมษายน 2541)
+    expect(find.textContaining('15 เมษายน'), findsOneWidget);
   });
 
   testWidgets('BirthdayWheelDialog displays confirmation and cancel buttons',

@@ -7,9 +7,16 @@ import 'package:master_activity_app/core/theme/theme.dart';
 import 'package:master_activity_app/core/utils/app_assets.dart';
 import '../shared/coming_soon_dialog.dart';
 
-/// 🎨 ส่วนเลือกธีมและพาเลทสีแบบ 2-Axis Matrix
-/// แถบที่ 1: แคปซูลสกินตัวละคร (Cat, Hamster, Dog, Rabbit)
-/// แถบที่ 2: การ์ดพาเลทสี 6 ช่องไดนามิก (Zero Hardcoding Rule)
+/// 🎨 ส่วนเลือกธีมและพาเลทสีประจำตัว (Themes & Palettes Section)
+/// ถอดรหัสเป๊ะ 1:1 จาก Prototype (.theme-section-block, .theme-capsule-row, .swatch-row):
+/// - Section Headline ด้านนอก: ไอคอนจานสี (20px) + "ธีมและพาเลทสี" (16px w800 #2B1D16)
+/// - แถวธีมแคปซูล (.theme-capsule-row):
+///     - ธีมแมว (Active): พื้น #FCE8D5, ขอบ terracotta #D96B43 2px, ข้อความ terracotta
+///     - ธีมแฮมสเตอร์ / หมา (Locked): ขอบเส้นประ (Dashed border 2px #452E1E), ไอคอนกุญแจล็อค
+/// - แถวแคปซูลพาเลทสี (.swatch-row):
+///     - ความสูง 26px มนขอบ 8px มี 6 แถบสีแนวตั้ง
+///     - Active: ขอบ Terracotta 2px, เงากด 3D, ตราติ๊กถูกสีดำ/ขาวหมุดกลมตรงกลาง
+///     - Locked: ไอคอนกุญแจวงกลมสีแดงอิฐ (#C85A3F) ตรงกลาง
 class ThemeMatrixSection extends ConsumerWidget {
   const ThemeMatrixSection({super.key});
 
@@ -27,80 +34,53 @@ class ThemeMatrixSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
     final skinsAsync = ref.watch(allThemeSkinsProvider);
     final palettesAsync = ref.watch(allColorPalettesProvider);
     final selectedSkinKey = ref.watch(selectedSkinKeyProvider);
     final selectedPaletteKey = ref.watch(selectedPaletteKeyProvider);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.woodDark, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: colors.woodDark.withValues(alpha: 0.15),
-            offset: const Offset(0, 3),
-            blurRadius: 0,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 🏷️ หัวเรื่องหมวดหมู่
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // 1. หัวเรื่องภายนอก Section Headline
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Row(
             children: [
-              Icon(
-                Icons.palette_rounded,
-                color: colors.primary,
-                size: 20,
+              SvgPicture.asset(
+                IconAssets.paletteConst,
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFF2B1D16),
+                  BlendMode.srcIn,
+                ),
               ),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  'ธีมและพาเลทสีประจำตัว',
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.prompt(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: colors.woodDark,
-                  ),
+              Text(
+                'ธีมและพาเลทสี',
+                style: GoogleFonts.prompt(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF2B1D16),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+        ),
 
-          // 🐾 แถบสกินตัวละคร (Character Theme Capsules)
-          Text(
-            'ตัวละครมาสคอต',
-            style: GoogleFonts.prompt(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: colors.woodDark.withValues(alpha: 0.8),
-            ),
-          ),
-          const SizedBox(height: 8),
+        // 2. แถวแคปซูลตัวละครมาสคอต (Theme Character Capsules)
+        skinsAsync.when(
+          data: (skins) {
+            return Row(
+              children: skins.map((skin) {
+                final isSelected = skin.key == selectedSkinKey;
+                final isLocked = !skin.isUnlocked;
 
-          skinsAsync.when(
-            data: (skins) {
-              return SizedBox(
-                height: 52,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: skins.length,
-                  separatorBuilder: (ctx, i) => const SizedBox(width: 10),
-                  itemBuilder: (ctx, i) {
-                    final skin = skins[i];
-                    final isSelected = skin.key == selectedSkinKey;
-                    final isLocked = !skin.isUnlocked;
-
-                    return GestureDetector(
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: GestureDetector(
                       onTap: () {
                         if (isLocked) {
                           _showComingSoon(
@@ -116,116 +96,105 @@ class ThemeMatrixSection extends ConsumerWidget {
                         }
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
+                        height: 36,
                         decoration: BoxDecoration(
-                          color: isSelected ? colors.primary : colors.wallPaper,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: colors.woodDark,
-                            width: isSelected ? 2.2 : 1.5,
-                          ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: colors.woodDark.withValues(alpha: 0.3),
-                                    offset: const Offset(0, 2),
-                                    blurRadius: 0,
-                                  ),
-                                ]
-                              : null,
+                          color: isSelected
+                              ? const Color(0xFFFCE8D5)
+                              : const Color(0xFFFFFDF9),
+                          borderRadius: BorderRadius.circular(20),
+                          border: isLocked
+                              ? DashedBorder(
+                                  color: const Color(0xFF452E1E),
+                                  width: 2.0,
+                                  dashLength: 4.0,
+                                  dashGap: 3.0,
+                                )
+                              : Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFFD96B43)
+                                      : const Color(0xFF452E1E),
+                                  width: 2.0,
+                                ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0xFF452E1E),
+                              offset: Offset(0, 2.5),
+                              blurRadius: 0,
+                            ),
+                          ],
                         ),
                         child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SvgPicture.asset(
                               skin.mascot.icon,
-                              width: 24,
-                              height: 24,
+                              width: 18,
+                              height: 18,
                             ),
-                            const SizedBox(width: 6),
-                            Text(
-                              skin.name,
-                              style: GoogleFonts.prompt(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: isSelected
-                                    ? Colors.white
-                                    : colors.woodDark,
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                skin.name,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.prompt(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: isSelected
+                                      ? const Color(0xFFD96B43)
+                                      : const Color(0xFF3E2919),
+                                ),
                               ),
                             ),
                             if (isLocked) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.all(3),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFC85A3F),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: SvgPicture.asset(
-                                  IconAssets.lockPadlockConst,
-                                  width: 10,
-                                  height: 10,
-                                  colorFilter: const ColorFilter.mode(
-                                    Colors.white,
-                                    BlendMode.srcIn,
-                                  ),
+                              const SizedBox(width: 3),
+                              SvgPicture.asset(
+                                IconAssets.lockPadlockConst,
+                                width: 11,
+                                height: 11,
+                                colorFilter: const ColorFilter.mode(
+                                  Color(0xFFC85A3F),
+                                  BlendMode.srcIn,
                                 ),
                               ),
                             ],
                           ],
                         ),
                       ),
-                    );
-                  },
-                ),
-              );
-            },
-            loading: () => const SizedBox(height: 52),
-            error: (err, _) => const SizedBox.shrink(),
-          ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+          loading: () => const SizedBox(height: 36),
+          error: (_, _) => const SizedBox.shrink(),
+        ),
 
-          const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
-          // 🎨 แถบพาเลทสี 6 ช่องไดนามิก (Zero Hardcoding Rule)
-          Text(
-            'ชุดโทนสี (Dynamic 6-Slot Swatches)',
-            style: GoogleFonts.prompt(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: colors.woodDark.withValues(alpha: 0.8),
-            ),
-          ),
-          const SizedBox(height: 8),
+        // 3. แถวสวอทช์พาเลทสี 6 ช่องแนวนอน (Color Palette Swatches)
+        palettesAsync.when(
+          data: (palettes) {
+            return Row(
+              children: palettes.take(4).map((palette) {
+                final isSelected = palette.key == selectedPaletteKey;
+                final isLocked = !palette.isUnlocked;
 
-          palettesAsync.when(
-            data: (palettes) {
-              return SizedBox(
-                height: 84,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: palettes.length,
-                  separatorBuilder: (ctx, i) => const SizedBox(width: 10),
-                  itemBuilder: (ctx, i) {
-                    final palette = palettes[i];
-                    final isSelected = palette.key == selectedPaletteKey;
-                    final isLocked = !palette.isUnlocked;
+                // 6 สีเด่นจากโทน
+                final tokens = palette.light;
+                final sixColors = [
+                  tokens.background,
+                  tokens.surface,
+                  tokens.primary,
+                  tokens.secondary,
+                  tokens.accent,
+                  tokens.woodDark,
+                ];
 
-                    // สกัด 6 สีเด่นจาก Light Tokens ตามสเปก
-                    final tokens = palette.light;
-                    final sixColors = [
-                      tokens.background,
-                      tokens.surface,
-                      tokens.primary,
-                      tokens.secondary,
-                      tokens.accent,
-                      tokens.woodDark,
-                    ];
-
-                    return GestureDetector(
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: GestureDetector(
                       onTap: () {
                         if (isLocked) {
                           _showComingSoon(
@@ -241,114 +210,158 @@ class ThemeMatrixSection extends ConsumerWidget {
                         }
                       },
                       child: Container(
-                        width: 130,
-                        padding: const EdgeInsets.all(8),
+                        height: 26,
                         decoration: BoxDecoration(
-                          color: colors.wallPaper,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isSelected
-                                ? colors.primary
-                                : colors.woodDark.withValues(alpha: 0.5),
-                            width: isSelected ? 2.5 : 1.5,
+                                ? const Color(0xFFD96B43)
+                                : const Color(0xFF452E1E),
+                            width: 2.0,
                           ),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color:
-                                        colors.primary.withValues(alpha: 0.25),
-                                    offset: const Offset(0, 3),
-                                    blurRadius: 4,
-                                  ),
-                                ]
-                              : null,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF452E1E),
+                              offset: Offset(0, isSelected ? 0.5 : 2.5),
+                              blurRadius: 0,
+                            ),
+                          ],
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // แถวชื่อและสถานะ
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    palette.name,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.prompt(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.woodDark,
-                                    ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // 6 แถบสีแนวตั้ง
+                              Row(
+                                children: sixColors.map((color) {
+                                  return Expanded(
+                                    child: Container(color: color),
+                                  );
+                                }).toList(),
+                              ),
+
+                              // ตราเช็คถูกสีเข้มมีขอบขาวเมื่อเลือก
+                              if (isSelected)
+                                Container(
+                                  width: 14,
+                                  height: 14,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF452E1E),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 1.5),
                                   ),
-                                ),
-                                if (isSelected)
-                                  Container(
-                                    padding: const EdgeInsets.all(2),
-                                    decoration: BoxDecoration(
-                                      color: colors.primary,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.check,
-                                      size: 10,
+                                  child: const Center(
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      size: 9,
                                       color: Colors.white,
                                     ),
-                                  )
-                                else if (isLocked)
-                                  Container(
-                                    padding: const EdgeInsets.all(3),
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFC85A3F),
-                                      shape: BoxShape.circle,
-                                    ),
+                                  ),
+                                )
+                              else if (isLocked)
+                                Container(
+                                  width: 18,
+                                  height: 18,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFC85A3F),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: const Color(0xFFFFF5EE), width: 1.5),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x66000000),
+                                        offset: Offset(0, 1.5),
+                                        blurRadius: 3,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
                                     child: SvgPicture.asset(
                                       IconAssets.lockPadlockConst,
-                                      width: 8,
-                                      height: 8,
+                                      width: 10,
+                                      height: 10,
                                       colorFilter: const ColorFilter.mode(
                                         Colors.white,
                                         BlendMode.srcIn,
                                       ),
                                     ),
                                   ),
-                              ],
-                            ),
-                            const Spacer(),
-
-                            // แคปซูล 6 ช่องสีไดนามิก
-                            Container(
-                              height: 18,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(9),
-                                border: Border.all(
-                                  color: colors.woodDark.withValues(alpha: 0.6),
-                                  width: 1.2,
                                 ),
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: Row(
-                                  children: sixColors.map((color) {
-                                    return Expanded(
-                                      child: Container(color: color),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              );
-            },
-            loading: () => const SizedBox(height: 84),
-            error: (err, _) => const SizedBox.shrink(),
-          ),
-        ],
-      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+          loading: () => const SizedBox(height: 26),
+          error: (_, _) => const SizedBox.shrink(),
+        ),
+      ],
     );
   }
+}
+
+/// ขอบเส้นประสำหรับแคปซูลที่ยังล็อกอยู่ (Custom Painter for Dashed Capsule Border)
+class DashedBorder extends BoxBorder {
+  final Color color;
+  final double width;
+  final double dashLength;
+  final double dashGap;
+
+  const DashedBorder({
+    required this.color,
+    this.width = 2.0,
+    this.dashLength = 4.0,
+    this.dashGap = 3.0,
+  });
+
+  @override
+  BorderSide get top => BorderSide(color: color, width: width);
+  @override
+  BorderSide get bottom => BorderSide(color: color, width: width);
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(width);
+
+  @override
+  bool get isUniform => true;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    TextDirection? textDirection,
+    BoxShape shape = BoxShape.rectangle,
+    BorderRadius? borderRadius,
+  }) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = width
+      ..style = PaintingStyle.stroke;
+
+    final rrect = (borderRadius ?? BorderRadius.circular(20)).toRRect(rect.deflate(width / 2));
+    final path = Path()..addRRect(rrect);
+
+    for (final metric in path.computeMetrics()) {
+      double distance = 0.0;
+      while (distance < metric.length) {
+        final nextDistance = distance + dashLength;
+        final extractPath = metric.extractPath(distance, nextDistance.clamp(0.0, metric.length));
+        canvas.drawPath(extractPath, paint);
+        distance = nextDistance + dashGap;
+      }
+    }
+  }
+
+  @override
+  ShapeBorder scale(double t) => DashedBorder(
+        color: color,
+        width: width * t,
+        dashLength: dashLength * t,
+        dashGap: dashGap * t,
+      );
 }

@@ -3,14 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/user_profile_provider.dart';
 import 'birthday_wheel_dialog.dart';
+import 'shared/name_edit_dialog.dart';
 
-/// 🐱 ส่วนแสดงหัวเรื่องโปรไฟล์ (Profile Hero Header)
-/// ประกอบด้วย Avatar โค้งมน, ปุ่มแก้ไขวันเกิด, ป้ายฉายา และแถบเลเวล EXP
+/// 🐱 ส่วนแสดงหัวเรื่องโปรไฟล์ (Profile Hero Header) สไตล์ Open Horizontal Layout
+/// ถอดรหัสเป๊ะ 1:1 จาก Prototype (.profile-hero-open):
+/// - ไม่มีกล่องสี่เหลี่ยมคลุมด้านนอก (Open Breathing Canvas)
+/// - ซ้าย: รูปอวตารมนเหลี่ยม 82x82 (Radius 24px) พร้อมป้ายดินสอแก้ไขสี Terracotta
+/// - ขวา: คอลัมน์ข้อมูล (ชื่อ + ดินสอ, ฉายาตัวหนังสือสี Terracotta ไม่มีกรอบ, วันเกิดพร้อมไอคอนเค้ก)
+/// - เส้นขอบคั่นด้านล่างบาง 1.5px สี #E5DDD0
 class ProfileHeroHeader extends ConsumerStatefulWidget {
   final UserProfile profile;
 
@@ -25,6 +29,20 @@ class ProfileHeroHeader extends ConsumerStatefulWidget {
 
 class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
   bool _isAvatarPressed = false;
+
+  void _openNameEditor(BuildContext context) {
+    HapticFeedback.lightImpact();
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      builder: (ctx) => NameEditDialog(
+        currentName: widget.profile.displayName,
+        onSave: (newName) {
+          ref.read(userProfileProvider.notifier).updateProfile(displayName: newName);
+        },
+      ),
+    );
+  }
 
   void _openBirthdayPicker(BuildContext context) async {
     HapticFeedback.lightImpact();
@@ -46,50 +64,38 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
   String _formatBirthday(DateTime? bday) {
     if (bday == null) return 'ยังไม่ได้ระบุ';
     final months = [
-      'ม.ค.',
-      'ก.พ.',
-      'มี.ค.',
-      'เม.ย.',
-      'พ.ค.',
-      'มิ.ย.',
-      'ก.ค.',
-      'ส.ค.',
-      'ก.ย.',
-      'ต.ค.',
-      'พ.ย.',
-      'ธ.ค.'
+      'มกราคม',
+      'กุมภาพันธ์',
+      'มีนาคม',
+      'เมษายน',
+      'พฤษภาคม',
+      'มิถุนายน',
+      'กรกฎาคม',
+      'สิงหาคม',
+      'กันยายน',
+      'ตุลาคม',
+      'พฤศจิกายน',
+      'ธันวาคม'
     ];
     return '${bday.day} ${months[bday.month - 1]} ${bday.year + 543}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final profile = widget.profile;
-
-    // คำนวณความคืบหน้า EXP ในเลเวลปัจจุบัน (100 EXP ต่อ 1 เลเวล)
-    final expInCurrentLevel = profile.currentExp % 100;
-    final progress = (expInCurrentLevel / 100.0).clamp(0.0, 1.0);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.woodDark, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: colors.woodDark.withValues(alpha: 0.2),
-            offset: const Offset(0, 4),
-            blurRadius: 0,
-          ),
-        ],
+      padding: const EdgeInsets.only(left: 4, right: 4, bottom: 18),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE5DDD0), width: 1.5),
+        ),
       ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 🐱 รูปภาพอวตารพร้อมเอฟเฟกต์เด้งดึ๋งเมื่อแตะ
+          // 🐱 รูปภาพอวตารทรงมนเหลี่ยม (82x82, Radius 24px)
           GestureDetector(
             onTapDown: (_) => setState(() => _isAvatarPressed = true),
             onTapUp: (_) => setState(() => _isAvatarPressed = false),
@@ -98,28 +104,32 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
               HapticFeedback.selectionClick();
             },
             child: AnimatedScale(
-              scale: _isAvatarPressed ? 0.92 : 1.0,
+              scale: _isAvatarPressed ? 0.94 : 1.0,
               duration: const Duration(milliseconds: 120),
               curve: Curves.easeOutBack,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    width: 76,
-                    height: 76,
+                    width: 82,
+                    height: 82,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.wallPaper,
-                      border: Border.all(color: colors.woodDark, width: 3),
-                      boxShadow: [
+                      color: const Color(0xFFFFFDF9),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: const Color(0xFF2B1D16),
+                        width: 3.5,
+                      ),
+                      boxShadow: const [
                         BoxShadow(
-                          color: colors.woodDark.withValues(alpha: 0.3),
-                          offset: const Offset(0, 3),
+                          color: Color(0x33452E1E),
+                          offset: Offset(0, 4),
                           blurRadius: 0,
                         ),
                       ],
                     ),
-                    child: ClipOval(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
                       child: Padding(
                         padding: const EdgeInsets.all(4.0),
                         child: SvgPicture.asset(
@@ -129,33 +139,34 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
                       ),
                     ),
                   ),
-                  // ป้ายเลเวลทรงกลมมุมขวาล่าง
+
+                  // ✏️ แท็กดินสอแก้ไขมุมขวาล่าง
                   Positioned(
                     bottom: -2,
                     right: -2,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 3,
-                      ),
+                      width: 24,
+                      height: 24,
                       decoration: BoxDecoration(
-                        color: colors.accent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: colors.woodDark, width: 1.5),
-                        boxShadow: [
+                        color: const Color(0xFFE07A5F),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF2B1D16),
+                          width: 2.0,
+                        ),
+                        boxShadow: const [
                           BoxShadow(
-                            color: colors.woodDark.withValues(alpha: 0.4),
-                            offset: const Offset(0, 2),
+                            color: Color(0xFF2B1D16),
+                            offset: Offset(0, 1.5),
                             blurRadius: 0,
                           ),
                         ],
                       ),
-                      child: Text(
-                        'Lv.${profile.currentLevel}',
-                        style: GoogleFonts.prompt(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: colors.woodDark,
+                      child: const Center(
+                        child: Icon(
+                          Icons.edit_rounded,
+                          size: 13,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -164,148 +175,89 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
 
-          // 🏷️ ชื่อผู้ใช้และป้ายฉายา
-          Text(
-            profile.displayName,
-            style: GoogleFonts.prompt(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: colors.woodDark,
-            ),
-          ),
-          const SizedBox(height: 4),
+          const SizedBox(width: 16),
 
-          // ป้ายฉายา (Equipped Title Badge)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-            decoration: BoxDecoration(
-              color: colors.butterToast,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: colors.woodDark.withValues(alpha: 0.6),
-                width: 1.2,
-              ),
-            ),
-            child: Row(
+          // 🏷️ คอลัมน์ข้อมูลด้านขวา (ชื่อผู้ใช้, ฉายา, วันเกิด)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 13,
-                  color: colors.woodDark,
+                // 1. แถวชื่อผู้ใช้ + ไอคอนดินสอแก้ไข
+                GestureDetector(
+                  onTap: () => _openNameEditor(context),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          profile.displayName,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.prompt(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF2B1D16),
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Icon(
+                        Icons.edit_rounded,
+                        size: 15,
+                        color: Color(0xFFE07A5F),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 4),
+
+                const SizedBox(height: 3),
+
+                // 2. ป้ายฉายาแบบโปร่งสะอาดตา (Clean Text Title, No Card Box)
                 Text(
-                  profile.equippedTitle,
+                  'ฉายา: ${profile.equippedTitle}',
                   style: GoogleFonts.prompt(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: colors.woodDark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFFE07A5F),
+                  ),
+                ),
+
+                const SizedBox(height: 5),
+
+                // 3. วันเกิด พร้อมไอคอนเค้กวันเกิด
+                GestureDetector(
+                  onTap: () => _openBirthdayPicker(context),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SvgPicture.asset(
+                        ProfileAssets.cakeConst,
+                        width: 14,
+                        height: 14,
+                        colorFilter: const ColorFilter.mode(
+                          Color(0xFF7C6E65),
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          _formatBirthday(profile.birthday),
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.prompt(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF7C6E65),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-
-          // 🎂 วันเกิด และปุ่มเปิด Birthday Wheel Dialog
-          InkWell(
-            onTap: () => _openBirthdayPicker(context),
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: colors.wallPaper,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colors.woodDark.withValues(alpha: 0.5),
-                  width: 1.2,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    ProfileAssets.cakeConst,
-                    width: 15,
-                    height: 15,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'วันเกิด: ${_formatBirthday(profile.birthday)}',
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.prompt(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: colors.woodDark,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.edit_calendar_rounded,
-                    size: 14,
-                    color: colors.woodDark.withValues(alpha: 0.7),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // ⚡ แถบ EXP Progress Bar สไตล์ไม้พร้อมเงาลึก
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'EXP ความสำเร็จ',
-                    style: GoogleFonts.prompt(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: colors.woodDark.withValues(alpha: 0.8),
-                    ),
-                  ),
-                  Text(
-                    '$expInCurrentLevel / 100 EXP',
-                    style: GoogleFonts.prompt(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: colors.woodDark,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Container(
-                height: 10,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: colors.wallPaper,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: colors.woodDark, width: 1.5),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: progress,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: colors.secondary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
         ],
       ),
