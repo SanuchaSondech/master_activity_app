@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
+import 'package:master_activity_app/core/errors/errors.dart';
 import '../../../calendar/presentation/widgets/rustic_log_appbar.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/achievement_providers.dart';
@@ -111,7 +112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           error: (err, stack) => Center(
             child: Text(
-              'ไม่สามารถโหลดโปรไฟล์ได้: $err',
+              AppErrorHandler.handle(err).message,
               style: GoogleFonts.prompt(
                 color: colors.woodDark,
                 fontWeight: FontWeight.w600,

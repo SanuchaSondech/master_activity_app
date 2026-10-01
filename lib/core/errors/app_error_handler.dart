@@ -6,6 +6,13 @@ import 'failures.dart';
 class AppErrorHandler {
   AppErrorHandler._();
 
+  static const String msgUserEmailNotFound =
+      'ไม่พบอีเมลของผู้ใช้ ไม่สามารถส่งลิงก์รีเซ็ตรหัสผ่านได้';
+  static const String msgLoadProfileFailed =
+      'ไม่สามารถโหลดข้อมูลโปรไฟล์ได้ กรุณาลองใหม่อีกครั้ง';
+  static const String msgLoadProgressFailed =
+      'ไม่สามารถดึงข้อมูลความคืบหน้าได้ กรุณาลองใหม่อีกครั้ง';
+
   /// แปลง Object หรือ Exception ใด ๆ ให้เป็น Failure object
   static Failure handle(Object error) {
     if (error is Failure) return error;
@@ -16,6 +23,13 @@ class AppErrorHandler {
 
     if (error is AuthException) {
       return handleAuthException(error);
+    }
+
+    if (error is PostgrestException) {
+      return ServerFailure(
+        'เกิดข้อผิดพลาดจากฐานข้อมูล: ${error.message}',
+        code: error.code,
+      );
     }
 
     return UnknownFailure('เกิดข้อผิดพลาด: $error');

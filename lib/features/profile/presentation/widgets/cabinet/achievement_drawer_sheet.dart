@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
+import 'package:master_activity_app/core/errors/errors.dart';
 import '../../../domain/entities/achievement_quest.dart';
 import '../../providers/achievement_providers.dart';
 import '../../providers/user_profile_provider.dart';
@@ -189,7 +190,7 @@ class AchievementDrawerSheet extends ConsumerWidget {
               ),
               error: (err, _) => Center(
                 child: Text(
-                  'ไม่สามารถดึงข้อมูลความคืบหน้าได้: $err',
+                  AppErrorHandler.handle(err).message,
                   style: GoogleFonts.prompt(color: const Color(0xFF7A5B45)),
                 ),
               ),

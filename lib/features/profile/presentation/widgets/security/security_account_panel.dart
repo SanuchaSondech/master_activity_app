@@ -8,6 +8,7 @@ import 'package:master_activity_app/core/theme/theme.dart';
 import 'package:master_activity_app/core/utils/app_assets.dart';
 import 'package:master_activity_app/features/auth/presentation/providers/auth_notifier_provider.dart';
 import 'package:master_activity_app/features/auth/presentation/providers/auth_state_provider.dart';
+import 'package:master_activity_app/core/errors/errors.dart';
 
 /// 🛡️ แผงความปลอดภัยและบัญชีผู้ใช้ (Security & Account Panel)
 /// ถอดรหัสเป๊ะ 1:1 จาก Prototype (.utility-panel-box):
@@ -27,7 +28,7 @@ class SecurityAccountPanel extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'ไม่พบอีเมลของผู้ใช้ ไม่สามารถส่งลิงก์รีเซ็ตรหัสผ่านได้',
+            AppErrorHandler.msgUserEmailNotFound,
             style: GoogleFonts.prompt(),
           ),
         ),
