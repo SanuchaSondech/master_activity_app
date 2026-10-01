@@ -41,6 +41,11 @@ class MockUserProfileRepository implements UserProfileRepository {
   Stream<UserProfile> watchProfile(String userId) {
     throw UnimplementedError();
   }
+
+  @override
+  void clearCache() {
+    profile = null;
+  }
 }
 
 const mockQuest = AchievementQuest(

@@ -42,6 +42,9 @@ CustomTransitionPage<void> buildCastleGatewayTransition({
   );
 }
 
+/// 🗝️ Global Navigator Key สำหรับเรียกใช้งาน Context นอก Widget Tree (เช่น แสดง Modal Dialog ความสำเร็จ)
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 /// 🚦 Production Router Configuration (Auth-Gated Application)
 /// ควบคุมการนำทางและรักษาความปลอดภัยด้วย GoRouter + Riverpod:
 /// - หากอยู่ในโหมดกู้คืนรหัสผ่าน (`isPasswordRecovery`) ➔ บังคับแสดงหน้า `/reset-password`
@@ -52,6 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final authRefresh = ref.watch(authRefreshListenableProvider);
 
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: ref.read(isAuthenticatedProvider) ? '/calendar' : '/login',
     refreshListenable: authRefresh,
     redirect: (context, state) {

@@ -43,6 +43,11 @@ class ShelfRepositoryImpl implements ShelfRepository {
 
   String? get _currentUserId => _remote.currentUserId;
 
+  void clearAllCache() {
+    _shelfMemoryCache = [];
+    _hasSyncedShelf = false;
+  }
+
   @override
   Future<List<CalendarShelfItem>> getShelfCalendars() async {
     final uid = _currentUserId;

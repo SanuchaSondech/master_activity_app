@@ -18,4 +18,7 @@ abstract class UserProfileRepository {
 
   /// สตรีมการเปลี่ยนแปลงข้อมูลโปรไฟล์
   Stream<UserProfile> watchProfile(String userId);
+
+  /// ล้างแคชในหน่วยความจำ (RAM) เมื่อออกจากระบบหรือเปลี่ยนผู้ใช้
+  void clearCache();
 }

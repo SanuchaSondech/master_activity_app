@@ -190,6 +190,11 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
     } catch (_) {}
   }
 
+  @override
+  void clearCache() {
+    _memoryCache.clear();
+  }
+
   void dispose() {
     _profileStreamController.close();
   }

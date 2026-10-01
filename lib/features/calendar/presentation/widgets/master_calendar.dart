@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
 import '../../../../core/widgets/master_calendar/master_calendar.dart';
+import '../../../profile/presentation/providers/achievement_providers.dart';
 import '../providers/calendar_providers.dart';
 
 /// 📅 Feature Widget สำหรับปฏิทินหลัก (MasterCalendar)
@@ -170,8 +171,14 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
       onDragOverBottomZone: widget.onDragOverBottomZone,
       onDraggingChanged: widget.onDraggingChanged,
       onLoadFocusElements: repo.getFocusElements,
-      onSaveFocusElements: repo.saveFocusElements,
-      onDeleteFocusElement: repo.deleteFocusElement,
+      onSaveFocusElements: (date, elements) async {
+        await repo.saveFocusElements(date, elements);
+        ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('focus');
+      },
+      onDeleteFocusElement: (id) async {
+        await repo.deleteFocusElement(id);
+        ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('focus');
+      },
       getEventsForDate: repo.getEventsForDateSync,
       eventStoreRevision: _revisionNotifier,
     );

@@ -36,6 +36,12 @@ class FocusRepositoryImpl implements FocusRepository {
 
   String? get _currentUserId => _remote.currentUserId;
 
+  void clearAllCache() {
+    _syncedDates.clear();
+    // ignore: deprecated_member_use_from_same_package
+    FocusCanvasRepository.clearAll();
+  }
+
   @override
   Future<List<FocusCanvasElement>> getFocusElements(DateTime date) async {
     final uid = _currentUserId;
@@ -46,10 +52,8 @@ class FocusRepositoryImpl implements FocusRepository {
 
     // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องทันที
     final localList = await _local.focus.getElementsByDate(date, userId: uid);
-    if (localList.isNotEmpty) {
-      // ignore: deprecated_member_use_from_same_package
-      FocusCanvasRepository.saveElements(date, localList);
-    }
+    // ignore: deprecated_member_use_from_same_package
+    FocusCanvasRepository.saveElements(date, localList);
 
     // 2. [SERVER SYNC] ดึงจาก Server เฉพาะวันแรกที่เปิดในเซสชันนี้ (ไม่ยิงซ้ำซ้อน)
     final dKey = _dateKey(date);
@@ -67,8 +71,7 @@ class FocusRepositoryImpl implements FocusRepository {
       }
     }
 
-    // ignore: deprecated_member_use_from_same_package
-    return localList.isNotEmpty ? localList : FocusCanvasRepository.getElements(date);
+    return localList;
   }
 
   @override

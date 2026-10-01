@@ -135,4 +135,11 @@ class CalendarRepositoryImpl implements CalendarRepository {
   @override
   Future<void> deleteFocusElement(String elementId) =>
       _focusRepo.deleteFocusElement(elementId);
+
+  @override
+  void clearAllCache() {
+    _eventRepo.clearAllCache();
+    _shelfRepo.clearAllCache();
+    _focusRepo.clearAllCache();
+  }
 }

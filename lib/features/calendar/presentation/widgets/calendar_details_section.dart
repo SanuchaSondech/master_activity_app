@@ -109,6 +109,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
     ref.invalidate(achievementProgressMapProvider);
     ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
+    ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('streak');
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
