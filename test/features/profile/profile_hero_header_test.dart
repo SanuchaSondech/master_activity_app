@@ -57,6 +57,38 @@ void main() {
     expect(find.text('ตกลง'), findsOneWidget);
     expect(find.text('ยกเลิก'), findsOneWidget);
   });
+
+  testWidgets('Tapping avatar opens AvatarSelectionSheet with gallery and mascot options',
+      (WidgetTester tester) async {
+    final testProfile = UserProfile(
+      id: 'test_user_hero',
+      displayName: 'เจ้าเหมียวพเนจร',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          userProfileProvider.overrideWith(() => _MockUserProfileNotifier(testProfile)),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ProfileHeroHeader(profile: testProfile),
+          ),
+        ),
+      ),
+    );
+
+    // Tap on avatar edit pencil
+    await tester.tap(find.byIcon(Icons.edit_rounded).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('เลือกรูปโปรไฟล์'), findsOneWidget);
+    expect(find.text('เลือกจากแกลเลอรี (Gallery)'), findsOneWidget);
+    expect(find.text('น้องแมวส้ม'), findsOneWidget);
+    expect(find.text('เริ่มต้น'), findsOneWidget);
+  });
 }
 
 class _MockUserProfileNotifier extends UserProfileNotifier {

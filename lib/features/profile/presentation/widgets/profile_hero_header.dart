@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/utils/app_assets.dart';
 import '../../domain/entities/user_profile.dart';
 import '../providers/user_profile_provider.dart';
+import 'avatar_selection_sheet.dart';
 import 'birthday_wheel_dialog.dart';
 import 'shared/name_edit_dialog.dart';
 
@@ -99,6 +101,7 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
             onTapCancel: () => setState(() => _isAvatarPressed = false),
             onTap: () {
               HapticFeedback.selectionClick();
+              AvatarSelectionSheet.show(context);
             },
             child: AnimatedScale(
               scale: _isAvatarPressed ? 0.94 : 1.0,
@@ -127,13 +130,7 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: SvgPicture.asset(
-                          profile.avatarUrl ?? ProfileAssets.avatarCatConst,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                      child: _buildAvatarImage(profile.avatarUrl),
                     ),
                   ),
 
@@ -257,6 +254,67 @@ class _ProfileHeroHeaderState extends ConsumerState<ProfileHeroHeader> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAvatarImage(String? avatarUrl) {
+    if (avatarUrl == null || avatarUrl.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: SvgPicture.asset(
+          ProfileAssets.avatarCatConst,
+          fit: BoxFit.contain,
+        ),
+      );
+    }
+
+    if (avatarUrl.startsWith('assets/')) {
+      return Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: SvgPicture.asset(
+          avatarUrl,
+          fit: BoxFit.contain,
+        ),
+      );
+    }
+
+    if (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://')) {
+      return Image.network(
+        avatarUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => Padding(
+          padding: const EdgeInsets.all(4.0),
+          child: SvgPicture.asset(
+            ProfileAssets.avatarCatConst,
+            fit: BoxFit.contain,
+          ),
+        ),
+      );
+    }
+
+    try {
+      final file = File(avatarUrl);
+      if (file.existsSync()) {
+        return Image.file(
+          file,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: SvgPicture.asset(
+              ProfileAssets.avatarCatConst,
+              fit: BoxFit.contain,
+            ),
+          ),
+        );
+      }
+    } catch (_) {}
+
+    return Padding(
+      padding: const EdgeInsets.all(4.0),
+      child: SvgPicture.asset(
+        ProfileAssets.avatarCatConst,
+        fit: BoxFit.contain,
       ),
     );
   }
