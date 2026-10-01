@@ -7,15 +7,15 @@
     "tiers": [
       {
         "tier": "bronze",
-        "target_value": 10,
+        "target_value": 5,
         "title": "ผู้เริ่มต้นจัดการ",
-        "description": "สร้างหรือทำรายการ To-Do ครบ 10 รายการ"
+        "description": "สร้างหรือทำรายการ To-Do ครบ 5 รายการ"
       },
       {
         "tier": "silver",
-        "target_value": 50,
+        "target_value": 20,
         "title": "นักจัดการมือโปร",
-        "description": "สร้างหรือทำรายการ To-Do ครบ 50 รายการ"
+        "description": "สร้างหรือทำรายการ To-Do ครบ 20 รายการ"
       },
       {
         "tier": "gold",

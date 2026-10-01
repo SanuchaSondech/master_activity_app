@@ -85,16 +85,65 @@ class CozyMedalBadge extends StatelessWidget {
             opacity: 0.45,
             child: SvgPicture.asset(
               MedalAssets.lockedConst,
-              width: size * 0.65,
-              height: size * 0.65,
+              width: size * 0.82,
+              height: size * 0.82,
+              fit: BoxFit.contain,
             ),
           ),
         ),
       );
     }
 
-    // ✨ กรณีเหรียญปลดล็อกแล้ว: เรนเดอร์สีโลหะมันเงาตามระดับด้วย ShaderMask
+    // ✨ กรณีเหรียญปลดล็อกแล้ว: เรนเดอร์แม่แบบเหรียญ SVG พร้อมรายละเอียดครบถ้วน
+    // พร้อมย้อมสีโลหะตามระดับ (Bronze/Silver/Gold/Diamond) โดยรักษารายละเอียดเส้นและสัญลักษณ์
     final style = MedalTierStyle.styles[tier!]!;
+
+    Widget medalWidget = SvgPicture.asset(
+      iconAsset,
+      width: size * 0.88,
+      height: size * 0.88,
+      fit: BoxFit.contain,
+    );
+
+    // ย้อมสีตาม Tier โดยใช้ ColorFilter ที่ไม่ทำลายเส้นขอบและรูปสัญลักษณ์
+    switch (tier!) {
+      case MedalTier.silver:
+        medalWidget = ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            0.33, 0.59, 0.11, 0, 35,
+            0.33, 0.59, 0.11, 0, 35,
+            0.33, 0.59, 0.11, 0, 42,
+            0,    0,    0,    1, 0,
+          ]),
+          child: medalWidget,
+        );
+        break;
+      case MedalTier.gold:
+        medalWidget = ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            1.15, 0,    0,    0, 20,
+            0,    1.08, 0,    0, 10,
+            0,    0,    0.45, 0, 0,
+            0,    0,    0,    1, 0,
+          ]),
+          child: medalWidget,
+        );
+        break;
+      case MedalTier.diamond:
+        medalWidget = ColorFiltered(
+          colorFilter: const ColorFilter.matrix(<double>[
+            0.4, 0.2, 0.2, 0, 10,
+            0.2, 0.7, 0.2, 0, 30,
+            0.2, 0.3, 1.3, 0, 60,
+            0,   0,   0,   1, 0,
+          ]),
+          child: medalWidget,
+        );
+        break;
+      case MedalTier.bronze:
+        // สีต้นฉบับของ SVG เป็นโทนทองแดง-ส้มอบอุ่น (Cozy Bronze) อยู่แล้ว
+        break;
+    }
 
     return Container(
       width: size,
@@ -117,20 +166,33 @@ class CozyMedalBadge extends StatelessWidget {
             )
           : null,
       child: Center(
-        child: ShaderMask(
-          blendMode: BlendMode.srcIn,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: style.gradientColors,
-            ).createShader(bounds);
-          },
-          child: SvgPicture.asset(
-            iconAsset,
-            width: size * 0.72,
-            height: size * 0.72,
-          ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            medalWidget,
+            // ประกายเงาสะท้อนโลหะเฉียงเบาๆ (Metallic Sheen)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ClipOval(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: const Alignment(-0.8, -1.0),
+                        end: const Alignment(0.8, 1.0),
+                        stops: const [0.0, 0.25, 0.45, 1.0],
+                        colors: [
+                          Colors.white.withValues(alpha: 0.30),
+                          Colors.white.withValues(alpha: 0.10),
+                          Colors.transparent,
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

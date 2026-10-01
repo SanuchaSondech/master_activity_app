@@ -31,15 +31,15 @@ class QuestDefinitionLoader {
         tiers: [
           QuestTierRequirement(
             tier: MedalTier.bronze,
-            targetValue: 10,
+            targetValue: 5,
             title: 'ผู้เริ่มต้นจัดการ',
-            description: 'สร้างหรือทำรายการ To-Do ครบ 10 รายการ',
+            description: 'สร้างหรือทำรายการ To-Do ครบ 5 รายการ',
           ),
           QuestTierRequirement(
             tier: MedalTier.silver,
-            targetValue: 50,
+            targetValue: 20,
             title: 'นักจัดการมือโปร',
-            description: 'สร้างหรือทำรายการ To-Do ครบ 50 รายการ',
+            description: 'สร้างหรือทำรายการ To-Do ครบ 20 รายการ',
           ),
           QuestTierRequirement(
             tier: MedalTier.gold,
