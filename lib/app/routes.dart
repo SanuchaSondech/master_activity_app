@@ -5,6 +5,7 @@ import '../features/auth/presentation/providers/auth_state_provider.dart';
 import '../features/auth/presentation/views/login_view.dart';
 import '../features/auth/presentation/views/reset_password_view.dart';
 import '../features/calendar/presentation/views/calendar_view.dart';
+import '../features/profile/presentation/views/profile_screen.dart';
 
 /// 🏰 นิยาม Page Transition สำหรับ go_router เมื่อ Auth สำเร็จ (Storybook Gateway Transition)
 /// ซูมผ่านประตู (Scale 0.94 -> 1.0) พร้อมปรับแสงสว่างนวลตาเข้าสู่ห้องปฏิทิน (600ms, easeOutCubic)
@@ -104,6 +105,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           state: state,
           child: const CalendarScreen(),
         ),
+      ),
+
+      // 👤 หน้าโปรไฟล์ผู้ใช้ฉบับเต็ม (Profile Screen)
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
 
       // หน้าแรก '/' ส่งต่อไปยัง /calendar

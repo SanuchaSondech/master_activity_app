@@ -19,11 +19,17 @@ import '../../../../core/widgets/motion/auto_pause_animation_mixin.dart';
 /// และประหยัดพลังงานด้วย AutoPauseAnimationMixin (พัก Ticker ทันทีเมื่อพับแอป)
 class RusticLogAppBar extends StatefulWidget implements PreferredSizeWidget {
   final VoidCallback? onProfileTap;
+  final VoidCallback? onBackTap;
+  final bool showBackButton;
+  final bool showProfileButton;
   final String title;
 
   const RusticLogAppBar({
     super.key,
     this.onProfileTap,
+    this.onBackTap,
+    this.showBackButton = false,
+    this.showProfileButton = true,
     this.title = 'Master Activity',
   });
 
@@ -51,8 +57,9 @@ class _RusticLogAppBarState extends State<RusticLogAppBar>
   late final AnimationController _ivyWiggleController;
   late final Animation<double> _ivyWiggleAnimation;
 
-  // 👤 แอนิเมชันกดปุ่มโปรไฟล์
+  // 👤 แอนิเมชันกดปุ่มโปรไฟล์และปุ่มย้อนกลับ
   bool _isProfilePressed = false;
+  bool _isBackPressed = false;
 
   // 💭 สถานะบอลลูนแมวง่วงเมื่อโดนแตะ
   bool _showCatHeart = false;
@@ -238,53 +245,107 @@ class _RusticLogAppBarState extends State<RusticLogAppBar>
                         ),
                       ),
 
-                      // 👤 3. ปุ่มโปรไฟล์ (Profile Button) วางตำแหน่งชิดขวา
-                      Positioned(
-                        right: 12,
-                        child: Tooltip(
-                          message: 'ข้อมูลผู้ใช้งาน',
-                          child: GestureDetector(
-                            key: const Key('rustic_profile_button'),
-                            onTapDown: (_) => setState(() => _isProfilePressed = true),
-                            onTapUp: (_) => setState(() => _isProfilePressed = false),
-                            onTapCancel: () => setState(() => _isProfilePressed = false),
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              widget.onProfileTap?.call();
-                            },
-                            child: AnimatedScale(
-                              scale: _isProfilePressed ? 0.90 : 1.0,
-                              duration: const Duration(milliseconds: 100),
-                              child: Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: colors.wallPaper,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: colors.woodDark,
-                                    width: 2.0,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
+                      // 🔙 ปุ่มย้อนกลับ (Back Button) วางตำแหน่งชิดซ้าย
+                      if (widget.showBackButton)
+                        Positioned(
+                          left: 12,
+                          child: Tooltip(
+                            message: 'ย้อนกลับ',
+                            child: GestureDetector(
+                              key: const Key('rustic_back_button'),
+                              onTapDown: (_) => setState(() => _isBackPressed = true),
+                              onTapUp: (_) => setState(() => _isBackPressed = false),
+                              onTapCancel: () => setState(() => _isBackPressed = false),
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                if (widget.onBackTap != null) {
+                                  widget.onBackTap!();
+                                } else {
+                                  Navigator.maybePop(context);
+                                }
+                              },
+                              child: AnimatedScale(
+                                scale: _isBackPressed ? 0.90 : 1.0,
+                                duration: const Duration(milliseconds: 100),
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: colors.wallPaper,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
                                       color: colors.woodDark,
-                                      offset: const Offset(0, 2.0),
-                                      blurRadius: 0,
+                                      width: 2.0,
                                     ),
-                                  ],
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.person_rounded,
-                                    color: colors.woodDark,
-                                    size: 18,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: colors.woodDark,
+                                        offset: const Offset(0, 2.0),
+                                        blurRadius: 0,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.arrow_back_rounded,
+                                      color: colors.woodDark,
+                                      size: 18,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
+
+                      // 👤 3. ปุ่มโปรไฟล์ (Profile Button) วางตำแหน่งชิดขวา
+                      if (widget.showProfileButton)
+                        Positioned(
+                          right: 12,
+                          child: Tooltip(
+                            message: 'ข้อมูลผู้ใช้งาน',
+                            child: GestureDetector(
+                              key: const Key('rustic_profile_button'),
+                              onTapDown: (_) => setState(() => _isProfilePressed = true),
+                              onTapUp: (_) => setState(() => _isProfilePressed = false),
+                              onTapCancel: () => setState(() => _isProfilePressed = false),
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                widget.onProfileTap?.call();
+                              },
+                              child: AnimatedScale(
+                                scale: _isProfilePressed ? 0.90 : 1.0,
+                                duration: const Duration(milliseconds: 100),
+                                child: Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    color: colors.wallPaper,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: colors.woodDark,
+                                      width: 2.0,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: colors.woodDark,
+                                        offset: const Offset(0, 2.0),
+                                        blurRadius: 0,
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.person_rounded,
+                                      color: colors.woodDark,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
