@@ -83,6 +83,11 @@ flutter:
     - assets/svg/stickers/
     - assets/svg/appbar/
     - assets/svg/shelf/
+    - assets/svg/medals/
+    - assets/svg/profile/
+    - assets/svg/themes/
+    - assets/svg/textures/
+    - assets/svg/icons/perks/
     - assets/themes/
     - assets/palettes/
 

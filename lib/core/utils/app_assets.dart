@@ -35,6 +35,21 @@ class AppAssets {
   /// 🪵 AppBar ขอนไม้และส่วนประกอบ (Rustic Log AppBar & Mascot)
   static const appBar = AppBarAssets();
 
+  /// 👤 โปรไฟล์และมาสคอต (Profile & Avatar)
+  static const profile = ProfileAssets();
+
+  /// 🏆 เหรียญรางวัลความสำเร็จ (Achievement Medals)
+  static const medal = MedalAssets();
+
+  /// 🐾 ไอคอนธีมตัวละคร (Theme Icons)
+  static const themeIcon = ThemeIconAssets();
+
+  /// 🪵 พื้นผิวไม้ธรรมชาติ (Wood Textures)
+  static const texture = TextureAssets();
+
+  /// 👑 ไอคอนสิทธิพิเศษพรีเมียม (Perks)
+  static const perk = PerkAssets();
+
   // ==========================================
   // 🔄 Const Aliases for const contexts (เช่น Enum constructors)
   // ==========================================
@@ -169,9 +184,30 @@ class IconAssets {
   static const String trashBinBodyConst = 'assets/svg/icons/trash_bin/trash_bin_body.svg';
   static const String trashBinLidConst = 'assets/svg/icons/trash_bin/trash_bin_lid.svg';
 
+  static const String lockPadlockConst = 'assets/svg/icons/icon_lock_padlock.svg';
+  static const String trophyConst = 'assets/svg/icons/icon_trophy.svg';
+  static const String paletteConst = 'assets/svg/icons/icon_palette.svg';
+  static const String crownConst = 'assets/svg/icons/icon_crown.svg';
+  static const String shieldConst = 'assets/svg/icons/icon_shield.svg';
+  static const String keyConst = 'assets/svg/icons/icon_key.svg';
+  static const String logoutConst = 'assets/svg/icons/icon_logout.svg';
+  static const String arrowRightConst = 'assets/svg/icons/icon_arrow_right.svg';
+  static const String chevronDownConst = 'assets/svg/icons/icon_chevron_down.svg';
+  static const String bobaTeaConst = 'assets/svg/icons/icon_boba_tea.svg';
+
   String get catLogo => catLogoConst;
   String get trashBinBody => trashBinBodyConst;
   String get trashBinLid => trashBinLidConst;
+  String get lockPadlock => lockPadlockConst;
+  String get trophy => trophyConst;
+  String get palette => paletteConst;
+  String get crown => crownConst;
+  String get shield => shieldConst;
+  String get key => keyConst;
+  String get logout => logoutConst;
+  String get arrowRight => arrowRightConst;
+  String get chevronDown => chevronDownConst;
+  String get bobaTea => bobaTeaConst;
 }
 
 /// 🪵 กลุ่ม AppBar ขอนไม้และมาสคอต
@@ -186,3 +222,73 @@ class AppBarAssets {
   String get ivyBranch => ivyBranchConst;
   String get woodGrain => woodGrainConst;
 }
+
+/// 👤 กลุ่มโปรไฟล์และมาสคอต
+class ProfileAssets {
+  const ProfileAssets();
+
+  static const String avatarCatConst = 'assets/svg/profile/avatar_cat.svg';
+  static const String avatarDefaultConst = 'assets/svg/profile/avatar_default.svg';
+  static const String cakeConst = 'assets/svg/profile/icon_cake.svg';
+
+  String get avatarCat => avatarCatConst;
+  String get avatarDefault => avatarDefaultConst;
+  String get cake => cakeConst;
+}
+
+/// 🏆 กลุ่มเหรียญรางวัลความสำเร็จ
+class MedalAssets {
+  const MedalAssets();
+
+  static const String todoConst = 'assets/svg/medals/medal_todo.svg';
+  static const String focusConst = 'assets/svg/medals/medal_focus.svg';
+  static const String streakConst = 'assets/svg/medals/medal_streak.svg';
+  static const String lockedConst = 'assets/svg/medals/badge_locked.svg';
+
+  String get todo => todoConst;
+  String get focus => focusConst;
+  String get streak => streakConst;
+  String get locked => lockedConst;
+}
+
+/// 🐾 กลุ่มไอคอนธีมตัวละคร
+class ThemeIconAssets {
+  const ThemeIconAssets();
+
+  static const String catConst = 'assets/svg/themes/theme_cat.svg';
+  static const String hamsterConst = 'assets/svg/themes/theme_hamster.svg';
+  static const String dogConst = 'assets/svg/themes/theme_dog.svg';
+  static const String rabbitConst = 'assets/svg/themes/theme_rabbit.svg';
+
+  String get cat => catConst;
+  String get hamster => hamsterConst;
+  String get dog => dogConst;
+  String get rabbit => rabbitConst;
+}
+
+/// 🪵 กลุ่มพื้นผิวลายไม้
+class TextureAssets {
+  const TextureAssets();
+
+  static const String woodGrainConst = 'assets/svg/textures/wood_grain.svg';
+  static const String woodCabinetBackConst = 'assets/svg/textures/wood_cabinet_back.svg';
+  static const String woodDrawerBackConst = 'assets/svg/textures/wood_drawer_back.svg';
+
+  String get woodGrain => woodGrainConst;
+  String get woodCabinetBack => woodCabinetBackConst;
+  String get woodDrawerBack => woodDrawerBackConst;
+}
+
+/// 👑 กลุ่มไอคอนสิทธิพิเศษพรีเมียม
+class PerkAssets {
+  const PerkAssets();
+
+  static const String homeDecorConst = 'assets/svg/icons/perks/icon_home_decor.svg';
+  static const String calendarConst = 'assets/svg/icons/perks/icon_calendar.svg';
+  static const String heartConst = 'assets/svg/icons/perks/icon_heart.svg';
+
+  String get homeDecor => homeDecorConst;
+  String get calendar => calendarConst;
+  String get heart => heartConst;
+}
+

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Top Soft Ribbon Ring Loop (No sharp points) -->
+  <path d="M32 18 C32 10, 48 10, 48 18 C48 24, 32 24, 32 18 Z" fill="#E76F51" stroke="#3A1C0B" stroke-width="2.5"/>
+  <!-- Cozy Outer Circle Rim -->
+  <circle cx="40" cy="48" r="27" fill="#F4A261" stroke="#3A1C0B" stroke-width="3.5"/>
+  <circle cx="40" cy="48" r="22" fill="#FDE2A7" stroke="#3A1C0B" stroke-width="1.5"/>
+  <!-- Inner Cozy Cream Plate -->
+  <circle cx="40" cy="48" r="17" fill="#FFFDF7" stroke="#3A1C0B" stroke-width="2"/>
+  <!-- Emblem: Soft Curved Flame (Zero sharp points) -->
+  <path d="M40 37 C43 41 45 44 45 47 C45 50.5 42.8 53.5 40 53.5 C37.2 53.5 35 50.5 35 47 C35 44 37 41 40 37 Z" fill="#E76F51" stroke="#3A1C0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 45 C41.5 46.5 42.5 48 42.5 49.5 C42.5 51 41.3 52 40 52 C38.7 52 37.5 51 37.5 49.5 C37.5 48 38.5 46.5 40 45 Z" fill="#FDE2A7"/>
+</svg>

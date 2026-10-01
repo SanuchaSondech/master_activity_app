@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Top Soft Ribbon Ring Loop (No sharp points) -->
+  <path d="M32 18 C32 10, 48 10, 48 18 C48 24, 32 24, 32 18 Z" fill="#E76F51" stroke="#3A1C0B" stroke-width="2.5"/>
+  <!-- Cozy Outer Circle Rim -->
+  <circle cx="40" cy="48" r="27" fill="#F4A261" stroke="#3A1C0B" stroke-width="3.5"/>
+  <circle cx="40" cy="48" r="22" fill="#FDE2A7" stroke="#3A1C0B" stroke-width="1.5"/>
+  <!-- Inner Cozy Cream Plate -->
+  <circle cx="40" cy="48" r="17" fill="#FFFDF7" stroke="#3A1C0B" stroke-width="2"/>
+  <!-- Emblem: Rounded Checklist Card -->
+  <rect x="31" y="40" width="18" height="16" rx="3.5" fill="#FFFDF7" stroke="#3A1C0B" stroke-width="2"/>
+  <path d="M35 47 L38.5 50.5 L45 43.5" fill="none" stroke="#3A1C0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

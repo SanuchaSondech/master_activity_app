@@ -24,7 +24,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -79,6 +79,15 @@ class AppDatabase {
         'CREATE INDEX IF NOT EXISTS idx_sqlite_user_subs_active ON user_subscriptions(user_id, status);',
       );
     }
+
+    if (oldVersion < 3) {
+      // Version 3 Migration: ขยายตาราง profiles สำหรับระบบโปรไฟล์และเกมมิฟิเคชัน (วันเกิด, ฉายา, เลเวล, EXP, เหรียญรางวัล)
+      await db.execute('ALTER TABLE profiles ADD COLUMN birthday TEXT;');
+      await db.execute("ALTER TABLE profiles ADD COLUMN equipped_title TEXT NOT NULL DEFAULT 'ยอดนักจัดการเวลา';");
+      await db.execute('ALTER TABLE profiles ADD COLUMN current_level INTEGER NOT NULL DEFAULT 1;');
+      await db.execute('ALTER TABLE profiles ADD COLUMN current_exp INTEGER NOT NULL DEFAULT 0;');
+      await db.execute("ALTER TABLE profiles ADD COLUMN unlocked_achievements TEXT NOT NULL DEFAULT '[]';");
+    }
   }
 
   /// สร้างตารางทั้งหมดตามสเปก `sqlite_local_schema.sql`
@@ -105,6 +114,11 @@ class AppDatabase {
         display_name TEXT,
         avatar_url TEXT,
         timezone TEXT NOT NULL DEFAULT 'Asia/Bangkok',
+        birthday TEXT,
+        equipped_title TEXT NOT NULL DEFAULT 'ยอดนักจัดการเวลา',
+        current_level INTEGER NOT NULL DEFAULT 1,
+        current_exp INTEGER NOT NULL DEFAULT 0,
+        unlocked_achievements TEXT NOT NULL DEFAULT '[]',
         created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
         updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
       );
