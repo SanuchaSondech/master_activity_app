@@ -1,9 +1,9 @@
 {
   "key": "matcha-cafe",
   "name": "🌿 Matcha Cafe",
-  "isUnlocked": true,
-  "unlockType": "free",
-  "previewColors": ["#F6F8F5", "#EDF2EB", "#4E7356", "#81B29A", "#334136"],
+  "isUnlocked": false,
+  "unlockType": "locked",
+  "previewColors": ["#F0FDF4", "#BBF7D0", "#4ADE80", "#2E7D32", "#1E3A2F"],
   "light": {
     "background": "#F6F8F5",
     "surface": "#EDF2EB",

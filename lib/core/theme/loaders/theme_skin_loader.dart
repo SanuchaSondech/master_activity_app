@@ -4,31 +4,26 @@ import '../models/theme_skin_model.dart';
 
 /// 📂 ตัวโหลดข้อมูล Theme Skin (Mascot & Textures) จาก JSON ใน assets/themes/
 class ThemeSkinLoader {
-  /// สแกน AssetManifest แล้วโหลดทุก .json ใน assets/themes/
+  /// ⚠️ รายการสกิน 3 ตัวละครตามโปรโตไทป์ (Cat, Hamster, Dog)
+  /// ปัจจุบันแอปสร้างเสร็จ 3 หน้า จึงเปิดใช้งานธีมแมว ('cat') เป็นหลัก
+  /// ส่วนแฮมสเตอร์และหมาเป็นสกินพรีวิวที่ติดสถานะล็อกตามโปรโตไทป์
+  static const List<String> themeAssetPaths = [
+    'assets/themes/cat.json',
+    'assets/themes/hamster.json',
+    'assets/themes/dog.json',
+  ];
+
+  /// โหลดธีมสกินทั้งหมดในระบบ (เรียงลำดับ Cat -> Hamster -> Dog)
   static Future<List<ThemeSkinModel>> loadAll() async {
     final skins = <ThemeSkinModel>[];
 
-    try {
-      final manifestRaw = await rootBundle.loadString('AssetManifest.json');
-      final manifestMap = json.decode(manifestRaw) as Map<String, dynamic>;
-      final skinPaths = manifestMap.keys
-          .where((k) => k.startsWith('assets/themes/') && k.endsWith('.json'))
-          .toList();
-
-      for (final path in skinPaths) {
-        try {
-          final skin = await loadFromAsset(path);
-          skins.add(skin);
-        } catch (_) {
-          // ข้ามไฟล์ที่เสีย
-        }
-      }
-    } catch (_) {
-      // หากยังไม่ได้ build manifest ให้ลองโหลดค่าเริ่มต้นโดยตรง
+    for (final path in themeAssetPaths) {
       try {
-        final cat = await loadFromAsset('assets/themes/cat.json');
-        skins.add(cat);
-      } catch (_) {}
+        final skin = await loadFromAsset(path);
+        skins.add(skin);
+      } catch (_) {
+        // หากโหลด asset ไม่ได้ (เช่น ใน isolated test) ให้ข้ามไป
+      }
     }
 
     if (skins.isEmpty) {

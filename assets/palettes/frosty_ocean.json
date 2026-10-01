@@ -1,9 +1,9 @@
 {
   "key": "frosty-ocean",
   "name": "🌊 Frosty Ocean",
-  "isUnlocked": true,
-  "unlockType": "free",
-  "previewColors": ["#F4F8FC", "#EBF3FA", "#2563EB", "#38BDF8", "#334155"],
+  "isUnlocked": false,
+  "unlockType": "locked",
+  "previewColors": ["#F0F8FF", "#93C5FD", "#3B82F6", "#1D4ED8", "#1E293B"],
   "light": {
     "background": "#F4F8FC",
     "surface": "#EBF3FA",

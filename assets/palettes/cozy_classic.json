@@ -3,7 +3,7 @@
   "name": "🌅 Cozy Classic",
   "isUnlocked": true,
   "unlockType": "free",
-  "previewColors": ["#FFFDF7", "#FAF6EE", "#E07A5F", "#81B29A", "#4A3E37"],
+  "previewColors": ["#FFFDF7", "#F4A261", "#E07A5F", "#81B29A", "#4A3E37"],
   "light": {
     "background": "#FFFDF7",
     "surface": "#FAF6EE",

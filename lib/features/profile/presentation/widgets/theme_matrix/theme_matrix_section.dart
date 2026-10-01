@@ -180,16 +180,16 @@ class ThemeMatrixSection extends ConsumerWidget {
                 final isSelected = palette.key == selectedPaletteKey;
                 final isLocked = !palette.isUnlocked;
 
-                // 6 สีเด่นจากโทน
-                final tokens = palette.light;
-                final sixColors = [
-                  tokens.background,
-                  tokens.surface,
-                  tokens.primary,
-                  tokens.secondary,
-                  tokens.accent,
-                  tokens.woodDark,
-                ];
+                // แถบสีพรีวิวจากโมเดล (ตรงตามโปรโตไทป์ 1:1)
+                final swatchColors = palette.previewColors.isNotEmpty
+                    ? palette.previewColors
+                    : [
+                        palette.light.background,
+                        palette.light.primary,
+                        palette.light.secondary,
+                        palette.light.accent,
+                        palette.light.woodDark,
+                      ];
 
                 return Expanded(
                   child: Padding(
@@ -232,9 +232,9 @@ class ThemeMatrixSection extends ConsumerWidget {
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              // 6 แถบสีแนวตั้ง
+                              // แถบสีแนวตั้ง
                               Row(
-                                children: sixColors.map((color) {
+                                children: swatchColors.map((color) {
                                   return Expanded(
                                     child: Container(color: color),
                                   );
