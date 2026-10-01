@@ -9,6 +9,7 @@ import '../../../../core/utils/calendar_matrix_helper.dart';
 import '../../../../core/widgets/calendar_details/calendar_details.dart';
 import '../../../../core/widgets/common/cozy_loading_shimmer.dart';
 import '../providers/calendar_providers.dart';
+import '../../../profile/presentation/providers/achievement_providers.dart';
 import 'create_todo_modal.dart';
 import 'event_detail_card_modal.dart';
 
@@ -106,18 +107,23 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         .updateEvent(event.copyWith(isCompleted: !event.isCompleted));
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(achievementProgressMapProvider);
+    ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
     await ref.read(calendarRepositoryProvider).updateEvent(updated);
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(achievementProgressMapProvider);
   }
 
   Future<void> _deleteEvent(CalendarEvent event) async {
     await ref.read(calendarRepositoryProvider).deleteEvent(event);
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(achievementProgressMapProvider);
+    ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
     if (mounted) {
       final colors = context.colors;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -153,6 +159,8 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         ref.read(eventStoreRevisionProvider.notifier).state++;
         ref.invalidate(calendarEventsProvider(widget.selectedDate));
         ref.invalidate(calendarEventsProvider(newEvent.date));
+        ref.invalidate(achievementProgressMapProvider);
+        ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

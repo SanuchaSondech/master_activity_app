@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../calendar/presentation/widgets/rustic_log_appbar.dart';
 import '../../domain/entities/user_profile.dart';
+import '../providers/achievement_providers.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/cabinet/achievement_drawer_sheet.dart';
 import '../widgets/cabinet/trophy_cabinet_showcase.dart';
@@ -14,11 +15,26 @@ import '../widgets/theme_matrix/theme_matrix_section.dart';
 
 /// 🌲 หน้าจอโปรไฟล์ผู้ใช้ฉบับเต็ม (Profile Screen)
 /// ออกแบบตาม Rustic Storybook Design System ผสานกลิ่นอายงานไม้และสัตว์เลี้ยง
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // สั่งให้ระบบตรวจวัดและปลดล็อกเควสต์ทุกหมวดหมู่เมื่อเปิดหน้า Profile
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(achievementTriggerServiceProvider).triggerAllEvaluation();
+      ref.invalidate(achievementProgressMapProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.colors;
     final profileAsync = ref.watch(userProfileProvider);
 

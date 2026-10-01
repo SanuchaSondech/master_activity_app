@@ -52,7 +52,7 @@ class UserProfileDto {
       avatarUrl: map['avatar_url'] as String?,
       timezone: (map['timezone'] as String?) ?? 'Asia/Bangkok',
       birthday: map['birthday'] as String?,
-      equippedTitle: (map['equipped_title'] as String?) ?? 'ยอดนักจัดการเวลา',
+      equippedTitle: (map['equipped_title'] as String?) ?? 'ผู้เริ่มต้น',
       currentLevel: (map['current_level'] as num?)?.toInt() ?? 1,
       currentExp: (map['current_exp'] as num?)?.toInt() ?? 0,
       unlockedAchievements: parsedAchievements,
@@ -85,6 +85,7 @@ class UserProfileDto {
       'display_name': displayName,
       'avatar_url': avatarUrl,
       'timezone': timezone,
+      'equipped_title': equippedTitle,
       'updated_at': updatedAt,
     };
     if (birthday != null && birthday!.isNotEmpty) {
