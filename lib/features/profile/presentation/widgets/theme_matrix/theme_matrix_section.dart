@@ -38,6 +38,7 @@ class ThemeMatrixSection extends ConsumerWidget {
     final palettesAsync = ref.watch(allColorPalettesProvider);
     final selectedSkinKey = ref.watch(selectedSkinKeyProvider);
     final selectedPaletteKey = ref.watch(selectedPaletteKeyProvider);
+    final activeTheme = context.palette;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,8 +52,8 @@ class ThemeMatrixSection extends ConsumerWidget {
                 IconAssets.paletteConst,
                 width: 20,
                 height: 20,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFF2B1D16),
+                colorFilter: ColorFilter.mode(
+                  activeTheme.woodDark,
                   BlendMode.srcIn,
                 ),
               ),
@@ -62,7 +63,7 @@ class ThemeMatrixSection extends ConsumerWidget {
                 style: GoogleFonts.prompt(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2B1D16),
+                  color: activeTheme.woodDark,
                 ),
               ),
             ],
@@ -99,25 +100,25 @@ class ThemeMatrixSection extends ConsumerWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFFCE8D5)
-                              : const Color(0xFFFFFDF9),
+                              ? activeTheme.postitPink
+                              : activeTheme.surface,
                           borderRadius: BorderRadius.circular(20),
                           border: isLocked
                               ? DashedBorder(
-                                  color: const Color(0xFF452E1E),
+                                  color: activeTheme.woodDark,
                                   width: 2.0,
                                   dashLength: 4.0,
                                   dashGap: 3.0,
                                 )
                               : Border.all(
                                   color: isSelected
-                                      ? const Color(0xFFD96B43)
-                                      : const Color(0xFF452E1E),
+                                      ? activeTheme.primary
+                                      : activeTheme.woodDark,
                                   width: 2.0,
                                 ),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0xFF452E1E),
+                              color: activeTheme.woodDark,
                               offset: Offset(0, 2.5),
                               blurRadius: 0,
                             ),
@@ -140,8 +141,8 @@ class ThemeMatrixSection extends ConsumerWidget {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
                                   color: isSelected
-                                      ? const Color(0xFFD96B43)
-                                      : const Color(0xFF3E2919),
+                                      ? activeTheme.primary
+                                      : activeTheme.woodDark,
                                 ),
                               ),
                             ),
@@ -151,8 +152,8 @@ class ThemeMatrixSection extends ConsumerWidget {
                                 IconAssets.lockPadlockConst,
                                 width: 11,
                                 height: 11,
-                                colorFilter: const ColorFilter.mode(
-                                  Color(0xFFC85A3F),
+                                colorFilter: ColorFilter.mode(
+                                  activeTheme.primaryDark,
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -215,13 +216,13 @@ class ThemeMatrixSection extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFFD96B43)
-                                : const Color(0xFF452E1E),
+                                ? activeTheme.primary
+                                : activeTheme.woodDark,
                             width: 2.0,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF452E1E),
+                              color: activeTheme.woodDark,
                               offset: Offset(0, isSelected ? 0.5 : 2.5),
                               blurRadius: 0,
                             ),
@@ -247,7 +248,7 @@ class ThemeMatrixSection extends ConsumerWidget {
                                   width: 14,
                                   height: 14,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF452E1E),
+                                    color: activeTheme.woodDark,
                                     shape: BoxShape.circle,
                                     border: Border.all(color: Colors.white, width: 1.5),
                                   ),
@@ -264,9 +265,9 @@ class ThemeMatrixSection extends ConsumerWidget {
                                   width: 18,
                                   height: 18,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFC85A3F),
+                                    color: activeTheme.primaryDark,
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: const Color(0xFFFFF5EE), width: 1.5),
+                                    border: Border.all(color: activeTheme.wallPaper, width: 1.5),
                                     boxShadow: const [
                                       BoxShadow(
                                         color: Color(0x66000000),
