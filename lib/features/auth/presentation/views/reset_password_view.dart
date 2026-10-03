@@ -283,7 +283,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                       style: GoogleFonts.prompt(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w500,
-                                        color: const Color(0xFF8C7767),
+                                        color: palette.woodMuted,
                                       ),
                                     ),
 
@@ -316,14 +316,14 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         hintStyle: GoogleFonts.prompt(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w400,
-                                          color: const Color(0xFFB5A89B),
+                                          color: palette.textHint,
                                         ),
-                                        prefixIcon: const Padding(
+                                        prefixIcon: Padding(
                                           padding: EdgeInsets.only(left: 10, right: 8),
                                           child: FaIcon(
                                             FontAwesomeIcons.lock,
                                             size: 13.5,
-                                            color: Color(0xFF9C8573),
+                                            color: palette.woodMuted,
                                           ),
                                         ),
                                         prefixIconConstraints:
@@ -334,7 +334,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                 ? FontAwesomeIcons.eye
                                                 : FontAwesomeIcons.eyeSlash,
                                             size: 14,
-                                            color: const Color(0xFF9C8573),
+                                            color: palette.woodMuted,
                                           ),
                                           onPressed: () => setState(
                                             () => _isPasswordHidden = !_isPasswordHidden,
@@ -346,9 +346,9 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         focusedBorder:
                                             _fieldBorder(colors.primary, 2.2),
                                         errorBorder:
-                                            _fieldBorder(const Color(0xFFE63946), 2.0),
+                                            _fieldBorder(palette.error, 2.0),
                                         focusedErrorBorder:
-                                            _fieldBorder(const Color(0xFFE63946), 2.2),
+                                            _fieldBorder(palette.error, 2.2),
                                       ),
                                       validator: (val) {
                                         if (val == null || val.trim().isEmpty) {
@@ -389,14 +389,14 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         hintStyle: GoogleFonts.prompt(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w400,
-                                          color: const Color(0xFFB5A89B),
+                                          color: palette.textHint,
                                         ),
-                                        prefixIcon: const Padding(
+                                        prefixIcon: Padding(
                                           padding: EdgeInsets.only(left: 10, right: 8),
                                           child: FaIcon(
                                             FontAwesomeIcons.lock,
                                             size: 13.5,
-                                            color: Color(0xFF9C8573),
+                                            color: palette.woodMuted,
                                           ),
                                         ),
                                         prefixIconConstraints:
@@ -407,7 +407,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                                 ? FontAwesomeIcons.eye
                                                 : FontAwesomeIcons.eyeSlash,
                                             size: 14,
-                                            color: const Color(0xFF9C8573),
+                                            color: palette.woodMuted,
                                           ),
                                           onPressed: () => setState(
                                             () => _isConfirmPasswordHidden =
@@ -420,9 +420,9 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         focusedBorder:
                                             _fieldBorder(colors.primary, 2.2),
                                         errorBorder:
-                                            _fieldBorder(const Color(0xFFE63946), 2.0),
+                                            _fieldBorder(palette.error, 2.0),
                                         focusedErrorBorder:
-                                            _fieldBorder(const Color(0xFFE63946), 2.2),
+                                            _fieldBorder(palette.error, 2.2),
                                       ),
                                       validator: (val) {
                                         if (val == null || val.trim().isEmpty) {
@@ -553,7 +553,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                         style: GoogleFonts.prompt(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF9C8573),
+                                          color: palette.woodMuted,
                                           decoration: TextDecoration.underline,
                                         ),
                                       ),

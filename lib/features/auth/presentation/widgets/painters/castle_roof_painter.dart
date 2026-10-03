@@ -11,6 +11,8 @@ class CastleRoofPainter extends CustomPainter {
   final Color woodFrame;
   final Color brassGold;
   final Color butterToast;
+  final Color chimneyCap;
+  final Color chimneyBrick;
 
   const CastleRoofPainter({
     required this.roofColor,
@@ -20,6 +22,8 @@ class CastleRoofPainter extends CustomPainter {
     required this.woodFrame,
     required this.brassGold,
     required this.butterToast,
+    required this.chimneyCap,
+    required this.chimneyBrick,
   });
 
   @override
@@ -39,11 +43,11 @@ class CastleRoofPainter extends CustomPainter {
       const Rect.fromLTWH(233, 20, 36, 8),
       const Radius.circular(2),
     );
-    canvas.drawRRect(capRect, Paint()..color = const Color(0xFF7D6B5A));
+    canvas.drawRRect(capRect, Paint()..color = chimneyCap);
     canvas.drawRRect(capRect, borderPaint);
 
     final chimneyRect = const Rect.fromLTWH(236, 28, 30, 70);
-    canvas.drawRect(chimneyRect, Paint()..color = const Color(0xFFB8775B));
+    canvas.drawRect(chimneyRect, Paint()..color = chimneyBrick);
     canvas.drawRect(chimneyRect, borderPaint);
 
     // Chimney Mortar Lines

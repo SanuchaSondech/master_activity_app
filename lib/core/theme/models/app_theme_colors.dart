@@ -82,4 +82,20 @@ abstract class AppThemeColors {
   Color get catNoseSage;
   Color get catEyeSage;
   Color get catBlushSage;
+
+  // 🏡 Attic Window & Chimney Tokens
+  Color get windowFrameIvory;
+  Color get windowGlowInner;
+  Color get windowGlowOuter;
+  Color get catPawBeans;
+  Color get chimneyBrick;
+  Color get chimneyCap;
+
+  // 🌲 Cottage Timber, Ivy & Door Tokens
+  Color get timberLight;
+  Color get timberDark;
+  Color get ivyStem;
+  Color get ivyLeaf;
+  Color get doorPlanks;
+  Color get inputFocusFill;
 }

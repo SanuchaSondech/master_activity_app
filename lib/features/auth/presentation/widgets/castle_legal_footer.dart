@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 
 /// 📜 Lego Component: Castle Legal Footer
 /// Renders terms of service and privacy policy with clickable interactive links.
@@ -25,7 +26,7 @@ class CastleLegalFooter extends StatelessWidget {
           style: GoogleFonts.prompt(
             fontSize: 11,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF8C7767),
+            color: context.palette.woodMuted,
             height: 1.5,
           ),
           children: [

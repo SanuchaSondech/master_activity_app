@@ -99,6 +99,8 @@ class CastleRoofSection extends StatelessWidget {
                 woodFrame: palette.woodFrame,
                 brassGold: palette.brassGold,
                 butterToast: palette.butterToast,
+                chimneyCap: palette.chimneyCap,
+                chimneyBrick: palette.chimneyBrick,
               ),
             ),
 

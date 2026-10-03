@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 
 /// 🌲 Timber Post Plank Painter (Repeating alternating wood blocks)
 class TimberPlankPainter extends CustomPainter {
-  const TimberPlankPainter();
+  final Color timberLight;
+  final Color timberDark;
+  final Color woodDark;
 
-  static final Paint _paintLight = Paint()..color = const Color(0xFFA8794E);
-  static final Paint _paintDark = Paint()..color = const Color(0xFF8E633D);
-  static final Paint _linePaint = Paint()
-    ..color = const Color(0x664A3E37)
-    ..strokeWidth = 1.2;
+  const TimberPlankPainter({
+    required this.timberLight,
+    required this.timberDark,
+    required this.woodDark,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -17,62 +19,82 @@ class TimberPlankPainter extends CustomPainter {
     const double blockHeight = 18.0;
     final int count = (size.height / blockHeight).ceil() + 1;
 
+    final paintLight = Paint()..color = timberLight;
+    final paintDark = Paint()..color = timberDark;
+    final linePaint = Paint()
+      ..color = woodDark.withValues(alpha: 0.4)
+      ..strokeWidth = 1.2;
+
     for (int i = 0; i < count; i++) {
       final y = i * blockHeight;
-      final paint = (i % 2 == 0) ? _paintLight : _paintDark;
+      final paint = (i % 2 == 0) ? paintLight : paintDark;
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, blockHeight), paint);
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), _linePaint);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), linePaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant TimberPlankPainter old) =>
+      old.timberLight != timberLight ||
+      old.timberDark != timberDark ||
+      old.woodDark != woodDark;
 }
 
 /// 🌿 SVG Ivy Vines Climbing Painter
 class IvyVinesPainter extends CustomPainter {
-  const IvyVinesPainter();
+  final Color ivyStem;
+  final Color ivyLeaf;
+  final Color woodDark;
 
-  static final Paint _stemPaint = Paint()
-    ..color = const Color(0xFF708A58)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.5;
-
-  static final Paint _leafFillPaint = Paint()..color = const Color(0xFF88A86C);
-  static final Paint _leafBorderPaint = Paint()
-    ..color = const Color(0xFF4A3E37)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 0.8;
+  const IvyVinesPainter({
+    required this.ivyStem,
+    required this.ivyLeaf,
+    required this.woodDark,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
+    final stemPaint = Paint()
+      ..color = ivyStem
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    final leafFillPaint = Paint()..color = ivyLeaf;
+    final leafBorderPaint = Paint()
+      ..color = woodDark
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.8;
+
     final stemPath = Path()
       ..moveTo(5, 0)
       ..quadraticBezierTo(8, 20, 4, 45)
       ..quadraticBezierTo(0, 70, 7, 90);
-    canvas.drawPath(stemPath, _stemPaint);
+    canvas.drawPath(stemPath, stemPaint);
 
     // 4 Rotated Botanical Leaves
-    _drawLeaf(canvas, const Offset(7, 15), 25 * math.pi / 180);
-    _drawLeaf(canvas, const Offset(4, 32), -30 * math.pi / 180);
-    _drawLeaf(canvas, const Offset(8, 52), 20 * math.pi / 180);
-    _drawLeaf(canvas, const Offset(4, 74), -25 * math.pi / 180);
+    _drawLeaf(canvas, const Offset(7, 15), 25 * math.pi / 180, leafFillPaint, leafBorderPaint);
+    _drawLeaf(canvas, const Offset(4, 32), -30 * math.pi / 180, leafFillPaint, leafBorderPaint);
+    _drawLeaf(canvas, const Offset(8, 52), 20 * math.pi / 180, leafFillPaint, leafBorderPaint);
+    _drawLeaf(canvas, const Offset(4, 74), -25 * math.pi / 180, leafFillPaint, leafBorderPaint);
   }
 
-  void _drawLeaf(Canvas canvas, Offset center, double angle) {
+  void _drawLeaf(Canvas canvas, Offset center, double angle, Paint leafFillPaint, Paint leafBorderPaint) {
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(angle);
 
     final leafRect = Rect.fromCenter(center: Offset.zero, width: 7, height: 4);
-    canvas.drawOval(leafRect, _leafFillPaint);
-    canvas.drawOval(leafRect, _leafBorderPaint);
+    canvas.drawOval(leafRect, leafFillPaint);
+    canvas.drawOval(leafRect, leafBorderPaint);
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant IvyVinesPainter old) =>
+      old.ivyStem != ivyStem ||
+      old.ivyLeaf != ivyLeaf ||
+      old.woodDark != woodDark;
 }
 
 /// 🏮 Hanging Brass Lantern Painter (Swaying on Right Post)
@@ -159,21 +181,24 @@ class HangingLanternPainter extends CustomPainter {
 
 /// 🚪 Subtle Vertical Door Plank Lines
 class DoorPlanksPainter extends CustomPainter {
-  const DoorPlanksPainter();
+  final Color doorPlanks;
 
-  static final Paint _plankPaint = Paint()
-    ..color = const Color(0x244A3E37)
-    ..strokeWidth = 1.5;
+  const DoorPlanksPainter({required this.doorPlanks});
 
   @override
   void paint(Canvas canvas, Size size) {
+    final plankPaint = Paint()
+      ..color = doorPlanks.withValues(alpha: 0.14)
+      ..strokeWidth = 1.5;
+
     for (double x = 32.0; x < size.width; x += 32.0) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), _plankPaint);
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), plankPaint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant DoorPlanksPainter old) =>
+      old.doorPlanks != doorPlanks;
 }
 
 /// 🌐 4-Color Google Vector Logo
@@ -241,7 +266,9 @@ class GoogleLogoPainter extends CustomPainter {
 
 /// ⛓️ Decorative Forged Iron Hinge Strap
 class IronHingeStrap extends StatelessWidget {
-  const IronHingeStrap({super.key});
+  final Color? color;
+
+  const IronHingeStrap({super.key, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +276,7 @@ class IronHingeStrap extends StatelessWidget {
       width: 20,
       height: 6,
       decoration: BoxDecoration(
-        color: const Color(0xFF4A3E37),
+        color: color ?? const Color(0xFF4A3E37),
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -258,7 +285,10 @@ class IronHingeStrap extends StatelessWidget {
 
 /// 🔩 Decorative Brass Plate Rivet
 class PlateRivet extends StatelessWidget {
-  const PlateRivet({super.key});
+  final Color? rivetColor;
+  final Color? borderColor;
+
+  const PlateRivet({super.key, this.rivetColor, this.borderColor});
 
   @override
   Widget build(BuildContext context) {
@@ -266,9 +296,9 @@ class PlateRivet extends StatelessWidget {
       width: 4,
       height: 4,
       decoration: BoxDecoration(
-        color: const Color(0xFFF4A261),
+        color: rivetColor ?? const Color(0xFFF4A261),
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF4A3E37), width: 1),
+        border: Border.all(color: borderColor ?? const Color(0xFF4A3E37), width: 1),
       ),
     );
   }

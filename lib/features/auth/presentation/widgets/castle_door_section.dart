@@ -97,9 +97,9 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                   alignment: Alignment.center,
                   children: [
                     // Vertical Wood Planks Seams
-                    const Positioned.fill(
+                    Positioned.fill(
                       child: CustomPaint(
-                        painter: DoorPlanksPainter(),
+                        painter: DoorPlanksPainter(doorPlanks: palette.doorPlanks),
                       ),
                     ),
 
@@ -111,10 +111,10 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                     ),
 
                     // 4 Medieval Forged Iron Strap Hinges
-                    const Positioned(top: 16, left: 4, child: IronHingeStrap()),
-                    const Positioned(bottom: 12, left: 4, child: IronHingeStrap()),
-                    const Positioned(top: 16, right: 4, child: IronHingeStrap()),
-                    const Positioned(bottom: 12, right: 4, child: IronHingeStrap()),
+                    Positioned(top: 16, left: 4, child: IronHingeStrap(color: palette.woodDark)),
+                    Positioned(bottom: 12, left: 4, child: IronHingeStrap(color: palette.woodDark)),
+                    Positioned(top: 16, right: 4, child: IronHingeStrap(color: palette.woodDark)),
+                    Positioned(bottom: 12, right: 4, child: IronHingeStrap(color: palette.woodDark)),
 
                     // 🏷️ Inlaid Brass Push-Plate
                     Container(
@@ -141,10 +141,38 @@ class _CastleDoorSectionState extends State<CastleDoorSection> {
                         alignment: Alignment.center,
                         children: [
                           // 4 Corner Brass Rivets
-                          const Positioned(top: -3.5, left: -14, child: PlateRivet()),
-                          const Positioned(top: -3.5, right: -14, child: PlateRivet()),
-                          const Positioned(bottom: -3.5, left: -14, child: PlateRivet()),
-                          const Positioned(bottom: -3.5, right: -14, child: PlateRivet()),
+                          Positioned(
+                            top: -3.5,
+                            left: -14,
+                            child: PlateRivet(
+                              rivetColor: palette.brassGold,
+                              borderColor: palette.woodDark,
+                            ),
+                          ),
+                          Positioned(
+                            top: -3.5,
+                            right: -14,
+                            child: PlateRivet(
+                              rivetColor: palette.brassGold,
+                              borderColor: palette.woodDark,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: -3.5,
+                            left: -14,
+                            child: PlateRivet(
+                              rivetColor: palette.brassGold,
+                              borderColor: palette.woodDark,
+                            ),
+                          ),
+                          Positioned(
+                            bottom: -3.5,
+                            right: -14,
+                            child: PlateRivet(
+                              rivetColor: palette.brassGold,
+                              borderColor: palette.woodDark,
+                            ),
+                          ),
 
                           // Button Content (Key Icon & Label)
                           widget.isLoading

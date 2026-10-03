@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/extensions/theme_context_x.dart';
 import 'painters/cottage_decor_painters.dart';
 
 /// 📝 Lego Component: Castle Auth Form
@@ -57,17 +58,18 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
   Widget _buildJellySwitcher() {
     const jellyCurve = Cubic(0.34, 1.56, 0.64, 1.0);
     const jellyDuration = Duration(milliseconds: 350);
+    final palette = context.palette;
 
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: const Color(0xFFEFE4D6),
+        color: palette.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: widget.dark, width: 2),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x264A3E37),
-            offset: Offset(0, 2),
+            color: widget.dark.withValues(alpha: 0.15),
+            offset: const Offset(0, 2),
             blurRadius: 0,
           ),
         ],
@@ -88,10 +90,10 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: widget.dark, width: 1.8),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x2E4A3E37),
-                      offset: Offset(0, 2.5),
+                      color: widget.dark.withValues(alpha: 0.18),
+                      offset: const Offset(0, 2.5),
                       blurRadius: 0,
                     ),
                   ],
@@ -234,6 +236,8 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
 
   // ✉️ Email Input (Optimized: ValueListenableBuilder isolated to suffix clear icon only)
   Widget _buildEmailField() {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -256,17 +260,17 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: widget.emailFocus.hasFocus ? const Color(0xFFFFF9E6) : Colors.white,
+            fillColor: widget.emailFocus.hasFocus ? palette.inputFocusFill : Colors.white,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             hintText: 'name@example.com',
             hintStyle: GoogleFonts.prompt(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFFB5A89B),
+              color: palette.textHint,
             ),
-            prefixIcon: const Padding(
-              padding: EdgeInsets.only(left: 10, right: 8),
-              child: FaIcon(FontAwesomeIcons.envelope, size: 13.5, color: Color(0xFF9C8573)),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 10, right: 8),
+              child: FaIcon(FontAwesomeIcons.envelope, size: 13.5, color: palette.woodMuted),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -274,7 +278,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
               builder: (context, value, _) {
                 if (value.text.isEmpty) return const SizedBox.shrink();
                 return IconButton(
-                  icon: const FaIcon(FontAwesomeIcons.circleXmark, size: 13, color: Color(0xFFC2B4A7)),
+                  icon: FaIcon(FontAwesomeIcons.circleXmark, size: 13, color: palette.textDisabled),
                   onPressed: widget.onClearEmail,
                 );
               },
@@ -282,8 +286,8 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
             suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             enabledBorder: _fieldBorder(widget.dark, 2.0),
             focusedBorder: _fieldBorder(widget.primary, 2.2),
-            errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
-            focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
+            errorBorder: _fieldBorder(palette.error, 2.0),
+            focusedErrorBorder: _fieldBorder(palette.error, 2.2),
           ),
           validator: (val) {
             if (val == null || val.trim().isEmpty) return 'กรุณากรอกอีเมล';
@@ -298,6 +302,8 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
 
   // 🔒 Password Input with Forgot Link
   Widget _buildPasswordField() {
+    final palette = context.palette;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -335,7 +341,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                           style: GoogleFonts.prompt(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF9C8573),
+                            color: palette.woodMuted,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -357,32 +363,32 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: widget.passwordFocus.hasFocus ? const Color(0xFFFFF9E6) : Colors.white,
+            fillColor: widget.passwordFocus.hasFocus ? palette.inputFocusFill : Colors.white,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             hintText: 'รหัสผ่านของคุณ',
             hintStyle: GoogleFonts.prompt(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFFB5A89B),
+              color: palette.textHint,
             ),
-            prefixIcon: const Padding(
-              padding: EdgeInsets.only(left: 10, right: 8),
-              child: FaIcon(FontAwesomeIcons.lock, size: 13.5, color: Color(0xFF9C8573)),
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 10, right: 8),
+              child: FaIcon(FontAwesomeIcons.lock, size: 13.5, color: palette.woodMuted),
             ),
             prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             suffixIcon: IconButton(
               icon: FaIcon(
                 widget.isPasswordHidden ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
                 size: 14,
-                color: const Color(0xFF9C8573),
+                color: palette.woodMuted,
               ),
               onPressed: widget.onTogglePasswordEye,
             ),
             suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             enabledBorder: _fieldBorder(widget.dark, 2.0),
             focusedBorder: _fieldBorder(widget.primary, 2.2),
-            errorBorder: _fieldBorder(const Color(0xFFE63946), 2.0),
-            focusedErrorBorder: _fieldBorder(const Color(0xFFE63946), 2.2),
+            errorBorder: _fieldBorder(palette.error, 2.0),
+            focusedErrorBorder: _fieldBorder(palette.error, 2.2),
           ),
           validator: (val) {
             if (val == null || val.trim().isEmpty) return 'กรุณากรอกรหัสผ่าน';
@@ -396,6 +402,8 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+
     return Form(
       key: widget.formKey,
       child: Column(
@@ -419,7 +427,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
             style: GoogleFonts.prompt(
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF8C7767),
+              color: palette.woodMuted,
             ),
           ),
 
@@ -438,7 +446,7 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
           // Clean Divider
           Row(
             children: [
-              Expanded(child: Container(height: 1.5, color: const Color(0xFFE5D8CA))),
+              Expanded(child: Container(height: 1.5, color: palette.border)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: FittedBox(
@@ -448,12 +456,12 @@ class _CastleAuthFormState extends State<CastleAuthForm> {
                     style: GoogleFonts.prompt(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFFA38F80),
+                      color: palette.textHint,
                     ),
                   ),
                 ),
               ),
-              Expanded(child: Container(height: 1.5, color: const Color(0xFFE5D8CA))),
+              Expanded(child: Container(height: 1.5, color: palette.border)),
             ],
           ),
 

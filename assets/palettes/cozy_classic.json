@@ -69,7 +69,19 @@
     "catInnerEarSage": "#FFCAD4",
     "catNoseSage": "#727C87",
     "catEyeSage": "#81B29A",
-    "catBlushSage": "#FFE5EC"
+    "catBlushSage": "#FFE5EC",
+    "windowFrameIvory": "#FFFDF0",
+    "windowGlowInner": "#FFF9E8",
+    "windowGlowOuter": "#FFF0C0",
+    "catPawBeans": "#FFB0A3",
+    "chimneyBrick": "#B8775B",
+    "chimneyCap": "#7D6B5A",
+    "timberLight": "#A8794E",
+    "timberDark": "#8E633D",
+    "ivyStem": "#708A58",
+    "ivyLeaf": "#88A86C",
+    "doorPlanks": "#4A3E37",
+    "inputFocusFill": "#FFF9E6"
   },
   "dark": {
     "background": "#1E1B18",
@@ -136,6 +148,18 @@
     "catInnerEarSage": "#E8B4BE",
     "catNoseSage": "#5C656F",
     "catEyeSage": "#99C7B1",
-    "catBlushSage": "#ECCFD6"
+    "catBlushSage": "#ECCFD6",
+    "windowFrameIvory": "#3A332B",
+    "windowGlowInner": "#42382D",
+    "windowGlowOuter": "#2E2720",
+    "catPawBeans": "#C98579",
+    "chimneyBrick": "#8E553D",
+    "chimneyCap": "#524538",
+    "timberLight": "#7D5333",
+    "timberDark": "#5C3F2B",
+    "ivyStem": "#4E6B3E",
+    "ivyLeaf": "#617D50",
+    "doorPlanks": "#302722",
+    "inputFocusFill": "#352F26"
   }
 }

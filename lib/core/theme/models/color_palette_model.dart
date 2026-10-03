@@ -83,6 +83,22 @@ class PaletteTokens implements AppThemeColors {
   @override final Color catEyeSage;
   @override final Color catBlushSage;
 
+  // 🏡 Attic Window & Chimney Tokens
+  @override final Color windowFrameIvory;
+  @override final Color windowGlowInner;
+  @override final Color windowGlowOuter;
+  @override final Color catPawBeans;
+  @override final Color chimneyBrick;
+  @override final Color chimneyCap;
+
+  // 🌲 Cottage Timber, Ivy & Door Tokens
+  @override final Color timberLight;
+  @override final Color timberDark;
+  @override final Color ivyStem;
+  @override final Color ivyLeaf;
+  @override final Color doorPlanks;
+  @override final Color inputFocusFill;
+
   const PaletteTokens({
     required this.background,
     required this.surface,
@@ -149,6 +165,18 @@ class PaletteTokens implements AppThemeColors {
     required this.catNoseSage,
     required this.catEyeSage,
     required this.catBlushSage,
+    required this.windowFrameIvory,
+    required this.windowGlowInner,
+    required this.windowGlowOuter,
+    required this.catPawBeans,
+    required this.chimneyBrick,
+    required this.chimneyCap,
+    required this.timberLight,
+    required this.timberDark,
+    required this.ivyStem,
+    required this.ivyLeaf,
+    required this.doorPlanks,
+    required this.inputFocusFill,
   });
 
   factory PaletteTokens.fromMap(Map<String, dynamic> m, {PaletteTokens? fallback}) {
@@ -229,6 +257,19 @@ class PaletteTokens implements AppThemeColors {
       catNoseSage: c(m['catNoseSage'], fallback?.catNoseSage ?? const Color(0xFF727C87)),
       catEyeSage: c(m['catEyeSage'], fallback?.catEyeSage ?? const Color(0xFF81B29A)),
       catBlushSage: c(m['catBlushSage'], fallback?.catBlushSage ?? const Color(0xFFFFE5EC)),
+
+      windowFrameIvory: c(m['windowFrameIvory'], fallback?.windowFrameIvory ?? const Color(0xFFFFFDF0)),
+      windowGlowInner: c(m['windowGlowInner'], fallback?.windowGlowInner ?? const Color(0xFFFFF9E8)),
+      windowGlowOuter: c(m['windowGlowOuter'], fallback?.windowGlowOuter ?? const Color(0xFFFFF0C0)),
+      catPawBeans: c(m['catPawBeans'], fallback?.catPawBeans ?? const Color(0xFFFFB0A3)),
+      chimneyBrick: c(m['chimneyBrick'], fallback?.chimneyBrick ?? const Color(0xFFB8775B)),
+      chimneyCap: c(m['chimneyCap'], fallback?.chimneyCap ?? const Color(0xFF7D6B5A)),
+      timberLight: c(m['timberLight'], fallback?.timberLight ?? const Color(0xFFA8794E)),
+      timberDark: c(m['timberDark'], fallback?.timberDark ?? const Color(0xFF8E633D)),
+      ivyStem: c(m['ivyStem'], fallback?.ivyStem ?? const Color(0xFF708A58)),
+      ivyLeaf: c(m['ivyLeaf'], fallback?.ivyLeaf ?? const Color(0xFF88A86C)),
+      doorPlanks: c(m['doorPlanks'], fallback?.doorPlanks ?? const Color(0xFF4A3E37)),
+      inputFocusFill: c(m['inputFocusFill'], fallback?.inputFocusFill ?? const Color(0xFFFFF9E6)),
     );
   }
 }

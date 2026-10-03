@@ -29,6 +29,10 @@ class CatMascotPainter extends CustomPainter {
     required this.catBlush,
     required this.catNose,
     required this.catEye,
+    required this.windowFrameIvory,
+    required this.windowGlowInner,
+    required this.windowGlowOuter,
+    required this.catPawBeans,
     required this.breatheY,
     required this.isBlinking,
     required this.leftPawOffset,
@@ -37,6 +41,11 @@ class CatMascotPainter extends CustomPainter {
     required this.lookingDown,
     this.tailAngle = 0.0,
   });
+
+  final Color windowFrameIvory;
+  final Color windowGlowInner;
+  final Color windowGlowOuter;
+  final Color catPawBeans;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -49,7 +58,7 @@ class CatMascotPainter extends CustomPainter {
       ..strokeWidth = 2.0;
 
     // 1. Outer Warm Ivory Window Ring (Storybook Frame)
-    canvas.drawCircle(Offset(cx, cy), 28, Paint()..color = const Color(0xFFFFFDF0));
+    canvas.drawCircle(Offset(cx, cy), 28, Paint()..color = windowFrameIvory);
     canvas.drawCircle(
       Offset(cx, cy),
       28,
@@ -61,8 +70,8 @@ class CatMascotPainter extends CustomPainter {
 
     // 2. Inner Cozy Glow Window Pane
     final glowPaint = Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0xFFFFF9E8), Color(0xFFFFF0C0)],
+      ..shader = RadialGradient(
+        colors: [windowGlowInner, windowGlowOuter],
       ).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: 24));
     canvas.drawCircle(Offset(cx, cy), 24, glowPaint);
 
@@ -316,7 +325,7 @@ class CatMascotPainter extends CustomPainter {
       canvas.drawLine(Offset(center.dx + 1.8, center.dy - 1.5), Offset(center.dx + 1.8, center.dy + 2.5), toePaint);
     } else {
       // Adorable Pink Toe Beans when paws are raised
-      final beanPaint = Paint()..color = const Color(0xFFFFB0A3);
+      final beanPaint = Paint()..color = catPawBeans;
       // Main Center Pad (Cute inverted heart/oval)
       canvas.drawOval(
         Rect.fromCenter(center: Offset(center.dx, center.dy + 0.8), width: 4.8, height: 3.8),
@@ -343,6 +352,10 @@ class CatMascotPainter extends CustomPainter {
         old.catStripe != catStripe ||
         old.catBlush != catBlush ||
         old.catNose != catNose ||
-        old.catEye != catEye;
+        old.catEye != catEye ||
+        old.windowFrameIvory != windowFrameIvory ||
+        old.windowGlowInner != windowGlowInner ||
+        old.windowGlowOuter != windowGlowOuter ||
+        old.catPawBeans != catPawBeans;
   }
 }

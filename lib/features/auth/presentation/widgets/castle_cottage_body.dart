@@ -17,7 +17,12 @@ class CastleCottageBody extends StatelessWidget {
     this.door,
   });
 
-  Widget _buildTimberBeam({required bool isLeft, required Color woodDark}) {
+  Widget _buildTimberBeam({
+    required bool isLeft,
+    required Color woodDark,
+    required Color timberLight,
+    required Color timberDark,
+  }) {
     return Container(
       width: 10,
       decoration: BoxDecoration(
@@ -26,8 +31,12 @@ class CastleCottageBody extends StatelessWidget {
           left: !isLeft ? BorderSide(color: woodDark, width: 2) : BorderSide.none,
         ),
       ),
-      child: const CustomPaint(
-        painter: TimberPlankPainter(),
+      child: CustomPaint(
+        painter: TimberPlankPainter(
+          timberLight: timberLight,
+          timberDark: timberDark,
+          woodDark: woodDark,
+        ),
       ),
     );
   }
@@ -53,7 +62,12 @@ class CastleCottageBody extends StatelessWidget {
             top: 0,
             bottom: 0,
             left: 0,
-            child: _buildTimberBeam(isLeft: true, woodDark: palette.woodDark),
+            child: _buildTimberBeam(
+              isLeft: true,
+              woodDark: palette.woodDark,
+              timberLight: palette.timberLight,
+              timberDark: palette.timberDark,
+            ),
           ),
 
           // 🌲 Right Timber Post Beam (Checkered Plank Texture)
@@ -61,16 +75,25 @@ class CastleCottageBody extends StatelessWidget {
             top: 0,
             bottom: 0,
             right: 0,
-            child: _buildTimberBeam(isLeft: false, woodDark: palette.woodDark),
+            child: _buildTimberBeam(
+              isLeft: false,
+              woodDark: palette.woodDark,
+              timberLight: palette.timberLight,
+              timberDark: palette.timberDark,
+            ),
           ),
 
           // 🌿 Botanical Ivy Vines Climbing Left Timber Post
-          const Positioned(
+          Positioned(
             top: 8,
             left: 1,
             child: CustomPaint(
-              size: Size(14, 90),
-              painter: IvyVinesPainter(),
+              size: const Size(14, 90),
+              painter: IvyVinesPainter(
+                ivyStem: palette.ivyStem,
+                ivyLeaf: palette.ivyLeaf,
+                woodDark: palette.woodDark,
+              ),
             ),
           ),
 
