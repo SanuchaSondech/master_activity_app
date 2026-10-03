@@ -30,6 +30,7 @@ class CalendarScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.colors;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: colors.background, // สีพื้นหลังโทนครีมอบอุ่น (#FFFDF7)
       appBar: RusticLogAppBar(
         onProfileTap: () => _showProfileModal(context, ref),

@@ -80,15 +80,23 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
       ];
     }
 
-    final foundIndex = _calendarBooks.indexWhere((b) => b['id'] == _currentEvent.calendarId);
+    final cleanName = _currentEvent.calendarName
+        .replaceAll('🗓️', '')
+        .replaceAll('📅', '')
+        .replaceAll('📖', '')
+        .trim();
+
+    int foundIndex = _calendarBooks.indexWhere((b) => b['id'] == _currentEvent.calendarId);
+    if (foundIndex == -1) {
+      foundIndex = _calendarBooks.indexWhere((b) => b['title'] == cleanName);
+    }
+
     if (foundIndex != -1) {
       _selectedBookIndex = foundIndex;
+      if (_currentEvent.calendarId.isNotEmpty) {
+        _calendarBooks[foundIndex]['id'] = _currentEvent.calendarId;
+      }
     } else {
-      final cleanName = _currentEvent.calendarName
-          .replaceAll('🗓️', '')
-          .replaceAll('📅', '')
-          .replaceAll('📖', '')
-          .trim();
       _calendarBooks.insert(0, {
         'id': _currentEvent.calendarId,
         'title': cleanName.isNotEmpty ? cleanName : 'ปฏิทินปัจจุบัน',
@@ -161,7 +169,7 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
   Widget build(BuildContext context) {
     return CozyModalScaffold(
       maxWidth: 390,
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+      padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 16.0),
       child: _isEditing
           ? EventEditForm(
               event: _currentEvent,

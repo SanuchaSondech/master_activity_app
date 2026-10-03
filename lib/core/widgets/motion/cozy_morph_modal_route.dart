@@ -58,6 +58,55 @@ class CozyMorphModalRoute<T> extends PageRoute<T> {
     final calculatedHeight = (targetHeight ?? defaultHeight).clamp(170.0, availableHeight - 32.0);
     final calculatedWidth = (screenSize.width * 0.90).clamp(320.0, 420.0);
 
+    // 🌟 Intrinsic Wrap-Content Mode (เมื่อไม่ระบุ targetHeight)
+    // การ์ดจะคำนวณความสูงตาม Content ล่างสุดเสมอ ระยะขอบล่างจะคงที่ n px สัดส่วนไม่เพี้ยน
+    if (targetHeight == null) {
+      final curve = animation.status == AnimationStatus.reverse
+          ? Curves.easeInCubic
+          : Curves.easeOutBack;
+
+      final scaleAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: curve),
+      );
+
+      final fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+        CurvedAnimation(parent: animation, curve: const Interval(0.0, 0.45, curve: Curves.easeOut)),
+      );
+
+      final originAlignment = Alignment(
+        ((sourceRect.center.dx / screenSize.width) * 2 - 1).clamp(-1.0, 1.0),
+        ((sourceRect.center.dy / screenSize.height) * 2 - 1).clamp(-1.0, 1.0),
+      );
+
+      return AnimatedBuilder(
+        animation: animation,
+        builder: (context, _) {
+          return Stack(
+            children: [
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: viewInsets.bottom > 0 ? viewInsets.bottom : 0,
+                    left: 16,
+                    right: 16,
+                    top: 16,
+                  ),
+                  child: FadeTransition(
+                    opacity: fadeAnimation,
+                    child: ScaleTransition(
+                      scale: scaleAnimation,
+                      alignment: originAlignment,
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
     // Calculate safe top offset with keyboard awareness
     final double rawTop = (availableHeight - calculatedHeight) / 2;
     final double top = rawTop < 16.0 ? 16.0 : rawTop;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/models/calendar_event_model.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
 import '../../../../core/widgets/master_calendar/master_calendar.dart';
@@ -18,6 +19,7 @@ class MasterCalendar extends ConsumerStatefulWidget {
   final ValueChanged<String?>? onSelectionChanged;
   final ValueChanged<bool>? onDragOverBottomZone;
   final ValueChanged<bool>? onDraggingChanged;
+  final Set<String>? activeCalendarTitles;
 
   const MasterCalendar({
     super.key,
@@ -30,6 +32,7 @@ class MasterCalendar extends ConsumerStatefulWidget {
     this.onSelectionChanged,
     this.onDragOverBottomZone,
     this.onDraggingChanged,
+    this.activeCalendarTitles,
   });
 
   @override
@@ -146,12 +149,80 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
   }
 
   @override
+  void didUpdateWidget(covariant MasterCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeCalendarTitles != widget.activeCalendarTitles) {
+      _revisionNotifier.value++;
+    }
+  }
+
+  /// 🪵 กรองรายการกิจกรรมบน Month Matrix ตามปฏิทินที่เปิดอยู่บนหิ้ง
+  List<CalendarEvent> _applyShelfFilter(List<CalendarEvent> events) {
+    if (widget.activeCalendarTitles == null || widget.activeCalendarTitles!.isEmpty) {
+      return events;
+    }
+
+    String normalize(String s) {
+      return s
+          .replaceAll(RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]', unicode: true), '')
+          .replaceAll('🗓️', '')
+          .replaceAll('📅', '')
+          .replaceAll('📖', '')
+          .trim()
+          .toLowerCase();
+    }
+
+    final normalizedActive = widget.activeCalendarTitles!.map(normalize).toSet();
+    final shelfCalendars = ref.read(shelfCalendarsProvider).valueOrNull ?? [];
+    final activeCalendarIds = <String>{};
+    for (final cal in shelfCalendars) {
+      final normCalTitle = normalize(cal.title);
+      final isTitleActive = widget.activeCalendarTitles!.contains(cal.title) ||
+          normalizedActive.contains(normCalTitle);
+      if (isTitleActive && cal.id != null && cal.id!.isNotEmpty) {
+        activeCalendarIds.add(cal.id!);
+      }
+    }
+
+    return events.where((e) {
+      if (e.calendarId.isNotEmpty && activeCalendarIds.contains(e.calendarId)) {
+        return true;
+      }
+      final normName = normalize(e.calendarName);
+      if (normName.isNotEmpty) {
+        if (normalizedActive.contains(normName)) return true;
+        for (final active in widget.activeCalendarTitles!) {
+          final normActive = normalize(active);
+          if (normActive.isNotEmpty &&
+              (normName == normActive ||
+               normActive.contains(normName) ||
+               normName.contains(normActive) ||
+               active == e.calendarId ||
+               active.contains(e.calendarId))) {
+            return true;
+          }
+        }
+      }
+      if (shelfCalendars.length <= 1) {
+        return true;
+      }
+      return false;
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final repo = ref.watch(calendarRepositoryProvider);
     final revision = ref.watch(eventStoreRevisionProvider);
     final holidayService = ref.watch(holidayServiceProvider);
     final holidayMap = holidayService.getHolidayHashMap(_focusedMonth.year, _holidays);
+    ref.watch(shelfCalendarsProvider);
     _revisionNotifier.value = revision;
+
+    List<CalendarEvent> getFilteredEvents(DateTime date) {
+      final rawEvents = repo.getEventsForDateSync(date);
+      return _applyShelfFilter(rawEvents);
+    }
 
     return CoreMasterCalendar(
       focusedMonth: _focusedMonth,
@@ -179,7 +250,7 @@ class _MasterCalendarState extends ConsumerState<MasterCalendar> {
         await repo.deleteFocusElement(id);
         ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('focus');
       },
-      getEventsForDate: repo.getEventsForDateSync,
+      getEventsForDate: getFilteredEvents,
       eventStoreRevision: _revisionNotifier,
     );
   }

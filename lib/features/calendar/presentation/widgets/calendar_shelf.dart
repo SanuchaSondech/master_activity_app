@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/models/calendar_style.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
 import '../../../../core/widgets/mini_calendar_on_shelf/mini_calendar_on_shelf.dart';
@@ -32,7 +33,10 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
     final activeTitles = calendars.isEmpty
         ? <String>{}
         : calendars
-            .where((c) => _selectedIds.contains(c.id ?? c.title))
+            .where((c) =>
+                _selectedIds.contains(c.id) ||
+                _selectedIds.contains(c.title) ||
+                _selectedIds.contains(c.id ?? c.title))
             .map((c) => c.title)
             .toSet();
 
@@ -147,18 +151,16 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
       totalCount: calendars.length + 1,
       sourceRect: sourceRect,
       onSave: (newTitle, newColor, newStyle) async {
+        final newId = const Uuid().v4();
         final created = CalendarShelfItem(
+          id: newId,
           style: newStyle,
           title: newTitle,
           headerColor: newColor,
         );
         await ref.read(shelfCalendarsProvider.notifier).addCalendar(created);
         setState(() {
-          if (created.id != null) {
-            _selectedIds.add(created.id!);
-          } else {
-            _selectedIds.add(newTitle);
-          }
+          _selectedIds.add(newId);
         });
       },
     );
@@ -197,13 +199,18 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                       _selectedIds.add(c.id ?? c.title);
                     }
                   } else {
-                    final validKeys = calendars.map((c) => c.id ?? c.title).toSet();
+                    final validKeys = calendars
+                        .expand((c) => [if (c.id != null) c.id!, c.title])
+                        .toSet();
                     _selectedIds.removeWhere((id) => !validKeys.contains(id));
                   }
 
                   // แจ้งเตือน Parent Viewport (Filter) เฉพาะเมื่อมีการเปลี่ยนแปลงจริงเท่านั้น (หลีกเลี่ยง PostFrameCallback ทุกเฟรม)
                   final activeTitles = calendars
-                      .where((c) => _selectedIds.contains(c.id ?? c.title))
+                      .where((c) =>
+                          _selectedIds.contains(c.id) ||
+                          _selectedIds.contains(c.title) ||
+                          _selectedIds.contains(c.id ?? c.title))
                       .map((c) => c.title)
                       .toSet();
 
@@ -224,7 +231,9 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
                 final selectedIndices = <int>{};
                 if (calendars != null) {
                   for (int i = 0; i < calendars.length; i++) {
-                    if (_selectedIds.contains(calendars[i].id ?? calendars[i].title)) {
+                    if (_selectedIds.contains(calendars[i].id) ||
+                        _selectedIds.contains(calendars[i].title) ||
+                        _selectedIds.contains(calendars[i].id ?? calendars[i].title)) {
                       selectedIndices.add(i);
                     }
                   }

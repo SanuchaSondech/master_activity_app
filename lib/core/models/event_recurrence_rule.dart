@@ -86,50 +86,26 @@ class EventRecurrenceRule {
     );
   }
 
-  /// 🏷️ ข้อความฉลากอัจฉริยะ (Smart Label) สไตล์ภาษาไทยที่เป็นธรรมชาติ
-  /// คำนวณจาก [baseDate] ของกิจกรรม เช่น "ทุกวันศุกร์", "ทุกวันที่ 2", "ทุก 2 ต.ค."
-  String getSmartLabel(DateTime baseDate) {
+  /// 🏷️ ข้อความฉลากความถี่ เช่น "ครั้งเดียว", "ทุกวัน", "ทุกสัปดาห์", "ทุกเดือน", "ทุกปี"
+  String getSmartLabel([DateTime? baseDate]) {
     switch (frequency) {
       case RecurrenceFrequency.none:
-        return 'ไม่ทำซ้ำ';
+        return 'ครั้งเดียว';
       case RecurrenceFrequency.daily:
         return 'ทุกวัน';
       case RecurrenceFrequency.weekly:
-        final weekdayNames = [
-          'จันทร์',
-          'อังคาร',
-          'พุธ',
-          'พฤหัสบดี',
-          'ศุกร์',
-          'เสาร์',
-          'อาทิตย์'
-        ];
-        return 'ทุกวัน${weekdayNames[baseDate.weekday - 1]}';
+        return 'ทุกสัปดาห์';
       case RecurrenceFrequency.monthly:
-        return 'ทุกวันที่ ${baseDate.day}';
+        return 'ทุกเดือน';
       case RecurrenceFrequency.yearly:
-        final thaiMonths = [
-          'ม.ค.',
-          'ก.พ.',
-          'มี.ค.',
-          'เม.ย.',
-          'พ.ค.',
-          'มิ.ย.',
-          'ก.ค.',
-          'ส.ค.',
-          'ก.ย.',
-          'ต.ค.',
-          'พ.ย.',
-          'ธ.ค.'
-        ];
-        return 'ทุก ${baseDate.day} ${thaiMonths[baseDate.month - 1]}';
+        return 'ทุกปี';
     }
   }
 
   /// 🏷️ ข้อความสรุปย่อทั้งหมด (Collapsed Summary Badge)
   /// เช่น "ทุกวันศุกร์ (ตลอดไป)", "ทุกวันที่ 2 (10 ครั้ง)", "ทุกวัน (ถึง 31 ธ.ค. 69)"
-  String getCollapsedSummary(DateTime baseDate) {
-    if (!isRecurring) return 'ไม่ทำซ้ำ';
+  String getCollapsedSummary([DateTime? baseDate]) {
+    if (!isRecurring) return 'ครั้งเดียว';
     final smart = getSmartLabel(baseDate);
 
     switch (endType) {

@@ -24,15 +24,16 @@ class EventRepositoryImpl implements EventRepository {
     CalendarRemoteDataSource? remoteDataSource,
     NetworkInfo? networkInfo,
     SyncService? syncService,
-  })  : _local = localDataSource ?? CalendarLocalDataSource(),
-        _remote = remoteDataSource ?? CalendarRemoteDataSource(),
-        _networkInfo = networkInfo ?? const NetworkInfoImpl(),
-        _syncService = syncService ??
-            SyncService(
-              localDataSource: localDataSource,
-              remoteDataSource: remoteDataSource,
-              networkInfo: networkInfo,
-            );
+  }) : _local = localDataSource ?? CalendarLocalDataSource(),
+       _remote = remoteDataSource ?? CalendarRemoteDataSource(),
+       _networkInfo = networkInfo ?? const NetworkInfoImpl(),
+       _syncService =
+           syncService ??
+           SyncService(
+             localDataSource: localDataSource,
+             remoteDataSource: remoteDataSource,
+             networkInfo: networkInfo,
+           );
 
   String _dateKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -52,7 +53,9 @@ class EventRepositoryImpl implements EventRepository {
 
   void removeEventsForCalendar(String calendarId) {
     for (final dateKey in _eventsMemoryCache.keys) {
-      _eventsMemoryCache[dateKey]?.removeWhere((e) => e.calendarId == calendarId);
+      _eventsMemoryCache[dateKey]?.removeWhere(
+        (e) => e.calendarId == calendarId,
+      );
     }
   }
 
@@ -64,7 +67,11 @@ class EventRepositoryImpl implements EventRepository {
   }) {
     final prefix = _monthKey(month);
     final rangeStart = DateTime(month.year, month.month, 1);
-    final rangeEnd = DateTime(month.year, month.month + 1, 1).subtract(const Duration(milliseconds: 1));
+    final rangeEnd = DateTime(
+      month.year,
+      month.month + 1,
+      1,
+    ).subtract(const Duration(milliseconds: 1));
 
     final Map<String, List<CalendarEvent>> grouped = {};
 
@@ -113,8 +120,13 @@ class EventRepositoryImpl implements EventRepository {
     if (uid == null) return;
 
     // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องลง Memory Cache ทันที
-    final localEvents = await _local.events.getEventsForMonth(month, userId: uid);
-    final completionsMap = await _local.completions.getCompletionsForMonth(month);
+    final localEvents = await _local.events.getEventsForMonth(
+      month,
+      userId: uid,
+    );
+    final completionsMap = await _local.completions.getCompletionsForMonth(
+      month,
+    );
 
     _populateEventsToCache(
       localEvents: localEvents,
@@ -127,17 +139,31 @@ class EventRepositoryImpl implements EventRepository {
     final hasInternet = await _networkInfo.isConnected;
     if (hasInternet && !_syncedMonths.contains(mKey)) {
       try {
-        final serverEvents = await _remote.events.getEventsForMonth(month, userId: uid);
-        await _local.events.syncFromServer(serverEvents, userId: uid, forMonth: month);
+        final serverEvents = await _remote.events.getEventsForMonth(
+          month,
+          userId: uid,
+        );
+        await _local.events.syncFromServer(
+          serverEvents,
+          userId: uid,
+          forMonth: month,
+        );
 
-        final serverCompletions = await _remote.getCompletionsForMonth(month, userId: uid);
+        final serverCompletions = await _remote.getCompletionsForMonth(
+          month,
+          userId: uid,
+        );
         await _local.completions.syncFromServer(serverCompletions);
 
         _syncedMonths.add(mKey);
 
         // รีเฟรชข้อมูลจาก SQLite เข้า Memory Cache อีกครั้งหลังซิงค์เสร็จ
-        final updatedLocal = await _local.events.getEventsForMonth(month, userId: uid);
-        final updatedCompletions = await _local.completions.getCompletionsForMonth(month);
+        final updatedLocal = await _local.events.getEventsForMonth(
+          month,
+          userId: uid,
+        );
+        final updatedCompletions = await _local.completions
+            .getCompletionsForMonth(month);
 
         _populateEventsToCache(
           localEvents: updatedLocal,
@@ -183,15 +209,27 @@ class EventRepositoryImpl implements EventRepository {
     if (uid == null) return;
 
     final String eventId = event.id.isNotEmpty ? event.id : _uuid.v4();
-    final safeEvent = event.copyWith(id: eventId);
+    final safeEvent = event.copyWith(
+      id: eventId,
+      date: DateTime(event.date.year, event.date.month, event.date.day),
+    );
 
-    // 1. [LOCAL LAYER]
+    // ⚡ 1. [RAM/OPTIMISTIC UPDATE 0ms]
+    final key = _dateKey(safeEvent.date);
+    final currentList = List<CalendarEvent>.from(_eventsMemoryCache[key] ?? []);
+    currentList.removeWhere((e) => e.id == safeEvent.id);
+    currentList.add(safeEvent);
+    _eventsMemoryCache[key] = currentList;
+
+    // 2. [LOCAL LAYER]
     await _local.events.insertEvent(safeEvent, userId: uid);
 
     // รีโหลดหรืออัปเดตแคชของเดือนนั้น
-    await loadEventsForMonth(DateTime(safeEvent.date.year, safeEvent.date.month, 1));
+    await loadEventsForMonth(
+      DateTime(safeEvent.date.year, safeEvent.date.month, 1),
+    );
 
-    // 2. [SERVER LAYER]
+    // 3. [SERVER LAYER]
     _syncService.flushPendingSyncQueue(userId: uid);
   }
 
@@ -206,13 +244,35 @@ class EventRepositoryImpl implements EventRepository {
         ? event.copyWith(id: masterId, masterEventId: null)
         : event;
 
-    // 1. [LOCAL LAYER]
+    // ⚡ 1. [RAM/OPTIMISTIC UPDATE 0ms]
+    final key = _dateKey(event.date);
+    final currentList = List<CalendarEvent>.from(_eventsMemoryCache[key] ?? []);
+    final idx = currentList.indexWhere(
+      (e) => e.id == event.id || (event.isVirtualOccurrence && e.actualMasterId == masterId),
+    );
+    if (idx != -1) {
+      currentList[idx] = event;
+      _eventsMemoryCache[key] = currentList;
+    } else {
+      currentList.add(event);
+      _eventsMemoryCache[key] = currentList;
+    }
+    // ถ้ามีการเปลี่ยนวันที่ ให้ลบออกจากแคชวันเดิม
+    for (final dKey in _eventsMemoryCache.keys.toList()) {
+      if (dKey != key) {
+        _eventsMemoryCache[dKey]?.removeWhere(
+          (e) => e.id == event.id || (event.isVirtualOccurrence && e.actualMasterId == masterId),
+        );
+      }
+    }
+
+    // 2. [LOCAL LAYER]
     await _local.events.updateEvent(masterEvent, userId: uid);
 
     // รีโหลดแคชของเดือนเพื่อให้ Virtual Events สะท้อนค่าใหม่
     await loadEventsForMonth(DateTime(event.date.year, event.date.month, 1));
 
-    // 2. [SERVER LAYER]
+    // 3. [SERVER LAYER]
     _syncService.flushPendingSyncQueue(userId: uid);
   }
 
@@ -249,31 +309,39 @@ class EventRepositoryImpl implements EventRepository {
 
     final dateStr = _dateKey(targetDate);
     final key = _dateKey(targetDate);
+    final masterId = event.actualMasterId;
+
+    // ⚡ 1. [RAM/OPTIMISTIC UPDATE 0ms]
+    final currentList = List<CalendarEvent>.from(
+      _eventsMemoryCache[key] ?? [],
+    );
+    final idx = currentList.indexWhere(
+      (e) => e.id == event.id || e.actualMasterId == masterId,
+    );
+    if (idx != -1) {
+      currentList[idx] = currentList[idx].copyWith(isCompleted: isCompleted);
+      _eventsMemoryCache[key] = currentList;
+    }
 
     if (!event.isRecurring && !event.isVirtualOccurrence) {
-      // 1. Regular Event: อัปเดตผ่าน updateEvent ตรงๆ
-      await updateEvent(event.copyWith(isCompleted: isCompleted));
+      // 1. Regular Event: อัปเดตผ่าน updateEvent
+      await _local.events.updateEvent(
+        event.copyWith(isCompleted: isCompleted),
+        userId: uid,
+      );
+      await loadEventsForMonth(DateTime(targetDate.year, targetDate.month, 1));
+      _syncService.flushPendingSyncQueue(userId: uid);
     } else {
       // 2. Recurring / Virtual Event:
       // บันทึกลงตาราง event_completions ผ่าน LocalCompletionDataSource
-      final masterId = event.actualMasterId;
       await _local.completions.setCompleted(
         eventId: masterId,
         dateStr: dateStr,
         isCompleted: isCompleted,
       );
 
-      // อัปเดต Memory Cache ของวันเป้าหมาย
-      final currentList = List<CalendarEvent>.from(_eventsMemoryCache[key] ?? []);
-      final idx = currentList.indexWhere((e) => e.id == event.id || e.actualMasterId == masterId);
-      if (idx != -1) {
-        currentList[idx] = currentList[idx].copyWith(isCompleted: isCompleted);
-        _eventsMemoryCache[key] = currentList;
-      }
-
       // Sync ออก Server
       _syncService.flushPendingSyncQueue(userId: uid);
     }
   }
 }
-

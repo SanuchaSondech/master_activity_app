@@ -25,7 +25,7 @@ class CalendarEvent {
   final EventRecurrenceRule? recurrenceRule; // กติกาการทำซ้ำ
   final String? masterEventId;    // รหัสอ้างอิง Master Event (สำหรับ Virtual Occurrences ป้องกัน ID ชนกัน)
 
-  const CalendarEvent({
+  CalendarEvent({
     required this.id,
     required this.calendarId,
     required this.calendarName,
@@ -34,14 +34,14 @@ class CalendarEvent {
     required this.color,
     required this.title,
     this.description,
-    required this.date,
+    required DateTime date,
     this.startTime,
     this.endTime,
     this.isAllDay = false,
     this.isCompleted = false,
     this.recurrenceRule,
     this.masterEventId,
-  });
+  }) : date = DateTime(date.toLocal().year, date.toLocal().month, date.toLocal().day);
 
   /// เช็คว่าเป็นกิจกรรมที่เกิดขึ้นซ้ำหรือไม่
   bool get isRecurring =>
@@ -136,12 +136,19 @@ class CalendarEvent {
   /// สร้าง CalendarEvent จาก Map (รองรับทั้ง SQLite, Supabase REST API และการ JOIN ตาราง)
   factory CalendarEvent.fromMap(Map<String, dynamic> map, {String? defaultCalendarName}) {
     DateTime parseDate(dynamic val) {
-      if (val is DateTime) return val;
+      if (val is DateTime) {
+        final local = val.toLocal();
+        return DateTime(local.year, local.month, local.day);
+      }
       if (val is String) {
         final parsed = DateTime.tryParse(val);
-        if (parsed != null) return parsed;
+        if (parsed != null) {
+          final local = parsed.toLocal();
+          return DateTime(local.year, local.month, local.day);
+        }
       }
-      return DateTime.now();
+      final now = DateTime.now();
+      return DateTime(now.year, now.month, now.day);
     }
 
     // แก้ปัญหาตาราง calendar_events ไม่มีคอลัมน์ calendar_name

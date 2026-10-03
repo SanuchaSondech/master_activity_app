@@ -7,19 +7,19 @@ void main() {
       final fridayDate = DateTime(2026, 10, 2); // Friday
 
       final weekly = const EventRecurrenceRule(frequency: RecurrenceFrequency.weekly);
-      expect(weekly.getSmartLabel(fridayDate), 'ทุกวันศุกร์');
+      expect(weekly.getSmartLabel(fridayDate), 'ทุกสัปดาห์');
 
       final monthly = const EventRecurrenceRule(frequency: RecurrenceFrequency.monthly);
-      expect(monthly.getSmartLabel(fridayDate), 'ทุกวันที่ 2');
+      expect(monthly.getSmartLabel(fridayDate), 'ทุกเดือน');
 
       final yearly = const EventRecurrenceRule(frequency: RecurrenceFrequency.yearly);
-      expect(yearly.getSmartLabel(fridayDate), 'ทุก 2 ต.ค.');
+      expect(yearly.getSmartLabel(fridayDate), 'ทุกปี');
 
       final daily = const EventRecurrenceRule(frequency: RecurrenceFrequency.daily);
       expect(daily.getSmartLabel(fridayDate), 'ทุกวัน');
 
       final none = const EventRecurrenceRule(frequency: RecurrenceFrequency.none);
-      expect(none.getSmartLabel(fridayDate), 'ไม่ทำซ้ำ');
+      expect(none.getSmartLabel(fridayDate), 'ครั้งเดียว');
     });
 
     test('Collapsed summary badge formats end conditions properly', () {
@@ -29,14 +29,14 @@ void main() {
         frequency: RecurrenceFrequency.weekly,
         endType: RecurrenceEndType.forever,
       );
-      expect(forever.getCollapsedSummary(baseDate), 'ทุกวันศุกร์ (ตลอดไป)');
+      expect(forever.getCollapsedSummary(baseDate), 'ทุกสัปดาห์ (ตลอดไป)');
 
       final count = const EventRecurrenceRule(
         frequency: RecurrenceFrequency.weekly,
         endType: RecurrenceEndType.count,
         count: 5,
       );
-      expect(count.getCollapsedSummary(baseDate), 'ทุกวันศุกร์ (5 ครั้ง)');
+      expect(count.getCollapsedSummary(baseDate), 'ทุกสัปดาห์ (5 ครั้ง)');
 
       final until = EventRecurrenceRule(
         frequency: RecurrenceFrequency.weekly,
@@ -44,7 +44,7 @@ void main() {
         untilDate: DateTime(2026, 12, 31),
       );
       // 2026 + 543 = 2569 -> '69'
-      expect(until.getCollapsedSummary(baseDate), 'ทุกวันศุกร์ (ถึง 31 ธ.ค. 69)');
+      expect(until.getCollapsedSummary(baseDate), 'ทุกสัปดาห์ (ถึง 31 ธ.ค. 69)');
     });
 
     test('Serialization toMap and fromMap works seamlessly', () {

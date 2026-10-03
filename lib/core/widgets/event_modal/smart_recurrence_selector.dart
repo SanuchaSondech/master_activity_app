@@ -5,13 +5,14 @@ import '../../models/event_recurrence_rule.dart';
 import '../../utils/app_date_time_picker.dart';
 
 /// 🔁 คอมโพเนนต์เลือกการทำซ้ำของกิจกรรม (Smart Recurrence Selector)
-/// ออกแบบตาม Cozy Timber Craft มี Dedicated Row ชัดเจน
-/// รองรับทั้ง Fast Path (แตะแล้วจบ) และ Progressive Disclosure (กดค้าง/เลือกเงื่อนไขสิ้นสุด)
+/// ออกแบบเป็น Dropdown กะทัดรัด (แทนที่ตัวนับชม. ในแถวเวลา)
+/// แสดงผลแบบ Popup Menu Cozy สไตล์ไม้ พร้อมตัวเลือกเงื่อนไขสิ้นสุดในที่เดียว
 class SmartRecurrenceSelector extends StatelessWidget {
   final DateTime baseDate;
   final EventRecurrenceRule rule;
   final ValueChanged<EventRecurrenceRule> onChanged;
   final Color primaryColor;
+  final bool isCompact;
 
   const SmartRecurrenceSelector({
     super.key,
@@ -19,12 +20,25 @@ class SmartRecurrenceSelector extends StatelessWidget {
     required this.rule,
     required this.onChanged,
     this.primaryColor = const Color(0xFFE07A5F),
+    this.isCompact = true,
   });
 
-  /// แสดงเมนูเลือกความถี่ (Fast Path)
-  void _showFrequencyMenu(BuildContext context) {
+  /// แสดง Dropdown เมนูแบบ Popup Anchor ตรงปุ่ม
+  void _showDropdownMenu(BuildContext context) {
     HapticFeedback.lightImpact();
     final colors = context.colors;
+    final RenderBox? button = context.findRenderObject() as RenderBox?;
+    final RenderBox? overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+
+    if (button == null || overlay == null) return;
+
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(Offset.zero, ancestor: overlay),
+        button.localToGlobal(button.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
 
     final frequencies = [
       RecurrenceFrequency.none,
@@ -34,124 +48,92 @@ class SmartRecurrenceSelector extends StatelessWidget {
       RecurrenceFrequency.yearly,
     ];
 
-    showModalBottomSheet<void>(
+    showMenu<dynamic>(
       context: context,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border.all(color: colors.border),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+      position: position,
+      color: colors.surface,
+      elevation: 6,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: colors.border),
+      ),
+      items: [
+        ...frequencies.map((freq) {
+          final isSelected = rule.frequency == freq;
+          final tempRule = rule.copyWith(frequency: freq);
+          final label = tempRule.getSmartLabel(baseDate);
+
+          return PopupMenuItem<RecurrenceFrequency>(
+            value: freq,
+            height: 38,
+            child: Row(
               children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: colors.border,
-                      borderRadius: BorderRadius.circular(2),
+                Icon(
+                  isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  size: 16,
+                  color: isSelected ? primaryColor : colors.textDisabled,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 12.5,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected ? primaryColor : colors.textPrimary,
                     ),
                   ),
                 ),
-                Row(
-                  children: [
-                    Icon(Icons.repeat_rounded, size: 18, color: primaryColor),
-                    const SizedBox(width: 8),
-                    Text(
-                      'การทำซ้ำของกิจกรรม',
-                      style: TextStyle(
-                        fontFamily: 'Prompt',
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: colors.textPrimary,
-                      ),
+              ],
+            ),
+          );
+        }),
+        if (rule.isRecurring) ...[
+          const PopupMenuDivider(height: 1),
+          PopupMenuItem<String>(
+            value: 'configure_end',
+            height: 38,
+            child: Row(
+              children: [
+                Icon(Icons.tune_rounded, size: 16, color: primaryColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'ตั้งค่าเงื่อนไขสิ้นสุด...',
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
                     ),
-                  ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                ...frequencies.map((freq) {
-                  final isSelected = rule.frequency == freq;
-                  final tempRule = rule.copyWith(frequency: freq);
-                  final label = tempRule.getSmartLabel(baseDate);
-
-                  return InkWell(
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      HapticFeedback.selectionClick();
-                      onChanged(rule.copyWith(
-                        frequency: freq,
-                        endType: freq == RecurrenceFrequency.none
-                            ? RecurrenceEndType.forever
-                            : rule.endType,
-                      ));
-                    },
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-                      margin: const EdgeInsets.only(bottom: 4),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? primaryColor.withValues(alpha: 0.12)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                            size: 18,
-                            color: isSelected ? primaryColor : colors.textDisabled,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              label,
-                              style: TextStyle(
-                                fontFamily: 'Prompt',
-                                fontSize: 13.5,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                color: isSelected ? primaryColor : colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          if (freq != RecurrenceFrequency.none)
-                            Text(
-                              freq == RecurrenceFrequency.daily
-                                  ? 'ทุกวัน'
-                                  : freq == RecurrenceFrequency.weekly
-                                      ? 'สัปดาห์ละครั้ง'
-                                      : freq == RecurrenceFrequency.monthly
-                                          ? 'เดือนละครั้ง'
-                                          : 'ปีละครั้ง',
-                              style: TextStyle(
-                                fontFamily: 'Prompt',
-                                fontSize: 11,
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                }),
+                Icon(Icons.chevron_right_rounded, size: 16, color: primaryColor),
               ],
             ),
           ),
-        );
-      },
-    );
+        ],
+      ],
+    ).then((selected) {
+      if (selected == null) return;
+      if (selected is RecurrenceFrequency) {
+        HapticFeedback.selectionClick();
+        onChanged(rule.copyWith(
+          frequency: selected,
+          endType: selected == RecurrenceFrequency.none
+              ? RecurrenceEndType.forever
+              : rule.endType,
+        ));
+      } else if (selected == 'configure_end') {
+        if (context.mounted) {
+          _showEndConditionSheet(context);
+        }
+      }
+    });
   }
 
-  /// แสดงเมนูตั้งค่าเงื่อนไขสิ้นสุด (Progressive Disclosure / Long Press)
+  /// แสดงเมนูตั้งค่าเงื่อนไขสิ้นสุด (เมื่อเลือกความถี่แล้ว)
   void _showEndConditionSheet(BuildContext context) {
     HapticFeedback.mediumImpact();
     final colors = context.colors;
@@ -161,132 +143,188 @@ class SmartRecurrenceSelector extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) {
+        var activeRule = rule;
+        final countTextController = TextEditingController(text: '${activeRule.count ?? 10}');
+        final countFocusNode = FocusNode();
+
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                border: Border.all(color: colors.border),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: colors.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        Icon(Icons.event_repeat_rounded, size: 18, color: primaryColor),
-                        const SizedBox(width: 8),
-                        Text(
-                          'เงื่อนไขการสิ้นสุดทำซ้ำ',
-                          style: TextStyle(
-                            fontFamily: 'Prompt',
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                            color: colors.textPrimary,
+            final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+            return AnimatedPadding(
+              duration: const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  border: Border.all(color: colors.border),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 36,
+                          height: 4,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: colors.border,
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
+                      ),
+                      Row(
+                        children: [
+                          Icon(Icons.event_repeat_rounded, size: 18, color: primaryColor),
+                          const SizedBox(width: 8),
+                          Text(
+                            'เงื่อนไขการสิ้นสุดทำซ้ำ',
+                            style: TextStyle(
+                              fontFamily: 'Prompt',
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
 
-                    // 1. ตลอดไป (Forever)
-                    _buildEndOptionTile(
-                      context: context,
-                      title: 'ตลอดไป (ไม่มีกำหนด)',
-                      isSelected: rule.endType == RecurrenceEndType.forever,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        onChanged(rule.copyWith(
-                          endType: RecurrenceEndType.forever,
-                          clearUntilDate: true,
-                        ));
-                        Navigator.pop(ctx);
-                      },
-                    ),
+                      // 1. ตลอดไป (Forever)
+                      _buildEndOptionTile(
+                        context: context,
+                        title: 'ตลอดไป (ไม่มีกำหนด)',
+                        isSelected: activeRule.endType == RecurrenceEndType.forever,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          countFocusNode.unfocus();
+                          final newRule = activeRule.copyWith(
+                            endType: RecurrenceEndType.forever,
+                            clearUntilDate: true,
+                          );
+                          activeRule = newRule;
+                          onChanged(newRule);
+                          Navigator.pop(ctx);
+                        },
+                      ),
 
-                    // 2. ระบุจำนวนครั้ง (Count)
-                    _buildEndOptionTile(
-                      context: context,
-                      title: 'ตามจำนวนครั้งที่กำหนด (${rule.count ?? 10} ครั้ง)',
-                      isSelected: rule.endType == RecurrenceEndType.count,
-                      trailing: rule.endType == RecurrenceEndType.count
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _buildStepperBtn(
-                                  icon: Icons.remove_rounded,
-                                  onPressed: () {
-                                    final current = rule.count ?? 10;
-                                    if (current > 1) {
-                                      final newRule = rule.copyWith(count: current - 1);
-                                      onChanged(newRule);
-                                      setSheetState(() {});
-                                    }
-                                  },
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                                  child: Text(
-                                    '${rule.count ?? 10}',
-                                    style: TextStyle(
-                                      fontFamily: 'Prompt',
-                                      fontWeight: FontWeight.bold,
-                                      color: colors.textPrimary,
+                      // 2. ระบุจำนวนครั้ง (Count) - แสดงตัวเลขแบบพิมพ์ได้ในตัว พร้อมปุ่ม - และ +
+                      _buildEndOptionTile(
+                        context: context,
+                        title: 'ตามจำนวนครั้ง (${activeRule.count ?? 10} ครั้ง)',
+                        isSelected: activeRule.endType == RecurrenceEndType.count,
+                        trailing: activeRule.endType == RecurrenceEndType.count
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildStepperBtn(
+                                    icon: Icons.remove_rounded,
+                                    onPressed: () {
+                                      final current = activeRule.count ?? 10;
+                                      if (current > 1) {
+                                        final nextVal = current - 1;
+                                        final newRule = activeRule.copyWith(count: nextVal);
+                                        activeRule = newRule;
+                                        countTextController.text = '$nextVal';
+                                        onChanged(newRule);
+                                        setSheetState(() {});
+                                      }
+                                    },
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Container(
+                                    width: 44,
+                                    height: 30,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: colors.background,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: countFocusNode.hasFocus
+                                            ? primaryColor
+                                            : primaryColor.withValues(alpha: 0.35),
+                                        width: 1.2,
+                                      ),
+                                    ),
+                                    child: TextField(
+                                      controller: countTextController,
+                                      focusNode: countFocusNode,
+                                      textAlign: TextAlign.center,
+                                      keyboardType: TextInputType.number,
+                                      textInputAction: TextInputAction.done,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                        LengthLimitingTextInputFormatter(3),
+                                      ],
+                                      style: TextStyle(
+                                        fontFamily: 'Prompt',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: primaryColor,
+                                      ),
+                                      decoration: const InputDecoration(
+                                        border: InputBorder.none,
+                                        isDense: true,
+                                        contentPadding: EdgeInsets.zero,
+                                      ),
+                                      onChanged: (text) {
+                                        final val = int.tryParse(text);
+                                        if (val != null && val >= 1 && val <= 999) {
+                                          final newRule = activeRule.copyWith(count: val);
+                                          activeRule = newRule;
+                                          onChanged(newRule);
+                                          setSheetState(() {});
+                                        }
+                                      },
                                     ),
                                   ),
-                                ),
-                                _buildStepperBtn(
-                                  icon: Icons.add_rounded,
-                                  onPressed: () {
-                                    final current = rule.count ?? 10;
-                                    if (current < 999) {
-                                      final newRule = rule.copyWith(count: current + 1);
-                                      onChanged(newRule);
-                                      setSheetState(() {});
-                                    }
-                                  },
-                                ),
-                              ],
-                            )
-                          : null,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        final newRule = rule.copyWith(
-                          endType: RecurrenceEndType.count,
-                          count: rule.count ?? 10,
-                          clearUntilDate: true,
-                        );
-                        onChanged(newRule);
-                        setSheetState(() {});
-                      },
-                    ),
+                                  const SizedBox(width: 4),
+                                  _buildStepperBtn(
+                                    icon: Icons.add_rounded,
+                                    onPressed: () {
+                                      final current = activeRule.count ?? 10;
+                                      if (current < 999) {
+                                        final nextVal = current + 1;
+                                        final newRule = activeRule.copyWith(count: nextVal);
+                                        activeRule = newRule;
+                                        countTextController.text = '$nextVal';
+                                        onChanged(newRule);
+                                        setSheetState(() {});
+                                      }
+                                    },
+                                  ),
+                                ],
+                              )
+                            : null,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          final newRule = activeRule.copyWith(
+                            endType: RecurrenceEndType.count,
+                            count: activeRule.count ?? 10,
+                            clearUntilDate: true,
+                          );
+                          activeRule = newRule;
+                          onChanged(newRule);
+                          setSheetState(() {});
+                        },
+                      ),
 
                     // 3. จนถึงวันที่... (Until Date)
                     _buildEndOptionTile(
                       context: context,
-                      title: rule.untilDate != null
-                          ? 'จนถึง ${rule.getCollapsedSummary(baseDate).split('(').last.replaceAll(')', '')}'
+                      title: activeRule.untilDate != null
+                          ? 'จนถึง ${activeRule.getCollapsedSummary(baseDate).split('(').last.replaceAll(')', '')}'
                           : 'จนถึงวันที่ระบุ...',
-                      isSelected: rule.endType == RecurrenceEndType.untilDate,
+                      isSelected: activeRule.endType == RecurrenceEndType.untilDate,
                       trailing: Icon(Icons.calendar_month_rounded, size: 18, color: primaryColor),
                       onTap: () async {
                         HapticFeedback.selectionClick();
-                        final initial = rule.untilDate ??
+                        final initial = activeRule.untilDate ??
                             DateTime(baseDate.year, baseDate.month + 3, baseDate.day);
                         final picked = await AppDateTimePickerHelper.pickThaiDate(
                           context,
@@ -295,10 +333,12 @@ class SmartRecurrenceSelector extends StatelessWidget {
                           primaryColor: primaryColor,
                         );
                         if (picked != null) {
-                          onChanged(rule.copyWith(
+                          final newRule = activeRule.copyWith(
                             endType: RecurrenceEndType.untilDate,
                             untilDate: picked,
-                          ));
+                          );
+                          activeRule = newRule;
+                          onChanged(newRule);
                           if (ctx.mounted) Navigator.pop(ctx);
                         }
                       },
@@ -306,12 +346,13 @@ class SmartRecurrenceSelector extends StatelessWidget {
                   ],
                 ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
+            ),
+          );
+        },
+      );
+    },
+  );
+}
 
   Widget _buildEndOptionTile({
     required BuildContext context,
@@ -354,7 +395,6 @@ class SmartRecurrenceSelector extends StatelessWidget {
             ?trailing,
           ],
         ),
-
       ),
     );
   }
@@ -381,16 +421,16 @@ class SmartRecurrenceSelector extends StatelessWidget {
     final smartLabel = rule.getSmartLabel(baseDate);
 
     return InkWell(
-      onTap: () => _showFrequencyMenu(context),
+      onTap: () => _showDropdownMenu(context),
       onLongPress: isRecurring ? () => _showEndConditionSheet(context) : null,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
         decoration: BoxDecoration(
-          color: isRecurring ? primaryColor.withValues(alpha: 0.08) : colors.background,
-          borderRadius: BorderRadius.circular(8),
+          color: isRecurring ? primaryColor.withValues(alpha: 0.1) : colors.background,
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isRecurring ? primaryColor.withValues(alpha: 0.4) : colors.border,
+            color: isRecurring ? primaryColor.withValues(alpha: 0.5) : colors.border,
             width: isRecurring ? 1.2 : 1.0,
           ),
         ),
@@ -399,59 +439,52 @@ class SmartRecurrenceSelector extends StatelessWidget {
           children: [
             Icon(
               isRecurring ? Icons.repeat_on_rounded : Icons.repeat_rounded,
-              size: 14,
+              size: 13,
               color: isRecurring ? primaryColor : colors.textSecondary,
             ),
-            const SizedBox(width: 6),
-            Flexible(
+            const SizedBox(width: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 85),
               child: Text(
                 smartLabel,
                 style: TextStyle(
                   fontFamily: 'Prompt',
-                  fontSize: 12,
+                  fontSize: 11,
                   fontWeight: isRecurring ? FontWeight.bold : FontWeight.w500,
-                  color: isRecurring ? primaryColor : colors.textSecondary,
+                  color: isRecurring ? primaryColor : colors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             if (isRecurring) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: 3),
               GestureDetector(
                 onTap: () => _showEndConditionSheet(context),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                   decoration: BoxDecoration(
-                    color: primaryColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(4),
+                    color: primaryColor.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(3),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        rule.endType == RecurrenceEndType.forever
-                            ? 'ตลอดไป'
-                            : rule.endType == RecurrenceEndType.count
-                                ? '${rule.count ?? 10} ครั้ง'
-                                : 'ระบุวัน',
-                        style: TextStyle(
-                          fontFamily: 'Prompt',
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                          color: primaryColor,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      Icon(Icons.keyboard_arrow_down_rounded, size: 12, color: primaryColor),
-                    ],
+                  child: Text(
+                    rule.endType == RecurrenceEndType.forever
+                        ? 'ตลอดไป'
+                        : rule.endType == RecurrenceEndType.count
+                            ? '${rule.count ?? 10}x'
+                            : 'ระบุวัน',
+                    style: TextStyle(
+                      fontFamily: 'Prompt',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
+                    ),
                   ),
                 ),
               ),
-            ] else ...[
-              const SizedBox(width: 4),
-              Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: colors.textSecondary),
             ],
+            const SizedBox(width: 2),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 14, color: isRecurring ? primaryColor : colors.textSecondary),
           ],
         ),
       ),

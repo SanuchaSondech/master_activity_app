@@ -41,30 +41,6 @@ class CozyDateTimeBar extends StatelessWidget {
     return '$h:$m';
   }
 
-  String _calculateDurationString(TimeOfDay start, TimeOfDay end) {
-    int startMinutes = start.hour * 60 + start.minute;
-    int endMinutes = end.hour * 60 + end.minute;
-
-    if (endMinutes < startMinutes) {
-      endMinutes += 24 * 60; // ข้ามวัน
-    }
-
-    final diffMinutes = endMinutes - startMinutes;
-    if (diffMinutes == 0) {
-      return '0 นาที';
-    }
-
-    final hours = diffMinutes ~/ 60;
-    final minutes = diffMinutes % 60;
-
-    if (hours > 0 && minutes > 0) {
-      return '$hours ชม. $minutes นาที';
-    } else if (hours > 0) {
-      return '$hours ชม.';
-    } else {
-      return '$minutes นาที';
-    }
-  }
 
   Future<void> _pickDate(BuildContext context) async {
     final picked = await AppDateTimePickerHelper.pickThaiDate(
@@ -112,6 +88,7 @@ class CozyDateTimeBar extends StatelessWidget {
         children: [
           // 📅 แถวบน: วันที่ + สลับตลอดวัน
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               GestureDetector(
                 onTap: () => _pickDate(context),
@@ -140,53 +117,63 @@ class CozyDateTimeBar extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: GestureDetector(
-                    onTap: () => onAllDayChanged(!isAllDay),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'ตลอดวัน',
-                          style: TextStyle(
-                            fontFamily: 'Prompt',
-                            fontSize: 11,
-                            color: isAllDay ? primaryColor : colors.textSecondary,
-                            fontWeight: isAllDay ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Transform.scale(
-                          scale: 0.75,
-                          child: Switch(
-                            value: isAllDay,
-                            onChanged: onAllDayChanged,
-                            activeThumbColor: primaryColor,
-                            activeTrackColor: primaryColor.withValues(alpha: 0.35),
-                            inactiveThumbColor: Colors.white,
-                            inactiveTrackColor: colors.border,
-                            trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-                              if (states.contains(WidgetState.selected)) {
-                                return Colors.transparent;
-                              }
-                              return colors.border;
-                            }),
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
-                      ],
+              GestureDetector(
+                onTap: () => onAllDayChanged(!isAllDay),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'ตลอดวัน',
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: 11,
+                        color: isAllDay ? primaryColor : colors.textSecondary,
+                        fontWeight: isAllDay ? FontWeight.bold : FontWeight.normal,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    Transform.scale(
+                      scale: 0.75,
+                      child: Switch(
+                        value: isAllDay,
+                        onChanged: onAllDayChanged,
+                        activeThumbColor: primaryColor,
+                        activeTrackColor: primaryColor.withValues(alpha: 0.35),
+                        inactiveThumbColor: Colors.white,
+                        inactiveTrackColor: colors.border,
+                        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.selected)) {
+                            return Colors.transparent;
+                          }
+                          return colors.border;
+                        }),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
 
-          // ⏰ แถวล่าง: เวลาเริ่มต้น - สิ้นสุด (ซ่อนถ้าเลือกตลอดวัน)
-          if (!isAllDay) ...[
+          // ⏰ แถวล่าง: เวลาเริ่มต้น - สิ้นสุด หรือ แสดงการทำซ้ำเมื่อเปิดตลอดวัน
+          if (isAllDay) ...[
+            if (onRecurrenceRuleChanged != null) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(Icons.repeat_rounded, size: 14, color: primaryColor),
+                  const SizedBox(width: 6),
+                  SmartRecurrenceSelector(
+                    baseDate: date,
+                    rule: recurrenceRule ?? EventRecurrenceRule.none(),
+                    onChanged: onRecurrenceRuleChanged!,
+                    primaryColor: primaryColor,
+                  ),
+                ],
+              ),
+            ],
+          ] else ...[
             const SizedBox(height: 6),
             Row(
               children: [
@@ -240,34 +227,14 @@ class CozyDateTimeBar extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      _calculateDurationString(startTime, endTime),
-                      style: TextStyle(
-                        fontFamily: 'Prompt',
-                        fontSize: 10.5,
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-
-          // 🔁 แถวที่ 3 (ใหม่): การทำซ้ำอัจฉริยะ (Dedicated Recurrence Row - แสดงเสมอ ไม่ถูกซ่อนเมื่อเปิดตลอดวัน)
-          if (onRecurrenceRuleChanged != null) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: SmartRecurrenceSelector(
-                    baseDate: date,
-                    rule: recurrenceRule ?? EventRecurrenceRule.none(),
-                    onChanged: onRecurrenceRuleChanged!,
-                    primaryColor: primaryColor,
+                    child: onRecurrenceRuleChanged != null
+                        ? SmartRecurrenceSelector(
+                            baseDate: date,
+                            rule: recurrenceRule ?? EventRecurrenceRule.none(),
+                            onChanged: onRecurrenceRuleChanged!,
+                            primaryColor: primaryColor,
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ),
               ],

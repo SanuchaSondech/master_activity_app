@@ -10,12 +10,14 @@ class CreateTodoModal extends StatelessWidget {
   final DateTime initialDate;
   final ValueChanged<CalendarEvent> onCreated;
   final List<CalendarShelfItem>? availableCalendars;
+  final String? initialCalendarTitle;
 
   const CreateTodoModal({
     super.key,
     required this.initialDate,
     required this.onCreated,
     this.availableCalendars,
+    this.initialCalendarTitle,
   });
 
   /// ฟังก์ชันเปิด Modal จากจุดกดจริง (Origin-Aware Morphing)
@@ -24,6 +26,7 @@ class CreateTodoModal extends StatelessWidget {
     required DateTime initialDate,
     required ValueChanged<CalendarEvent> onCreated,
     List<CalendarShelfItem>? availableCalendars,
+    String? initialCalendarTitle,
     Rect? sourceRect,
   }) {
     final screenSize = MediaQuery.of(context).size;
@@ -42,6 +45,7 @@ class CreateTodoModal extends StatelessWidget {
           initialDate: initialDate,
           onCreated: onCreated,
           availableCalendars: availableCalendars,
+          initialCalendarTitle: initialCalendarTitle,
         ),
       ),
     );
@@ -53,6 +57,7 @@ class CreateTodoModal extends StatelessWidget {
       initialDate: initialDate,
       onCreated: onCreated,
       availableCalendars: availableCalendars,
+      initialCalendarTitle: initialCalendarTitle,
     );
   }
 }

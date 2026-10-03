@@ -19,12 +19,14 @@ class CreateTodoForm extends StatefulWidget {
   final DateTime initialDate;
   final ValueChanged<CalendarEvent> onCreated;
   final List<CalendarShelfItem>? availableCalendars;
+  final String? initialCalendarTitle;
 
   const CreateTodoForm({
     super.key,
     required this.initialDate,
     required this.onCreated,
     this.availableCalendars,
+    this.initialCalendarTitle,
   });
 
   @override
@@ -63,7 +65,11 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
     super.initState();
     _titleController = TextEditingController();
     _descriptionController = TextEditingController();
-    _selectedDate = widget.initialDate;
+    _selectedDate = DateTime(
+      widget.initialDate.year,
+      widget.initialDate.month,
+      widget.initialDate.day,
+    );
 
     // เตรียมรายการหมวดหมู่ปฏิทินจากเล่มที่ผู้ใช้สร้าง (ทำความสะอาดชื่อ ไม่ให้มีอิโมจิปฏิทินปน)
     if (widget.availableCalendars != null && widget.availableCalendars!.isNotEmpty) {
@@ -91,9 +97,26 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
       ];
     }
 
-    // Auto-inherit สีและไอคอนจากหมวดหมู่แรก
-    _selectedColor = _calendarBooks[0]['color'] as Color;
-    _selectedIcon = _calendarBooks[0]['defaultIcon'] as String?;
+    // เลือกลำดับหมวดหมู่ปฏิทินเริ่มต้นตาม initialCalendarTitle ถ้ามี
+    if (widget.initialCalendarTitle != null && widget.initialCalendarTitle!.isNotEmpty) {
+      String normalize(String s) => s
+          .replaceAll(RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]', unicode: true), '')
+          .replaceAll('🗓️', '')
+          .replaceAll('📅', '')
+          .replaceAll('📖', '')
+          .trim()
+          .toLowerCase();
+
+      final target = normalize(widget.initialCalendarTitle!);
+      final matchIdx = _calendarBooks.indexWhere((b) => normalize(b['title'] as String) == target);
+      if (matchIdx != -1) {
+        _selectedBookIndex = matchIdx;
+      }
+    }
+
+    // Auto-inherit สีและไอคอนจากหมวดหมู่ที่เลือก
+    _selectedColor = _calendarBooks[_selectedBookIndex]['color'] as Color;
+    _selectedIcon = _calendarBooks[_selectedBookIndex]['defaultIcon'] as String?;
 
     // เคลียร์ข้อความแจ้งเตือนทันทีเมื่อผู้ใช้เริ่มพิมพ์
     _titleController.addListener(_clearError);
@@ -149,7 +172,11 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
       color: _selectedColor,
       title: title,
       description: _descriptionController.text.trim(),
-      date: _selectedDate,
+      date: DateTime(
+        _selectedDate.year,
+        _selectedDate.month,
+        _selectedDate.day,
+      ),
       startTime: _isAllDay ? null : '${_startTime.hour.toString().padLeft(2, '0')}:${_startTime.minute.toString().padLeft(2, '0')}',
       endTime: _isAllDay ? null : '${_endTime.hour.toString().padLeft(2, '0')}:${_endTime.minute.toString().padLeft(2, '0')}',
       isAllDay: _isAllDay,

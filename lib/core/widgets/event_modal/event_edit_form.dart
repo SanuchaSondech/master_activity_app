@@ -105,8 +105,8 @@ class _EventEditFormState extends State<EventEditForm> {
       _selectedBookIndex = index;
       final book = widget.calendarBooks[index];
       _selectedColor = book['color'] as Color;
-      if (_selectedIcon == null || _selectedIcon == '🗓️') {
-        _selectedIcon = book['defaultIcon'] as String;
+      if (_selectedIcon == null || _selectedIcon == '🗓️' || _selectedIcon == '📅') {
+        _selectedIcon = book['defaultIcon'] as String?;
       }
     });
   }
@@ -161,69 +161,71 @@ class _EventEditFormState extends State<EventEditForm> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 🏷️ 1. หัวข้อและปุ่มลบ
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final mediaQuery = MediaQuery.of(context);
+    final availableHeight = mediaQuery.size.height - mediaQuery.viewInsets.bottom;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: (availableHeight - 64).clamp(240.0, availableHeight),
+      ),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 🏷️ 1. หัวข้อและปุ่มลบ
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: _selectedColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Center(
-                    child: (_selectedIcon != null &&
-                            _selectedIcon!.isNotEmpty &&
-                            _selectedIcon != '🗓️' &&
-                            _selectedIcon != '📅')
-                        ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
-                        : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: _selectedColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: (_selectedIcon != null &&
+                                _selectedIcon!.isNotEmpty &&
+                                _selectedIcon != '🗓️' &&
+                                _selectedIcon != '📅')
+                            ? Text(_selectedIcon!, style: const TextStyle(fontSize: 15))
+                            : Icon(Icons.edit_calendar_rounded, size: 16, color: _selectedColor),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'แก้ไขกิจกรรม',
+                      style: TextStyle(
+                        fontFamily: 'Prompt',
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  'แก้ไขกิจกรรม',
-                  style: TextStyle(
-                    fontFamily: 'Prompt',
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: colors.textPrimary,
+                if (widget.onDeleteEvent != null)
+                  IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onDeleteEvent!(widget.event);
+                    },
+                    icon: Icon(Icons.delete_outline_rounded, size: 21, color: colors.danger),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
                   ),
-                ),
               ],
             ),
-            if (widget.onDeleteEvent != null)
-              IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  widget.onDeleteEvent!(widget.event);
-                },
-                icon: Icon(Icons.delete_outline_rounded, size: 21, color: colors.danger),
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-          ],
-        ),
 
-        const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-        // 📜 2. ส่วนกรอกข้อมูล เลื่อนได้นุ่มนวล (Scrollable Body)
-        Expanded(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 📝 2. ช่องใส่ชื่อกิจกรรม
-        TextField(
+            // 📝 2. ช่องใส่ชื่อกิจกรรม
+            TextField(
           controller: _titleController,
           autofocus: true,
           style: TextStyle(
@@ -484,11 +486,9 @@ class _EventEditFormState extends State<EventEditForm> {
           ),
         ],
         const SizedBox(height: 4),
-      ],
-    ),
-  ),
-),
-      ],
+          ],
+        ),
+      ),
     );
   }
 }

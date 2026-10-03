@@ -126,6 +126,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 },
                 child: MasterCalendar(
                   focusCanvasKey: _focusCanvasKey,
+                  activeCalendarTitles: _activeCalendarTitles,
                   onDateSelected: (date) {
                     final normalized = DateTime(date.year, date.month, date.day);
                     setState(() {
@@ -210,6 +211,12 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                   onExpandChanged: _setDetailsExpanded,
                   onAddEvent: widget.onAddEvent,
                   activeCalendarTitles: _activeCalendarTitles,
+                  onDateSelected: (newDate) {
+                    setState(() {
+                      _selectedDate = newDate;
+                    });
+                    widget.onDateSelected?.call(newDate);
+                  },
                 ),
                 // 🧰 2. โหมด Focus: ถาดเครื่องมือของส่วนกลาง
                 secondChild: FocusToolboxDock(

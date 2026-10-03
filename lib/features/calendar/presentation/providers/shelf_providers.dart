@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../../../../core/models/calendar_shelf_item_model.dart';
 import '../../domain/repositories/calendar_repository.dart';
 import '../../domain/repositories/shelf_repository.dart';
@@ -20,13 +21,16 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
 
   /// ➕ เพิ่มปฏิทินใหม่ — อัปเดต UI ทันที 0ms ไม่ต้องรอเน็ต พร้อม Rollback หากเกิดข้อผิดพลาด
   Future<void> addCalendar(CalendarShelfItem item) async {
+    final safeItem = (item.id != null && item.id!.isNotEmpty)
+        ? item
+        : item.copyWith(id: const Uuid().v4());
     final previousState = state.valueOrNull ?? [];
-    final updated = [...previousState, item];
+    final updated = [...previousState, safeItem];
     state = AsyncData(updated);
 
     try {
       final repo = ref.read(shelfRepositoryProvider);
-      await repo.addShelfCalendar(item);
+      await repo.addShelfCalendar(safeItem);
     } catch (e, st) {
       developer.log(
         'Failed to add shelf calendar, rolling back optimistic update',

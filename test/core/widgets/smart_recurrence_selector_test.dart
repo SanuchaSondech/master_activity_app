@@ -23,7 +23,7 @@ void main() {
       ),
     );
 
-    expect(find.text('ไม่ทำซ้ำ'), findsOneWidget);
+    expect(find.text('ครั้งเดียว'), findsOneWidget);
     expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
     expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
   });
@@ -51,7 +51,7 @@ void main() {
       ),
     );
 
-    expect(find.text('ทุกวันศุกร์'), findsOneWidget);
+    expect(find.text('ทุกสัปดาห์'), findsOneWidget);
     expect(find.text('ตลอดไป'), findsOneWidget);
     expect(find.byIcon(Icons.repeat_on_rounded), findsOneWidget);
   });

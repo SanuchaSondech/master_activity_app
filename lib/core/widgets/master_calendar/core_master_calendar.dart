@@ -151,6 +151,13 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
     });
 
     _initSelectionPosition();
+    widget.eventStoreRevision.addListener(_onRevisionChanged);
+  }
+
+  void _onRevisionChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _initSelectionPosition() {
@@ -166,6 +173,11 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
   @override
   void didUpdateWidget(covariant CoreMasterCalendar oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.eventStoreRevision != widget.eventStoreRevision) {
+      oldWidget.eventStoreRevision.removeListener(_onRevisionChanged);
+      widget.eventStoreRevision.addListener(_onRevisionChanged);
+    }
 
     final bool monthChanged = oldWidget.focusedMonth.year != widget.focusedMonth.year ||
         oldWidget.focusedMonth.month != widget.focusedMonth.month;
@@ -203,6 +215,7 @@ class CoreMasterCalendarState extends State<CoreMasterCalendar>
 
   @override
   void dispose() {
+    widget.eventStoreRevision.removeListener(_onRevisionChanged);
     _revealController.dispose();
     _waveController.dispose();
     _springBackController.dispose();

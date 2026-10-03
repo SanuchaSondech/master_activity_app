@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/calendar_event_model.dart';
+import '../../../../core/models/calendar_shelf_item_model.dart';
 import '../../../../core/models/holiday_model.dart';
 import '../../../../core/services/holiday_service.dart';
 import 'package:master_activity_app/core/theme/theme.dart';
@@ -26,6 +28,7 @@ class CalendarDetailsSection extends ConsumerStatefulWidget {
   final ValueChanged<bool>? onExpandChanged;
   final VoidCallback? onAddEvent;
   final Set<String>? activeCalendarTitles;
+  final ValueChanged<DateTime>? onDateSelected;
 
   const CalendarDetailsSection({
     super.key,
@@ -35,6 +38,7 @@ class CalendarDetailsSection extends ConsumerStatefulWidget {
     this.onExpandChanged,
     this.onAddEvent,
     this.activeCalendarTitles,
+    this.onDateSelected,
   });
 
   @override
@@ -71,14 +75,24 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     if (mounted) setState(() => _holiday = holiday);
   }
 
+  DateTime get _normalizedSelectedDate => DateTime(
+        widget.selectedDate.year,
+        widget.selectedDate.month,
+        widget.selectedDate.day,
+      );
+
   /// 🪵 กรองรายการกิจกรรมตามปฏิทินที่เปิดอยู่บนหิ้ง (Shelf Filter)
-  List<CalendarEvent> _applyShelfFilter(List<CalendarEvent> events) {
+  List<CalendarEvent> _applyShelfFilter(
+    List<CalendarEvent> events,
+    List<CalendarShelfItem> shelfCalendars,
+  ) {
     if (widget.activeCalendarTitles == null || widget.activeCalendarTitles!.isEmpty) {
       return events;
     }
 
     String normalize(String s) {
       return s
+          .replaceAll(RegExp(r'[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]', unicode: true), '')
           .replaceAll('🗓️', '')
           .replaceAll('📅', '')
           .replaceAll('📖', '')
@@ -88,38 +102,112 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
 
     final normalizedActive = widget.activeCalendarTitles!.map(normalize).toSet();
 
+    // ดึงรายการ Shelf Calendars เพื่อแมป ID และชื่อปฏิทินที่กำลังเปิดอยู่บนหิ้ง
+    final activeCalendarIds = <String>{};
+    for (final cal in shelfCalendars) {
+      final normCalTitle = normalize(cal.title);
+      final isTitleActive = widget.activeCalendarTitles!.contains(cal.title) ||
+          normalizedActive.contains(normCalTitle);
+      if (isTitleActive && cal.id != null && cal.id!.isNotEmpty) {
+        activeCalendarIds.add(cal.id!);
+      }
+    }
+
     return events.where((e) {
+      // 1. ถ้ามี calendarId และตรงกับเล่มที่เปิดอยู่บนหิ้ง
+      if (e.calendarId.isNotEmpty && activeCalendarIds.contains(e.calendarId)) {
+        return true;
+      }
+
+      // 1.1 ตรวจสอบว่า calendarId ตรงกับ calendar เล่มใดบนหิ้งที่กำลัง active
+      for (final cal in shelfCalendars) {
+        if (cal.id != null && cal.id == e.calendarId) {
+          final normCalTitle = normalize(cal.title);
+          if (widget.activeCalendarTitles!.contains(cal.title) ||
+              normalizedActive.contains(normCalTitle)) {
+            return true;
+          }
+        }
+      }
+
+      // 2. ถ้าเทียบกับชื่อปฏิทิน
       final normName = normalize(e.calendarName);
-      return widget.activeCalendarTitles!.any((active) {
-        final normActive = normalize(active);
-        return normName == normActive ||
-            normActive.contains(normName) ||
-            normName.contains(normActive) ||
-            active.contains(e.calendarId) ||
-            e.calendarId == active;
-      }) || normalizedActive.contains(normName);
+      if (normName.isNotEmpty) {
+        if (normalizedActive.contains(normName)) return true;
+        for (final active in widget.activeCalendarTitles!) {
+          final normActive = normalize(active);
+          if (normActive.isNotEmpty &&
+              (normName == normActive ||
+               normActive.contains(normName) ||
+               normName.contains(normActive) ||
+               active == e.calendarId ||
+               active.contains(e.calendarId))) {
+            return true;
+          }
+        }
+      }
+
+      // 2.1 Fallback กิจกรรมทั่วไป (general / ปฏิทินทั่วไป) ให้แสดงเสมอเมื่อ activeCalendarTitles มีปฏิทินทั่วไป
+      if ((e.calendarId == 'general' || e.calendarId.isEmpty || normName == 'ปฏิทินทั่วไป') &&
+          normalizedActive.any((a) => a.contains('ปฏิทินทั่วไป') || a.contains('ทั่วไป') || a.isEmpty)) {
+        return true;
+      }
+
+      // 3. Fallback: ถ้าบนหิ้งมีปฏิทินเล่มเดียว ให้แสดงกิจกรรมเสมอ
+      if (shelfCalendars.length <= 1) {
+        return true;
+      }
+
+      return false;
     }).toList();
   }
 
-  Future<void> _toggleEventCompletion(CalendarEvent event) async {
-    final nextState = !event.isCompleted;
-    await ref
-        .read(calendarRepositoryProvider)
-        .toggleEventCompletion(event, widget.selectedDate, nextState);
+  Future<void> _toggleEventCompletion(CalendarEvent event, [bool? targetState]) async {
+    final nextState = targetState ?? !event.isCompleted;
+
+    // ⚡ 1. Optimistic UI update: อัปเดต UI ทันทีใน 0ms
     ref.read(eventStoreRevisionProvider.notifier).state++;
-    ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
     ref.invalidate(achievementProgressMapProvider);
     if (nextState) {
       ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
       ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('streak');
     }
+
+    // 2. Background: บันทึกลง SQLite และซิงค์ขึ้น Supabase
+    unawaited(
+      ref
+          .read(calendarRepositoryProvider)
+          .toggleEventCompletion(event, _normalizedSelectedDate, nextState)
+          .then((_) {
+        if (mounted) {
+          ref.read(eventStoreRevisionProvider.notifier).state++;
+          ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
+        }
+      }),
+    );
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
-    await ref.read(calendarRepositoryProvider).updateEvent(updated);
+    // ⚡ 1. Optimistic UI update: อัปเดต UI ทันทีใน 0ms
     ref.read(eventStoreRevisionProvider.notifier).state++;
-    ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
+    if (updated.date != _normalizedSelectedDate) {
+      ref.invalidate(calendarEventsProvider(
+        DateTime(updated.date.year, updated.date.month, updated.date.day),
+      ));
+    }
     ref.invalidate(achievementProgressMapProvider);
+
+    // 2. Background: บันทึกลง SQLite และซิงค์ขึ้น Supabase
+    unawaited(
+      ref.read(calendarRepositoryProvider).updateEvent(updated).then((_) {
+        if (mounted) {
+          ref.read(eventStoreRevisionProvider.notifier).state++;
+          ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
+        }
+      }),
+    );
   }
 
   Future<void> _deleteEvent(CalendarEvent event) async {
@@ -197,7 +285,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
 
     await ref.read(calendarRepositoryProvider).deleteEvent(event);
     ref.read(eventStoreRevisionProvider.notifier).state++;
-    ref.invalidate(calendarEventsProvider(widget.selectedDate));
+    ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
     ref.invalidate(achievementProgressMapProvider);
     ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
     if (mounted) {
@@ -224,18 +312,32 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       return;
     }
 
-    final shelfCalendars = ref.read(shelfCalendarsProvider).valueOrNull;
+    final shelfCalendars = ref.read(shelfCalendarsProvider).valueOrNull ??
+        await ref.read(shelfCalendarsProvider.future);
+
+    if (!mounted) return;
 
     CreateTodoModal.show(
       context,
-      initialDate: widget.selectedDate,
+      initialDate: _normalizedSelectedDate,
       availableCalendars: shelfCalendars,
+      initialCalendarTitle: widget.activeCalendarTitles?.firstOrNull,
       sourceRect: sourceRect,
       onCreated: (newEvent) async {
-        await ref.read(calendarRepositoryProvider).addEvent(newEvent);
+        final normalizedNewDate = DateTime(
+          newEvent.date.year,
+          newEvent.date.month,
+          newEvent.date.day,
+        );
+        final safeNewEvent = newEvent.copyWith(date: normalizedNewDate);
+
+        await ref.read(calendarRepositoryProvider).addEvent(safeNewEvent);
         ref.read(eventStoreRevisionProvider.notifier).state++;
-        ref.invalidate(calendarEventsProvider(widget.selectedDate));
-        ref.invalidate(calendarEventsProvider(newEvent.date));
+        ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
+        if (normalizedNewDate != _normalizedSelectedDate) {
+          ref.invalidate(calendarEventsProvider(normalizedNewDate));
+          widget.onDateSelected?.call(normalizedNewDate);
+        }
         ref.invalidate(achievementProgressMapProvider);
         ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
 
@@ -269,7 +371,8 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
     final int thaiYear = widget.selectedDate.year + 543;
     final String formattedDate = 'วัน$thaiDayNameที่ ${widget.selectedDate.day} $thaiMonth $thaiYear';
 
-    final eventsAsync = ref.watch(calendarEventsProvider(widget.selectedDate));
+    final eventsAsync = ref.watch(calendarEventsProvider(_normalizedSelectedDate));
+    final shelfCalendars = ref.watch(shelfCalendarsProvider).valueOrNull ?? [];
     final colors = context.colors;
 
     return Container(
@@ -369,11 +472,10 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
               ),
               error: (err, stack) => CalendarEventEmptyState(onAddEvent: _handleOpenCreateTodo),
               data: (events) {
-                final displayed = _applyShelfFilter(events);
+                final displayed = _applyShelfFilter(events, shelfCalendars);
                 if (displayed.isEmpty) {
                   return CalendarEventEmptyState(onAddEvent: _handleOpenCreateTodo);
                 }
-                final shelfCalendars = ref.watch(shelfCalendarsProvider).valueOrNull;
                 return ListView.separated(
                   padding: EdgeInsets.zero,
                   physics: const BouncingScrollPhysics(),
@@ -399,7 +501,7 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onTapCard: (ctx, evt, [sourceRect]) => EventDetailCardModal.show(
                         ctx,
                         event: evt,
-                        onToggleComplete: (e) => _updateEvent(e),
+                        onToggleComplete: (e) => _toggleEventCompletion(e, e.isCompleted),
                         onUpdateEvent: _updateEvent,
                         onDeleteEvent: (e) => _deleteEvent(e),
                         availableCalendars: shelfCalendars,
