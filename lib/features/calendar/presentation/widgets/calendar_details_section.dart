@@ -380,11 +380,11 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: colors.border, width: 1.5),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0A000000),
+            color: colors.woodDark.withValues(alpha: 0.05),
             blurRadius: 10,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),

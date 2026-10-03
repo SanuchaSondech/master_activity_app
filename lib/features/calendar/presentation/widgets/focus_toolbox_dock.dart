@@ -128,8 +128,10 @@ class _FocusToolboxDockState extends State<FocusToolboxDock> {
         boxShadow: [
           BoxShadow(
             color: showTrashMode
-                ? (widget.isDropTargetActive ? const Color(0x33E53935) : const Color(0x18E57373))
-                : const Color(0x0A000000),
+                ? (widget.isDropTargetActive
+                    ? colors.danger.withValues(alpha: 0.20)
+                    : colors.danger.withValues(alpha: 0.10))
+                : colors.woodDark.withValues(alpha: 0.05),
             blurRadius: showTrashMode ? 14 : 10,
             offset: const Offset(0, 4),
           ),

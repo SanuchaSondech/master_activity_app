@@ -99,6 +99,10 @@ class PaletteTokens implements AppThemeColors {
   @override final Color doorPlanks;
   @override final Color inputFocusFill;
 
+  // 🪵 Rustic Log Title Outline & Shadow Tokens
+  @override final Color logTitleOutline;
+  @override final Color logTitleShadow;
+
   const PaletteTokens({
     required this.background,
     required this.surface,
@@ -177,6 +181,8 @@ class PaletteTokens implements AppThemeColors {
     required this.ivyLeaf,
     required this.doorPlanks,
     required this.inputFocusFill,
+    required this.logTitleOutline,
+    required this.logTitleShadow,
   });
 
   factory PaletteTokens.fromMap(Map<String, dynamic> m, {PaletteTokens? fallback}) {
@@ -270,6 +276,8 @@ class PaletteTokens implements AppThemeColors {
       ivyLeaf: c(m['ivyLeaf'], fallback?.ivyLeaf ?? const Color(0xFF88A86C)),
       doorPlanks: c(m['doorPlanks'], fallback?.doorPlanks ?? const Color(0xFF4A3E37)),
       inputFocusFill: c(m['inputFocusFill'], fallback?.inputFocusFill ?? const Color(0xFFFFF9E6)),
+      logTitleOutline: c(m['logTitleOutline'], fallback?.logTitleOutline ?? const Color(0xFF2C221A)),
+      logTitleShadow: c(m['logTitleShadow'], fallback?.logTitleShadow ?? const Color(0xFF1E1712)),
     );
   }
 }

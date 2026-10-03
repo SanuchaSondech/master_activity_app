@@ -98,4 +98,8 @@ abstract class AppThemeColors {
   Color get ivyLeaf;
   Color get doorPlanks;
   Color get inputFocusFill;
+
+  // 🪵 Rustic Log Title Outline & Shadow Tokens
+  Color get logTitleOutline;
+  Color get logTitleShadow;
 }

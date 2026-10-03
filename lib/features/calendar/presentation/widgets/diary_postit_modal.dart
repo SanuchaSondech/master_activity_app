@@ -50,11 +50,11 @@ class DiaryPostitModal extends StatelessWidget {
         color: colors.background,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: colors.border, width: 1.5),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black26,
+            color: colors.woodDark.withValues(alpha: 0.20),
             blurRadius: 16,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -145,11 +145,11 @@ class DiaryPostitModal extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: colors.postitYellow, // สีเหลืองโพสต์อิท
                           borderRadius: BorderRadius.circular(8),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x15000000),
+                              color: colors.woodDark.withValues(alpha: 0.10),
                               blurRadius: 8,
-                              offset: Offset(2, 4),
+                              offset: const Offset(2, 4),
                             ),
                           ],
                           border: Border.all(color: colors.postitYellowBorder, width: 1),

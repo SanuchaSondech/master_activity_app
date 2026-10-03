@@ -81,7 +81,9 @@
     "ivyStem": "#708A58",
     "ivyLeaf": "#88A86C",
     "doorPlanks": "#4A3E37",
-    "inputFocusFill": "#FFF9E6"
+    "inputFocusFill": "#FFF9E6",
+    "logTitleOutline": "#2C221A",
+    "logTitleShadow": "#1E1712"
   },
   "dark": {
     "background": "#1E1B18",
@@ -160,6 +162,8 @@
     "ivyStem": "#4E6B3E",
     "ivyLeaf": "#617D50",
     "doorPlanks": "#302722",
-    "inputFocusFill": "#352F26"
+    "inputFocusFill": "#352F26",
+    "logTitleOutline": "#181411",
+    "logTitleShadow": "#0F0C0A"
   }
 }

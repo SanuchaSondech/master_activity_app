@@ -211,11 +211,11 @@ class _EditCalendarModalState extends State<EditCalendarModal> {
         color: colors.background,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: colors.border, width: 1.5),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Colors.black26,
+            color: colors.woodDark.withValues(alpha: 0.20),
             blurRadius: 16,
-            offset: Offset(0, 4),
+            offset: const Offset(0, 4),
           ),
         ],
       ),
