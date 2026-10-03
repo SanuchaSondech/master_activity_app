@@ -6,13 +6,15 @@ import 'painters/castle_roof_painter.dart';
 /// Combines the pointed gable roof with clipped scalloped shingles, brick chimney,
 /// animated vector smoke puffs, and the circular dormer attic window holding the cat mascot.
 class CastleRoofSection extends StatelessWidget {
-  final CastleAtmosphereTheme atmosphere;
+  final Color? roofColor;
+  final Color? shingleColor;
   final Animation<double> smokePuffAnim;
   final Widget catMascot;
 
   const CastleRoofSection({
     super.key,
-    required this.atmosphere,
+    this.roofColor,
+    this.shingleColor,
     required this.smokePuffAnim,
     required this.catMascot,
   });
@@ -90,8 +92,8 @@ class CastleRoofSection extends StatelessWidget {
             CustomPaint(
               size: const Size(roofWidth, roofHeight),
               painter: CastleRoofPainter(
-                roofColor: atmosphere.primary,
-                shingleColor: atmosphere.dark,
+                roofColor: roofColor ?? palette.castleRoof,
+                shingleColor: shingleColor ?? palette.castleRoofDark,
                 woodDark: palette.woodDark,
                 woodWarm: palette.woodWarm,
                 woodFrame: palette.woodFrame,

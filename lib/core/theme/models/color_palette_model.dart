@@ -58,6 +58,31 @@ class PaletteTokens implements AppThemeColors {
   @override final Color postitPurple;
   @override final Color postitPurpleText;
 
+  // 🏰 Castle Atmosphere & Auth Tokens
+  @override final Color castleRoof;
+  @override final Color castleRoofDark;
+  @override final Color castleCanvas;
+  @override final Color authBackground;
+  @override final Color authBackgroundSage;
+  @override final Color castleRoofSage;
+  @override final Color castleRoofSageDark;
+
+  // 🐱 Cat Mascot Tokens (Calico / Terracotta Mode)
+  @override final Color catFur;
+  @override final Color catStripe;
+  @override final Color catInnerEar;
+  @override final Color catNose;
+  @override final Color catEye;
+  @override final Color catBlush;
+
+  // 🐱 Cat Mascot Tokens (Russian Blue / Sage Mode)
+  @override final Color catFurSage;
+  @override final Color catStripeSage;
+  @override final Color catInnerEarSage;
+  @override final Color catNoseSage;
+  @override final Color catEyeSage;
+  @override final Color catBlushSage;
+
   const PaletteTokens({
     required this.background,
     required this.surface,
@@ -105,6 +130,25 @@ class PaletteTokens implements AppThemeColors {
     required this.postitBlueText,
     required this.postitPurple,
     required this.postitPurpleText,
+    required this.castleRoof,
+    required this.castleRoofDark,
+    required this.castleCanvas,
+    required this.authBackground,
+    required this.authBackgroundSage,
+    required this.castleRoofSage,
+    required this.castleRoofSageDark,
+    required this.catFur,
+    required this.catStripe,
+    required this.catInnerEar,
+    required this.catNose,
+    required this.catEye,
+    required this.catBlush,
+    required this.catFurSage,
+    required this.catStripeSage,
+    required this.catInnerEarSage,
+    required this.catNoseSage,
+    required this.catEyeSage,
+    required this.catBlushSage,
   });
 
   factory PaletteTokens.fromMap(Map<String, dynamic> m, {PaletteTokens? fallback}) {
@@ -163,6 +207,28 @@ class PaletteTokens implements AppThemeColors {
       postitBlueText: c(m['postitBlueText'], fallback?.postitBlueText ?? const Color(0xFF1D3557)),
       postitPurple: c(m['postitPurple'], fallback?.postitPurple ?? const Color(0xFFE0C3FC)),
       postitPurpleText: c(m['postitPurpleText'], fallback?.postitPurpleText ?? const Color(0xFF4A126B)),
+
+      castleRoof: c(m['castleRoof'], fallback?.castleRoof ?? const Color(0xFFE07A5F)),
+      castleRoofDark: c(m['castleRoofDark'], fallback?.castleRoofDark ?? const Color(0xFF9E4732)),
+      castleCanvas: c(m['castleCanvas'], fallback?.castleCanvas ?? const Color(0xFFFDFBF7)),
+      authBackground: c(m['authBackground'], fallback?.authBackground ?? const Color(0xFFF4EDE2)),
+      authBackgroundSage: c(m['authBackgroundSage'], fallback?.authBackgroundSage ?? const Color(0xFFE8EFEA)),
+      castleRoofSage: c(m['castleRoofSage'], fallback?.castleRoofSage ?? const Color(0xFF81B29A)),
+      castleRoofSageDark: c(m['castleRoofSageDark'], fallback?.castleRoofSageDark ?? const Color(0xFF4E7763)),
+
+      catFur: c(m['catFur'], fallback?.catFur ?? const Color(0xFFF8F5F0)),
+      catStripe: c(m['catStripe'], fallback?.catStripe ?? const Color(0xFFD48148)),
+      catInnerEar: c(m['catInnerEar'], fallback?.catInnerEar ?? const Color(0xFFFFB5A7)),
+      catNose: c(m['catNose'], fallback?.catNose ?? const Color(0xFFE07A5F)),
+      catEye: c(m['catEye'], fallback?.catEye ?? const Color(0xFF4A3E3D)),
+      catBlush: c(m['catBlush'], fallback?.catBlush ?? const Color(0xFFFFCAD4)),
+
+      catFurSage: c(m['catFurSage'], fallback?.catFurSage ?? const Color(0xFF94A1B2)),
+      catStripeSage: c(m['catStripeSage'], fallback?.catStripeSage ?? const Color(0xFF6C7A89)),
+      catInnerEarSage: c(m['catInnerEarSage'], fallback?.catInnerEarSage ?? const Color(0xFFFFCAD4)),
+      catNoseSage: c(m['catNoseSage'], fallback?.catNoseSage ?? const Color(0xFF727C87)),
+      catEyeSage: c(m['catEyeSage'], fallback?.catEyeSage ?? const Color(0xFF81B29A)),
+      catBlushSage: c(m['catBlushSage'], fallback?.catBlushSage ?? const Color(0xFFFFE5EC)),
     );
   }
 }

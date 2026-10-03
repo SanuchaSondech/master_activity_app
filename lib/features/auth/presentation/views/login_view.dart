@@ -403,18 +403,24 @@ class _LoginViewState extends ConsumerState<LoginView>
     final targetAlignment = isFullKeyboardOpen ? Alignment.topCenter : Alignment.center;
     final isLoading = ref.watch(authNotifierProvider).isLoading;
 
+    final colors = context.colors;
+
     return AnimatedBuilder(
       animation: _modeTransitionAnim,
       builder: (context, _) {
         final t = _modeTransitionAnim.value;
-        final atmosphere = CastleAtmosphereTheme.lerp(
-          CastleAtmosphereTheme.terracotta,
-          CastleAtmosphereTheme.sage,
-          t,
-        );
+        final currentBg = Color.lerp(colors.authBackground, colors.authBackgroundSage, t) ?? colors.authBackground;
+        final currentPrimary = Color.lerp(colors.castleRoof, colors.castleRoofSage, t) ?? colors.castleRoof;
+        final currentDark = Color.lerp(colors.castleRoofDark, colors.castleRoofSageDark, t) ?? colors.castleRoofDark;
+        final catFur = Color.lerp(colors.catFur, colors.catFurSage, t) ?? colors.catFur;
+        final catStripe = Color.lerp(colors.catStripe, colors.catStripeSage, t) ?? colors.catStripe;
+        final catInnerEar = Color.lerp(colors.catInnerEar, colors.catInnerEarSage, t) ?? colors.catInnerEar;
+        final catNose = Color.lerp(colors.catNose, colors.catNoseSage, t) ?? colors.catNose;
+        final catEye = Color.lerp(colors.catEye, colors.catEyeSage, t) ?? colors.catEye;
+        final catBlush = Color.lerp(colors.catBlush, colors.catBlushSage, t) ?? colors.catBlush;
 
         return Scaffold(
-          backgroundColor: atmosphere.background,
+          backgroundColor: currentBg,
           resizeToAvoidBottomInset: false,
           body: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
@@ -439,7 +445,14 @@ class _LoginViewState extends ConsumerState<LoginView>
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 340),
                         child: CastleAuthLayout(
-                          atmosphere: atmosphere,
+                          primary: currentPrimary,
+                          dark: currentDark,
+                          catFur: catFur,
+                          catInnerEar: catInnerEar,
+                          catStripe: catStripe,
+                          catBlush: catBlush,
+                          catNose: catNose,
+                          catEye: catEye,
                           smokePuffAnim: _smokePuffAnim,
                           lanternSwayAnim: _lanternSwayAnim,
                           catState: _catState,

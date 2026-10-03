@@ -19,7 +19,13 @@ class PawTarget {
 /// 🐱 Interactive Peekaboo Attic Cat Mascot Component
 /// Handles breathing, blinking, peekaboo paw interpolation, and joyful heart tap reaction.
 class CastleCatMascotWidget extends StatefulWidget {
-  final CastleAtmosphereTheme atmosphere;
+  final Color? primaryColor;
+  final Color? catFur;
+  final Color? catInnerEar;
+  final Color? catStripe;
+  final Color? catBlush;
+  final Color? catNose;
+  final Color? catEye;
   final int catState;
   final int prevCatState;
   final Animation<double> breatheAnim;
@@ -31,7 +37,13 @@ class CastleCatMascotWidget extends StatefulWidget {
 
   const CastleCatMascotWidget({
     super.key,
-    required this.atmosphere,
+    this.primaryColor,
+    this.catFur,
+    this.catInnerEar,
+    this.catStripe,
+    this.catBlush,
+    this.catNose,
+    this.catEye,
     required this.catState,
     required this.prevCatState,
     required this.breatheAnim,
@@ -135,7 +147,12 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
                     painter: CatMascotPainter(
                       woodDark: context.palette.woodDark,
                       woodWarm: context.palette.woodWarm,
-                      atmosphere: widget.atmosphere,
+                      catFur: widget.catFur ?? context.palette.catFur,
+                      catInnerEar: widget.catInnerEar ?? context.palette.catInnerEar,
+                      catStripe: widget.catStripe ?? context.palette.catStripe,
+                      catBlush: widget.catBlush ?? context.palette.catBlush,
+                      catNose: widget.catNose ?? context.palette.catNose,
+                      catEye: widget.catEye ?? context.palette.catEye,
                       breatheY: breatheY + headExtraY + jumpY,
                       isBlinking: isBlinking,
                       leftPawOffset: leftPawOffset,
@@ -159,7 +176,7 @@ class _CastleCatMascotWidgetState extends State<CastleCatMascotWidget> {
                             offset: Offset(0, -12 * val),
                             child: FaIcon(
                               FontAwesomeIcons.solidHeart,
-                              color: widget.atmosphere.primary,
+                              color: widget.primaryColor ?? context.palette.primary,
                               size: 14,
                             ),
                           ),

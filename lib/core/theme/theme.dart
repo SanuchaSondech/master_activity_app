@@ -1,6 +1,5 @@
 // 📁 Models (Data Contracts & Enums)
 export 'models/app_theme_colors.dart';
-export 'models/castle_theme.dart';
 export 'models/color_palette_model.dart';
 export 'models/surface_style_type.dart';
 export 'models/theme_skin_model.dart';

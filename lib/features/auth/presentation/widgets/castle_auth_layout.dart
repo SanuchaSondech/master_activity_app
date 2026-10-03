@@ -12,7 +12,14 @@ import 'castle_roof_section.dart';
 /// รวมโครงสร้างฉากปราสาท ปล่องไฟ หลังคา แมว และฟอร์มกรอกข้อมูล
 /// สกัดออกมาจาก LoginView ตาม Phase 2 Task 2.3.1
 class CastleAuthLayout extends StatelessWidget {
-  final CastleAtmosphereTheme atmosphere;
+  final Color? primary;
+  final Color? dark;
+  final Color? catFur;
+  final Color? catInnerEar;
+  final Color? catStripe;
+  final Color? catBlush;
+  final Color? catNose;
+  final Color? catEye;
   final Animation<double> smokePuffAnim;
   final Animation<double> lanternSwayAnim;
   final int catState;
@@ -43,7 +50,14 @@ class CastleAuthLayout extends StatelessWidget {
 
   const CastleAuthLayout({
     super.key,
-    required this.atmosphere,
+    this.primary,
+    this.dark,
+    this.catFur,
+    this.catInnerEar,
+    this.catStripe,
+    this.catBlush,
+    this.catNose,
+    this.catEye,
     required this.smokePuffAnim,
     required this.lanternSwayAnim,
     required this.catState,
@@ -75,8 +89,8 @@ class CastleAuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentPrimary = atmosphere.primary;
-    final currentDark = atmosphere.dark;
+    final currentPrimary = primary ?? context.palette.castleRoof;
+    final currentDark = dark ?? context.palette.castleRoofDark;
 
     return RepaintBoundary(
       child: Column(
@@ -84,10 +98,17 @@ class CastleAuthLayout extends StatelessWidget {
         children: [
           // 🏡 LEGO 1: Gable Roof, Chimney & Peekaboo Cat Mascot
           CastleRoofSection(
-            atmosphere: atmosphere,
+            roofColor: currentPrimary,
+            shingleColor: currentDark,
             smokePuffAnim: smokePuffAnim,
             catMascot: CastleCatMascotWidget(
-              atmosphere: atmosphere,
+              primaryColor: currentPrimary,
+              catFur: catFur,
+              catInnerEar: catInnerEar,
+              catStripe: catStripe,
+              catBlush: catBlush,
+              catNose: catNose,
+              catEye: catEye,
               catState: catState,
               prevCatState: prevCatState,
               breatheAnim: catBreatheAnim,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:master_activity_app/core/theme/theme.dart';
 
 /// 🐱 Unified Masterpiece Attic Window & Chibi Cat Mascot Painter
 /// Vector atom rendering the circular storybook window, glowing warm pane,
@@ -7,7 +6,12 @@ import 'package:master_activity_app/core/theme/theme.dart';
 class CatMascotPainter extends CustomPainter {
   final Color woodDark;
   final Color woodWarm;
-  final CastleAtmosphereTheme atmosphere;
+  final Color catFur;
+  final Color catInnerEar;
+  final Color catStripe;
+  final Color catBlush;
+  final Color catNose;
+  final Color catEye;
   final double breatheY;
   final bool isBlinking;
   final Offset leftPawOffset;
@@ -19,7 +23,12 @@ class CatMascotPainter extends CustomPainter {
   CatMascotPainter({
     required this.woodDark,
     required this.woodWarm,
-    required this.atmosphere,
+    required this.catFur,
+    required this.catInnerEar,
+    required this.catStripe,
+    required this.catBlush,
+    required this.catNose,
+    required this.catEye,
     required this.breatheY,
     required this.isBlinking,
     required this.leftPawOffset,
@@ -78,7 +87,7 @@ class CatMascotPainter extends CustomPainter {
       ..cubicTo(3, -22, -1, -21, 0, -18)
       ..cubicTo(2, -14, -1, -8, -3, 0)
       ..close();
-    canvas.drawPath(tailPath, Paint()..color = atmosphere.catFur);
+    canvas.drawPath(tailPath, Paint()..color = catFur);
     canvas.drawPath(
       tailPath,
       Paint()
@@ -124,11 +133,11 @@ class CatMascotPainter extends CustomPainter {
       ..close();
 
     // Cat fur fill (Dynamic according to theme: Honey Ginger for Terracotta, Cream/Silver for Sage)
-    canvas.drawPath(headContour, Paint()..color = atmosphere.catFur);
+    canvas.drawPath(headContour, Paint()..color = catFur);
     canvas.drawPath(headContour, borderPaint);
 
     // Inner Ears (Dynamic soft blush according to theme)
-    final innerEarFill = Paint()..color = atmosphere.catInnerEar;
+    final innerEarFill = Paint()..color = catInnerEar;
 
     final leftInner = Path()
       ..moveTo(hx - 6.0, hy - 7.5)
@@ -155,7 +164,7 @@ class CatMascotPainter extends CustomPainter {
 
     // Tabby Forehead Stripes (Dynamic according to theme: Amber for Terracotta, Sage-Forest for Sage)
     final stripePaint = Paint()
-      ..color = atmosphere.catStripe
+      ..color = catStripe
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round;
@@ -169,7 +178,7 @@ class CatMascotPainter extends CustomPainter {
     canvas.drawOval(Rect.fromCenter(center: Offset(hx + 3.6, hy + 5.2), width: 9.2, height: 7.0), muzzlePaint);
 
     // Soft Rosy Cheeks Blush (Dynamic peach or rose blush)
-    final blushPaint = Paint()..color = atmosphere.catBlush;
+    final blushPaint = Paint()..color = catBlush;
     canvas.drawCircle(Offset(hx - 9.5, hy + 4.2), 3.0, blushPaint);
     canvas.drawCircle(Offset(hx + 9.5, hy + 4.2), 3.0, blushPaint);
 
@@ -179,7 +188,7 @@ class CatMascotPainter extends CustomPainter {
       ..lineTo(hx - 1.5, hy + 2.4)
       ..lineTo(hx + 1.5, hy + 2.4)
       ..close();
-    canvas.drawPath(nosePath, Paint()..color = atmosphere.catNose);
+    canvas.drawPath(nosePath, Paint()..color = catNose);
 
     // W-Shaped Kitty Smile (":3")
     final mouthPaint = Paint()
@@ -227,7 +236,7 @@ class CatMascotPainter extends CustomPainter {
       canvas.drawPath(rightBlink, blinkPaint);
     } else {
       // Big Anime Cocoa / Emerald Eyes (Dynamic according to theme)
-      final eyePaint = Paint()..color = atmosphere.catEye;
+      final eyePaint = Paint()..color = catEye;
       canvas.drawOval(Rect.fromCenter(center: Offset(hx - 4.8, eyeY), width: 4.4, height: 5.4), eyePaint);
       canvas.drawOval(Rect.fromCenter(center: Offset(hx + 4.8, eyeY), width: 4.4, height: 5.4), eyePaint);
 
@@ -329,6 +338,11 @@ class CatMascotPainter extends CustomPainter {
         old.showPinkBeans != showPinkBeans ||
         old.lookingDown != lookingDown ||
         old.tailAngle != tailAngle ||
-        old.atmosphere != atmosphere;
+        old.catFur != catFur ||
+        old.catInnerEar != catInnerEar ||
+        old.catStripe != catStripe ||
+        old.catBlush != catBlush ||
+        old.catNose != catNose ||
+        old.catEye != catEye;
   }
 }

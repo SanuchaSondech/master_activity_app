@@ -214,11 +214,11 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
 
   @override
   Widget build(BuildContext context) {
-    const atmosphere = CastleAtmosphereTheme.terracotta;
-    final palette = context.palette;
+    final colors = context.colors;
+    final palette = colors;
 
     return Scaffold(
-      backgroundColor: atmosphere.background,
+      backgroundColor: colors.authBackground,
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         behavior: HitTestBehavior.opaque,
@@ -234,10 +234,17 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                     children: [
                       // 🏡 LEGO 1: Gable Roof & Cat Mascot looking down
                       CastleRoofSection(
-                        atmosphere: atmosphere,
+                        roofColor: colors.castleRoof,
+                        shingleColor: colors.castleRoofDark,
                         smokePuffAnim: _smokePuffAnim,
                         catMascot: CastleCatMascotWidget(
-                          atmosphere: atmosphere,
+                          primaryColor: colors.castleRoof,
+                          catFur: colors.catFur,
+                          catInnerEar: colors.catInnerEar,
+                          catStripe: colors.catStripe,
+                          catBlush: colors.catBlush,
+                          catNose: colors.catNose,
+                          catEye: colors.catEye,
                           catState: 3, // Looking down with care
                           prevCatState: 0,
                           breatheAnim: _catBreatheAnim,
@@ -337,7 +344,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                             const BoxConstraints(minWidth: 32, minHeight: 32),
                                         enabledBorder: _fieldBorder(palette.woodDark, 2.0),
                                         focusedBorder:
-                                            _fieldBorder(atmosphere.primary, 2.2),
+                                            _fieldBorder(colors.primary, 2.2),
                                         errorBorder:
                                             _fieldBorder(const Color(0xFFE63946), 2.0),
                                         focusedErrorBorder:
@@ -411,7 +418,7 @@ class _ResetPasswordViewState extends ConsumerState<ResetPasswordView>
                                             const BoxConstraints(minWidth: 32, minHeight: 32),
                                         enabledBorder: _fieldBorder(palette.woodDark, 2.0),
                                         focusedBorder:
-                                            _fieldBorder(atmosphere.primary, 2.2),
+                                            _fieldBorder(colors.primary, 2.2),
                                         errorBorder:
                                             _fieldBorder(const Color(0xFFE63946), 2.0),
                                         focusedErrorBorder:

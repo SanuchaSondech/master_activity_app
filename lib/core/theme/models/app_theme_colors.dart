@@ -57,4 +57,29 @@ abstract class AppThemeColors {
   Color get postitBlueText;
   Color get postitPurple;
   Color get postitPurpleText;
+
+  // 🏰 Castle Atmosphere & Auth Tokens
+  Color get castleRoof;
+  Color get castleRoofDark;
+  Color get castleCanvas;
+  Color get authBackground;
+  Color get authBackgroundSage;
+  Color get castleRoofSage;
+  Color get castleRoofSageDark;
+
+  // 🐱 Cat Mascot Tokens (Calico / Terracotta Mode)
+  Color get catFur;
+  Color get catStripe;
+  Color get catInnerEar;
+  Color get catNose;
+  Color get catEye;
+  Color get catBlush;
+
+  // 🐱 Cat Mascot Tokens (Russian Blue / Sage Mode)
+  Color get catFurSage;
+  Color get catStripeSage;
+  Color get catInnerEarSage;
+  Color get catNoseSage;
+  Color get catEyeSage;
+  Color get catBlushSage;
 }
