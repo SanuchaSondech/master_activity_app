@@ -45,6 +45,7 @@ class EventRepositoryImpl implements EventRepository {
   final Set<String> _syncedMonths = {};
 
   String? get _currentUserId => _remote.currentUserId;
+  String get _effectiveUserId => _currentUserId ?? 'local_user';
 
   void clearAllCache() {
     _eventsMemoryCache.clear();
@@ -181,11 +182,6 @@ class EventRepositoryImpl implements EventRepository {
   @override
   Future<List<CalendarEvent>> getEventsForDate(DateTime date) async {
     final key = _dateKey(date);
-    final uid = _currentUserId;
-
-    if (uid == null) {
-      return _eventsMemoryCache[key] ?? [];
-    }
 
     // 1. [MEMORY CACHE 0ms]
     if (_eventsMemoryCache.containsKey(key)) {
@@ -206,7 +202,7 @@ class EventRepositoryImpl implements EventRepository {
   @override
   Future<void> addEvent(CalendarEvent event) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
 
     final String eventId = event.id.isNotEmpty ? event.id : _uuid.v4();
     final safeEvent = event.copyWith(
@@ -222,7 +218,7 @@ class EventRepositoryImpl implements EventRepository {
     _eventsMemoryCache[key] = currentList;
 
     // 2. [LOCAL LAYER]
-    await _local.events.insertEvent(safeEvent, userId: uid);
+    await _local.events.insertEvent(safeEvent, userId: effectiveUid);
 
     // รีโหลดหรืออัปเดตแคชของเดือนนั้น
     await loadEventsForMonth(
@@ -230,13 +226,15 @@ class EventRepositoryImpl implements EventRepository {
     );
 
     // 3. [SERVER LAYER]
-    _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   @override
   Future<void> updateEvent(CalendarEvent event) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
 
     // ถ้าเป็น Virtual Occurrence ให้อัปเดต master event หรือส่งผ่าน toggleEventCompletion
     final masterId = event.actualMasterId;
@@ -267,20 +265,20 @@ class EventRepositoryImpl implements EventRepository {
     }
 
     // 2. [LOCAL LAYER]
-    await _local.events.updateEvent(masterEvent, userId: uid);
+    await _local.events.updateEvent(masterEvent, userId: effectiveUid);
 
     // รีโหลดแคชของเดือนเพื่อให้ Virtual Events สะท้อนค่าใหม่
     await loadEventsForMonth(DateTime(event.date.year, event.date.month, 1));
 
     // 3. [SERVER LAYER]
-    _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   @override
   Future<void> deleteEvent(CalendarEvent event) async {
     final uid = _currentUserId;
-    if (uid == null) return;
-
     final masterId = event.actualMasterId;
 
     // 1. ลบจาก SQLite (ON DELETE CASCADE จะลบ completions ด้วย)
@@ -294,7 +292,9 @@ class EventRepositoryImpl implements EventRepository {
     }
 
     // 3. [SERVER LAYER]
-    _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   /// 🎯 ติ๊กทำกิจกรรมเสร็จรายวัน (รองรับทั้ง Regular Event และ Recurring Virtual Occurrence)
@@ -305,7 +305,7 @@ class EventRepositoryImpl implements EventRepository {
     bool isCompleted,
   ) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
 
     final dateStr = _dateKey(targetDate);
     final key = _dateKey(targetDate);
@@ -327,10 +327,12 @@ class EventRepositoryImpl implements EventRepository {
       // 1. Regular Event: อัปเดตผ่าน updateEvent
       await _local.events.updateEvent(
         event.copyWith(isCompleted: isCompleted),
-        userId: uid,
+        userId: effectiveUid,
       );
       await loadEventsForMonth(DateTime(targetDate.year, targetDate.month, 1));
-      _syncService.flushPendingSyncQueue(userId: uid);
+      if (uid != null) {
+        _syncService.flushPendingSyncQueue(userId: uid);
+      }
     } else {
       // 2. Recurring / Virtual Event:
       // บันทึกลงตาราง event_completions ผ่าน LocalCompletionDataSource
@@ -340,8 +342,9 @@ class EventRepositoryImpl implements EventRepository {
         isCompleted: isCompleted,
       );
 
-      // Sync ออก Server
-      _syncService.flushPendingSyncQueue(userId: uid);
+      if (uid != null) {
+        _syncService.flushPendingSyncQueue(userId: uid);
+      }
     }
   }
 }

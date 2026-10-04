@@ -443,18 +443,20 @@ class SmartRecurrenceSelector extends StatelessWidget {
               color: isRecurring ? primaryColor : colors.textSecondary,
             ),
             const SizedBox(width: 4),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 85),
-              child: Text(
-                smartLabel,
-                style: TextStyle(
-                  fontFamily: 'Prompt',
-                  fontSize: 11,
-                  fontWeight: isRecurring ? FontWeight.bold : FontWeight.w500,
-                  color: isRecurring ? primaryColor : colors.textPrimary,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 65),
+                child: Text(
+                  smartLabel,
+                  style: TextStyle(
+                    fontFamily: 'Prompt',
+                    fontSize: 11,
+                    fontWeight: isRecurring ? FontWeight.bold : FontWeight.w500,
+                    color: isRecurring ? primaryColor : colors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             if (isRecurring) ...[

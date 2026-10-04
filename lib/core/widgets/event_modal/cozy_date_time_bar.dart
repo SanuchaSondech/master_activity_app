@@ -90,33 +90,40 @@ class CozyDateTimeBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () => _pickDate(context),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: colors.background,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: colors.border),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.calendar_today_rounded, size: 14, color: primaryColor),
-                      const SizedBox(width: 6),
-                      Text(
-                        dateStr,
-                        style: TextStyle(
-                          fontFamily: 'Prompt',
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: colors.textPrimary,
+              Flexible(
+                child: GestureDetector(
+                  onTap: () => _pickDate(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: colors.background,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.calendar_today_rounded, size: 14, color: primaryColor),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            dateStr,
+                            style: TextStyle(
+                              fontFamily: 'Prompt',
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () => onAllDayChanged(!isAllDay),
                 child: Row(
@@ -132,22 +139,26 @@ class CozyDateTimeBar extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Transform.scale(
-                      scale: 0.75,
-                      child: Switch(
-                        value: isAllDay,
-                        onChanged: onAllDayChanged,
-                        activeThumbColor: primaryColor,
-                        activeTrackColor: primaryColor.withValues(alpha: 0.35),
-                        inactiveThumbColor: Colors.white,
-                        inactiveTrackColor: colors.border,
-                        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-                          if (states.contains(WidgetState.selected)) {
-                            return Colors.transparent;
-                          }
-                          return colors.border;
-                        }),
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    SizedBox(
+                      width: 36,
+                      height: 22,
+                      child: FittedBox(
+                        fit: BoxFit.contain,
+                        child: Switch(
+                          value: isAllDay,
+                          onChanged: onAllDayChanged,
+                          activeThumbColor: primaryColor,
+                          activeTrackColor: primaryColor.withValues(alpha: 0.35),
+                          inactiveThumbColor: Colors.white,
+                          inactiveTrackColor: colors.border,
+                          trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                            if (states.contains(WidgetState.selected)) {
+                              return Colors.transparent;
+                            }
+                            return colors.border;
+                          }),
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
                       ),
                     ),
                   ],

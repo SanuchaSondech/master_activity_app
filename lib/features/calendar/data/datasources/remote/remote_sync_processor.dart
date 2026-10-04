@@ -33,6 +33,15 @@ class RemoteSyncProcessor {
     }
 
     if (action == 'DELETE') {
+      if (tableName == 'calendars') {
+        try {
+          await client
+              .from('calendar_events')
+              .delete()
+              .eq('calendar_id', recordId)
+              .eq('user_id', userId);
+        } catch (_) {}
+      }
       await client
           .from(tableName)
           .delete()

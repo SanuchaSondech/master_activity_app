@@ -165,7 +165,12 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
   Future<void> _toggleEventCompletion(CalendarEvent event, [bool? targetState]) async {
     final nextState = targetState ?? !event.isCompleted;
 
-    // ⚡ 1. Optimistic UI update: อัปเดต UI ทันทีใน 0ms
+    // 1. Data Flow: RAM/UI (0ms) -> SQLite -> Server (Background)
+    await ref
+        .read(calendarRepositoryProvider)
+        .toggleEventCompletion(event, _normalizedSelectedDate, nextState);
+
+    // 2. อัปเดต UI และ Achievements
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
     ref.invalidate(achievementProgressMapProvider);
@@ -173,23 +178,21 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('todo');
       ref.read(achievementTriggerServiceProvider).triggerCategoryEvaluation('streak');
     }
-
-    // 2. Background: บันทึกลง SQLite และซิงค์ขึ้น Supabase
-    unawaited(
-      ref
-          .read(calendarRepositoryProvider)
-          .toggleEventCompletion(event, _normalizedSelectedDate, nextState)
-          .then((_) {
-        if (mounted) {
-          ref.read(eventStoreRevisionProvider.notifier).state++;
-          ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
-        }
-      }),
-    );
   }
 
   Future<void> _updateEvent(CalendarEvent updated) async {
-    // ⚡ 1. Optimistic UI update: อัปเดต UI ทันทีใน 0ms
+    // 1. Data Flow: RAM/UI (0ms) -> SQLite -> Server (Background)
+    await ref.read(calendarRepositoryProvider).updateEvent(updated);
+
+    // 2. ถ้าเปลี่ยนเล่มปฏิทิน ให้เปิดเล่มนั้นบนหิ้งอัตโนมัติ เพื่อให้กิจกรรมไม่หายไปจากหน้าจอ
+    if (updated.calendarId.isNotEmpty) {
+      ref.read(activeShelfCalendarTitlesProvider.notifier).activateCalendar(updated.calendarId);
+    }
+    if (updated.calendarName.isNotEmpty) {
+      ref.read(activeShelfCalendarTitlesProvider.notifier).activateCalendar(updated.calendarName);
+    }
+
+    // 3. แจ้งเตือน Riverpod อัปเดต UI ทันที
     ref.read(eventStoreRevisionProvider.notifier).state++;
     ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
     if (updated.date != _normalizedSelectedDate) {
@@ -198,16 +201,6 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
       ));
     }
     ref.invalidate(achievementProgressMapProvider);
-
-    // 2. Background: บันทึกลง SQLite และซิงค์ขึ้น Supabase
-    unawaited(
-      ref.read(calendarRepositoryProvider).updateEvent(updated).then((_) {
-        if (mounted) {
-          ref.read(eventStoreRevisionProvider.notifier).state++;
-          ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
-        }
-      }),
-    );
   }
 
   Future<void> _deleteEvent(CalendarEvent event) async {
@@ -332,6 +325,15 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
         final safeNewEvent = newEvent.copyWith(date: normalizedNewDate);
 
         await ref.read(calendarRepositoryProvider).addEvent(safeNewEvent);
+
+        // เปิดเล่มปฏิทินของกิจกรรมใหม่บนหิ้งอัตโนมัติ เพื่อให้ Todolist ที่สร้างใหม่ปรากฏทันที
+        if (safeNewEvent.calendarId.isNotEmpty) {
+          ref.read(activeShelfCalendarTitlesProvider.notifier).activateCalendar(safeNewEvent.calendarId);
+        }
+        if (safeNewEvent.calendarName.isNotEmpty) {
+          ref.read(activeShelfCalendarTitlesProvider.notifier).activateCalendar(safeNewEvent.calendarName);
+        }
+
         ref.read(eventStoreRevisionProvider.notifier).state++;
         ref.invalidate(calendarEventsProvider(_normalizedSelectedDate));
         if (normalizedNewDate != _normalizedSelectedDate) {
@@ -498,15 +500,22 @@ class _CalendarDetailsSectionState extends ConsumerState<CalendarDetailsSection>
                       onUpdateEvent: _updateEvent,
                       onDeleteEvent: () => _deleteEvent(event),
                       availableCalendars: shelfCalendars,
-                      onTapCard: (ctx, evt, [sourceRect]) => EventDetailCardModal.show(
-                        ctx,
-                        event: evt,
-                        onToggleComplete: (e) => _toggleEventCompletion(e, e.isCompleted),
-                        onUpdateEvent: _updateEvent,
-                        onDeleteEvent: (e) => _deleteEvent(e),
-                        availableCalendars: shelfCalendars,
-                        sourceRect: sourceRect,
-                      ),
+                      onTapCard: (ctx, evt, [sourceRect]) async {
+                        final effectiveCalendars = shelfCalendars.isNotEmpty
+                            ? shelfCalendars
+                            : (ref.read(shelfCalendarsProvider).valueOrNull ??
+                                await ref.read(shelfCalendarsProvider.future));
+                        if (!ctx.mounted) return;
+                        EventDetailCardModal.show(
+                          ctx,
+                          event: evt,
+                          onToggleComplete: (e) => _toggleEventCompletion(e, e.isCompleted),
+                          onUpdateEvent: _updateEvent,
+                          onDeleteEvent: (e) => _deleteEvent(e),
+                          availableCalendars: effectiveCalendars,
+                          sourceRect: sourceRect,
+                        );
+                      },
                     );
                   },
                 );

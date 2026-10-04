@@ -136,11 +136,17 @@ class _EventEditFormState extends State<EventEditForm> {
         ? widget.calendarBooks[_selectedBookIndex]
         : null;
 
+    final String? calName = book != null
+        ? ((book['fullTitle'] as String?)?.isNotEmpty == true
+            ? book['fullTitle'] as String
+            : book['title'] as String)
+        : null;
+
     final updated = widget.event.copyWith(
       title: title,
       description: _descriptionController.text.trim(),
       calendarId: book != null ? book['id'] as String : widget.event.calendarId,
-      calendarName: book != null ? book['title'] as String : widget.event.calendarName,
+      calendarName: calName ?? widget.event.calendarName,
       color: _selectedColor,
       icon: _selectedIcon,
       category: _selectedCategory,

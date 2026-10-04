@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/models/focus_canvas_element_model.dart';
 import '../../../../core/widgets/master_calendar/calendar_diary_focus_view.dart';
+import '../providers/shelf_providers.dart';
 import 'calendar_details_section.dart';
 import 'calendar_shelf.dart';
 import 'focus_toolbox_dock.dart';
@@ -9,7 +11,7 @@ import 'master_calendar.dart';
 /// 📱 Single-Screen Dynamic Workspace Viewport
 /// คอมโพเนนต์เบื้องหลังระดับ Presentation ที่จัดการทั้ง 3 ส่วนของปฏิทินและอนิเมชั่นทั้งหมด
 /// 🚀 ออปติไมซ์ 60-120fps Smoothness ด้วย RepaintBoundary & Paint Layer Isolation
-class CalendarWorkspaceViewport extends StatefulWidget {
+class CalendarWorkspaceViewport extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final ValueChanged<DateTime>? onDateSelected;
   final VoidCallback? onAddEvent;
@@ -22,10 +24,10 @@ class CalendarWorkspaceViewport extends StatefulWidget {
   });
 
   @override
-  State<CalendarWorkspaceViewport> createState() => _CalendarWorkspaceViewportState();
+  ConsumerState<CalendarWorkspaceViewport> createState() => _CalendarWorkspaceViewportState();
 }
 
-class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
+class _CalendarWorkspaceViewportState extends ConsumerState<CalendarWorkspaceViewport> {
   late DateTime _selectedDate;
 
   // 📐 State สำหรับสลับโหมดขยายรายละเอียดกิจกรรม (Expanded/Focus Mode)
@@ -68,6 +70,11 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
 
   @override
   Widget build(BuildContext context) {
+    final activeFromProvider = ref.watch(activeShelfCalendarTitlesProvider);
+    final effectiveActiveTitles = activeFromProvider.isNotEmpty
+        ? activeFromProvider
+        : _activeCalendarTitles;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 6.0),
       child: Column(
@@ -126,7 +133,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                 },
                 child: MasterCalendar(
                   focusCanvasKey: _focusCanvasKey,
-                  activeCalendarTitles: _activeCalendarTitles,
+                  activeCalendarTitles: effectiveActiveTitles,
                   onDateSelected: (date) {
                     final normalized = DateTime(date.year, date.month, date.day);
                     setState(() {
@@ -210,7 +217,7 @@ class _CalendarWorkspaceViewportState extends State<CalendarWorkspaceViewport> {
                   onToggleExpand: _toggleDetailsExpanded,
                   onExpandChanged: _setDetailsExpanded,
                   onAddEvent: widget.onAddEvent,
-                  activeCalendarTitles: _activeCalendarTitles,
+                  activeCalendarTitles: effectiveActiveTitles,
                   onDateSelected: (newDate) {
                     setState(() {
                       _selectedDate = newDate;

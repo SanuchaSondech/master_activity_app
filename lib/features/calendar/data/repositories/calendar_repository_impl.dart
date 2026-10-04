@@ -54,14 +54,6 @@ class CalendarRepositoryImpl implements CalendarRepository {
               remoteDataSource: remoteDataSource,
               networkInfo: networkInfo,
               syncService: syncService,
-              onDatabaseWipe: () {
-                eventRepository?.clearAllCache();
-                // ignore: deprecated_member_use_from_same_package
-                FocusCanvasRepository.clearAll();
-              },
-              onCalendarDeleted: (calendarId) {
-                eventRepository?.removeEventsForCalendar(calendarId);
-              },
             ),
         _focusRepo = focusRepository ??
             FocusRepositoryImpl(
@@ -69,7 +61,16 @@ class CalendarRepositoryImpl implements CalendarRepository {
               remoteDataSource: remoteDataSource,
               networkInfo: networkInfo,
               syncService: syncService,
-            );
+            ) {
+    _shelfRepo.onDatabaseWipe ??= () {
+      _eventRepo.clearAllCache();
+      // ignore: deprecated_member_use_from_same_package
+      FocusCanvasRepository.clearAll();
+    };
+    _shelfRepo.onCalendarDeleted ??= (calendarId) {
+      _eventRepo.removeEventsForCalendar(calendarId);
+    };
+  }
 
   // ===========================================================================
   // 📅 1. EventRepository Delegation

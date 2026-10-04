@@ -49,6 +49,16 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
     _setupCalendarBooks();
   }
 
+  @override
+  void didUpdateWidget(EventDetailCardContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.event != oldWidget.event ||
+        widget.availableCalendars != oldWidget.availableCalendars) {
+      _currentEvent = widget.event;
+      _setupCalendarBooks();
+    }
+  }
+
   void _setupCalendarBooks() {
     if (widget.availableCalendars != null && widget.availableCalendars!.isNotEmpty) {
       _calendarBooks = widget.availableCalendars!.map((cal) {
@@ -58,8 +68,9 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
             .replaceAll('📖', '')
             .trim();
         return {
-          'id': cal.id ?? const Uuid().v4(),
+          'id': (cal.id != null && cal.id!.isNotEmpty) ? cal.id! : const Uuid().v4(),
           'title': cleanTitle.isNotEmpty ? cleanTitle : 'ปฏิทินทั่วไป',
+          'fullTitle': cal.title,
           'color': cal.headerColor ?? const Color(0xFFE07A5F),
           'defaultIcon': null,
         };
@@ -74,6 +85,7 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
         {
           'id': _currentEvent.calendarId,
           'title': cleanName.isNotEmpty ? cleanName : 'ปฏิทินทั่วไป',
+          'fullTitle': _currentEvent.calendarName,
           'color': _currentEvent.color,
           'defaultIcon': null,
         },
@@ -86,20 +98,21 @@ class _EventDetailCardContentState extends State<EventDetailCardContent> {
         .replaceAll('📖', '')
         .trim();
 
-    int foundIndex = _calendarBooks.indexWhere((b) => b['id'] == _currentEvent.calendarId);
-    if (foundIndex == -1) {
+    int foundIndex = -1;
+    if (_currentEvent.calendarId.isNotEmpty) {
+      foundIndex = _calendarBooks.indexWhere((b) => b['id'] == _currentEvent.calendarId);
+    }
+    if (foundIndex == -1 && cleanName.isNotEmpty) {
       foundIndex = _calendarBooks.indexWhere((b) => b['title'] == cleanName);
     }
 
     if (foundIndex != -1) {
       _selectedBookIndex = foundIndex;
-      if (_currentEvent.calendarId.isNotEmpty) {
-        _calendarBooks[foundIndex]['id'] = _currentEvent.calendarId;
-      }
     } else {
       _calendarBooks.insert(0, {
-        'id': _currentEvent.calendarId,
+        'id': _currentEvent.calendarId.isNotEmpty ? _currentEvent.calendarId : const Uuid().v4(),
         'title': cleanName.isNotEmpty ? cleanName : 'ปฏิทินปัจจุบัน',
+        'fullTitle': _currentEvent.calendarName,
         'color': _currentEvent.color,
         'defaultIcon': null,
       });

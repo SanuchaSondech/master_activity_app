@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:master_activity_app/core/theme/theme.dart';
 import '../../models/calendar_event_model.dart';
 import '../../models/calendar_shelf_item_model.dart';
 
@@ -26,6 +27,8 @@ class CalendarEventCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
@@ -47,19 +50,19 @@ class CalendarEventCard extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: event.isCompleted ? const Color(0xFFF9F7F4) : Colors.white,
+          color: event.isCompleted ? colors.surface.withValues(alpha: 0.6) : colors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: event.isCompleted ? const Color(0xFFE5DDD3) : const Color(0xFFEDE8E1),
+            color: event.isCompleted ? colors.border.withValues(alpha: 0.7) : colors.border,
             width: 1.2,
           ),
           boxShadow: event.isCompleted
               ? null
-              : const [
+              : [
                   BoxShadow(
-                    color: Color(0x06000000),
+                    color: colors.woodDark.withValues(alpha: 0.05),
                     blurRadius: 5,
-                    offset: Offset(0, 2),
+                    offset: const Offset(0, 2),
                   ),
                 ],
         ),
@@ -79,12 +82,12 @@ class CalendarEventCard extends StatelessWidget {
                     color: event.isCompleted ? event.color : Colors.transparent,
                     borderRadius: BorderRadius.circular(5),
                     border: Border.all(
-                      color: event.isCompleted ? event.color : const Color(0xFFB0A8A0),
+                      color: event.isCompleted ? event.color : colors.textSecondary.withValues(alpha: 0.5),
                       width: 1.5,
                     ),
                   ),
                   child: event.isCompleted
-                      ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
+                      ? Icon(Icons.check_rounded, size: 14, color: colors.surface)
                       : null,
                 ),
               ),
@@ -123,17 +126,17 @@ class CalendarEventCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFAF6EE),
+                            color: colors.surface,
                             borderRadius: BorderRadius.circular(4),
-                            border: Border.all(color: const Color(0xFFE5DDD3), width: 0.8),
+                            border: Border.all(color: colors.border, width: 0.8),
                           ),
                           child: Text(
                             '#${event.category}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Prompt',
                               fontSize: 9,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF8D99AE),
+                              color: colors.textSecondary,
                             ),
                           ),
                         ),
@@ -146,7 +149,7 @@ class CalendarEventCard extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: 'Prompt',
                           fontSize: 10,
-                          color: const Color(0xFF8D99AE),
+                          color: colors.textSecondary,
                           decoration: event.isCompleted ? TextDecoration.lineThrough : null,
                         ),
                       ),
@@ -161,7 +164,7 @@ class CalendarEventCard extends StatelessWidget {
                       fontFamily: 'Prompt',
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
-                      color: event.isCompleted ? const Color(0xFFB0A8A0) : const Color(0xFF3D405B),
+                      color: event.isCompleted ? colors.textSecondary : colors.textPrimary,
                       decoration: event.isCompleted ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -171,10 +174,10 @@ class CalendarEventCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       event.description!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Prompt',
                         fontSize: 10,
-                        color: Color(0xFFB0A8A0),
+                        color: colors.textSecondary.withValues(alpha: 0.7),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

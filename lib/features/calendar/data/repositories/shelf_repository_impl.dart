@@ -15,8 +15,8 @@ class ShelfRepositoryImpl implements ShelfRepository {
   final CalendarRemoteDataSource _remote;
   final NetworkInfo _networkInfo;
   final SyncService _syncService;
-  final VoidCallback? onDatabaseWipe;
-  final void Function(String calendarId)? onCalendarDeleted;
+  VoidCallback? onDatabaseWipe;
+  void Function(String calendarId)? onCalendarDeleted;
   static const _uuid = Uuid();
 
   List<CalendarShelfItem> _shelfMemoryCache = [];
@@ -48,17 +48,32 @@ class ShelfRepositoryImpl implements ShelfRepository {
     _hasSyncedShelf = false;
   }
 
+  String get _effectiveUserId => _currentUserId ?? 'local_user';
+
   @override
   Future<List<CalendarShelfItem>> getShelfCalendars() async {
     final uid = _currentUserId;
-    if (uid == null) {
-      return _shelfMemoryCache;
-    }
+    final effectiveUid = _effectiveUserId;
 
     // 1. [LOCAL FIRST] อ่านจาก SQLite ประจำเครื่องก่อน
-    final localCalendars = await _local.shelf.getCalendars(userId: uid);
+    final localCalendars = await _local.shelf.getCalendars(userId: effectiveUid);
     if (localCalendars.isNotEmpty) {
       _shelfMemoryCache = localCalendars;
+    }
+
+    if (uid == null) {
+      if (_shelfMemoryCache.isEmpty && localCalendars.isEmpty) {
+        final defaultItem = CalendarShelfItem(
+          id: _uuid.v4(),
+          title: 'ปฏิทินทั่วไป 📅',
+          style: CalendarStyle.basic1,
+          headerColor: const Color(0xFFE07A5F),
+        );
+        await _local.shelf.insertCalendar(defaultItem, userId: effectiveUid);
+        _shelfMemoryCache = [defaultItem];
+        return [defaultItem];
+      }
+      return _shelfMemoryCache.isNotEmpty ? _shelfMemoryCache : localCalendars;
     }
 
     // 2. ระบาย Outbox Queue ก่อนเพื่อไม่ให้ข้อมูลเก่าค้าง
@@ -103,7 +118,7 @@ class ShelfRepositoryImpl implements ShelfRepository {
         style: CalendarStyle.basic1,
         headerColor: const Color(0xFFE07A5F),
       );
-      await _local.shelf.insertCalendar(defaultItem, userId: uid);
+      await _local.shelf.insertCalendar(defaultItem, userId: effectiveUid);
       _shelfMemoryCache = [defaultItem];
       return [defaultItem];
     }
@@ -114,7 +129,7 @@ class ShelfRepositoryImpl implements ShelfRepository {
   @override
   Future<void> addShelfCalendar(CalendarShelfItem item) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
     if (_shelfMemoryCache.length >= 3) {
       debugPrint('⚠️ ไม่สามารถสร้างปฏิทินเกิน 3 เล่มในแพ็กเกจฟรี');
       return;
@@ -128,16 +143,18 @@ class ShelfRepositoryImpl implements ShelfRepository {
 
     // 1. [LOCAL LAYER]
     _shelfMemoryCache = [..._shelfMemoryCache.where((c) => c.id != calId), safeItem];
-    await _local.shelf.insertCalendar(safeItem, userId: uid);
+    await _local.shelf.insertCalendar(safeItem, userId: effectiveUid);
 
     // 2. [SERVER LAYER] ระบายคิวขึ้น Server ทันที
-    await _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      await _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   @override
   Future<void> updateShelfCalendar(String calendarId, CalendarShelfItem item) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
 
     final safeItem = item.copyWith(id: calendarId);
 
@@ -152,16 +169,17 @@ class ShelfRepositoryImpl implements ShelfRepository {
     }
     _shelfMemoryCache = updatedList;
 
-    await _local.shelf.updateCalendar(safeItem, userId: uid);
+    await _local.shelf.updateCalendar(safeItem, userId: effectiveUid);
 
     // 2. [SERVER LAYER] ระบายคิวขึ้น Server ทันที
-    await _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      await _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   @override
   Future<void> deleteShelfCalendar(String calendarId) async {
     final uid = _currentUserId;
-    if (uid == null) return;
 
     // 1. [LOCAL LAYER] ลบออกจาก Memory Cache ทันที
     final updatedList = List<CalendarShelfItem>.from(_shelfMemoryCache);
@@ -172,13 +190,15 @@ class ShelfRepositoryImpl implements ShelfRepository {
     await _local.shelf.deleteCalendar(calendarId);
 
     // 2. [SERVER LAYER] ระบายคิวลบขึ้น Server ทันที
-    await _syncService.flushPendingSyncQueue(userId: uid);
+    if (uid != null) {
+      await _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 
   @override
   Future<void> reorderShelfCalendars(List<String> orderedCalendarIds) async {
     final uid = _currentUserId;
-    if (uid == null) return;
+    final effectiveUid = _effectiveUserId;
 
     final currentMap = {for (final item in _shelfMemoryCache) if (item.id != null) item.id!: item};
     final updatedList = <CalendarShelfItem>[];
@@ -192,7 +212,9 @@ class ShelfRepositoryImpl implements ShelfRepository {
     }
 
     _shelfMemoryCache = updatedList;
-    await _local.shelf.updateCalendarsOrder(updatedList, userId: uid);
-    await _syncService.flushPendingSyncQueue(userId: uid);
+    await _local.shelf.updateCalendarsOrder(updatedList, userId: effectiveUid);
+    if (uid != null) {
+      await _syncService.flushPendingSyncQueue(userId: uid);
+    }
   }
 }

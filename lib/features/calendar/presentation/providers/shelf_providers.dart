@@ -91,6 +91,9 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
     final previousState = state.valueOrNull ?? [];
     final updated = List<CalendarShelfItem>.from(previousState);
     final targetId = calendarId ?? (index >= 0 && index < previousState.length ? previousState[index].id : null);
+    final targetItem = targetId != null
+        ? previousState.where((c) => c.id == targetId).firstOrNull
+        : (index >= 0 && index < previousState.length ? previousState[index] : null);
 
     if (targetId != null) {
       updated.removeWhere((c) => c.id == targetId);
@@ -98,6 +101,13 @@ class ShelfCalendarsNotifier extends AsyncNotifier<List<CalendarShelfItem>> {
       updated.removeAt(index);
     }
     state = AsyncData(updated);
+
+    if (targetItem != null) {
+      ref.read(activeShelfCalendarTitlesProvider.notifier).removeTitle(targetItem.title);
+      if (targetItem.id != null) {
+        ref.read(activeShelfCalendarTitlesProvider.notifier).removeTitle(targetItem.id!);
+      }
+    }
 
     try {
       final repo = ref.read(shelfRepositoryProvider);
@@ -161,6 +171,46 @@ final shelfCalendarsProvider =
     AsyncNotifierProvider<ShelfCalendarsNotifier, List<CalendarShelfItem>>(
   ShelfCalendarsNotifier.new,
 );
+
+/// 🪵 StateNotifier ควบคุมเล่มปฏิทินที่กำลังเปิดใช้งานอยู่บนหิ้ง (Active Shelf Calendars)
+class ActiveShelfCalendarTitlesNotifier extends StateNotifier<Set<String>> {
+  final Ref _ref;
+
+  ActiveShelfCalendarTitlesNotifier(this._ref) : super({});
+
+  void setTitles(Set<String> titles) {
+    if (state.length != titles.length || !state.containsAll(titles)) {
+      state = Set.from(titles);
+    }
+  }
+
+  void activateCalendar(String titleOrId) {
+    if (titleOrId.isEmpty) return;
+    final shelfItems = _ref.read(shelfCalendarsProvider).valueOrNull ?? [];
+    String? matchedTitle;
+    for (final item in shelfItems) {
+      if (item.id == titleOrId || item.title == titleOrId) {
+        matchedTitle = item.title;
+        break;
+      }
+    }
+    final target = matchedTitle ?? titleOrId;
+    if (!state.contains(target)) {
+      state = {...state, target};
+    }
+  }
+
+  void removeTitle(String titleOrId) {
+    final updated = Set<String>.from(state)..remove(titleOrId);
+    state = updated;
+  }
+}
+
+/// Active Shelf Calendar Titles Provider
+final activeShelfCalendarTitlesProvider =
+    StateNotifierProvider<ActiveShelfCalendarTitlesNotifier, Set<String>>((ref) {
+  return ActiveShelfCalendarTitlesNotifier(ref);
+});
 
 /// Shelf Revision counter (คงไว้เพื่อ backward compatibility ถ้ามีที่อื่น watch)
 final shelfRevisionProvider = StateProvider<int>((ref) => 0);

@@ -44,6 +44,7 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
         !_lastNotifiedTitles.containsAll(activeTitles)) {
       _lastNotifiedTitles = Set.from(activeTitles);
       widget.onActiveCalendarsChanged?.call(activeTitles);
+      ref.read(activeShelfCalendarTitlesProvider.notifier).setTitles(activeTitles);
     }
   }
 
@@ -191,6 +192,25 @@ class _CalendarShelfState extends ConsumerState<CalendarShelf> {
               builder: (context, ref, _) {
                 final shelfAsync = ref.watch(shelfCalendarsProvider);
                 final calendars = shelfAsync.valueOrNull;
+
+                ref.listen<Set<String>>(activeShelfCalendarTitlesProvider, (previous, next) {
+                  if (calendars != null && next.isNotEmpty) {
+                    bool changed = false;
+                    for (final item in calendars) {
+                      if (next.contains(item.title) || (item.id != null && next.contains(item.id))) {
+                        final key = item.id ?? item.title;
+                        if (!_selectedIds.contains(key)) {
+                          _selectedIds.add(key);
+                          changed = true;
+                        }
+                      }
+                    }
+                    if (changed) {
+                      setState(() {});
+                      _notifyActiveCalendars(calendars);
+                    }
+                  }
+                });
 
                 if (calendars != null) {
                   // ซิงค์ _selectedIds ให้ครอบคลุมปฏิทินเริ่มต้นทั้งหมด

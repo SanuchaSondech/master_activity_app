@@ -80,8 +80,9 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
             .replaceAll('📖', '')
             .trim();
         return {
-          'id': cal.id ?? const Uuid().v4(),
+          'id': (cal.id != null && cal.id!.isNotEmpty) ? cal.id! : const Uuid().v4(),
           'title': cleanTitle.isNotEmpty ? cleanTitle : 'ปฏิทินทั่วไป',
+          'fullTitle': cal.title,
           'color': cal.headerColor ?? const Color(0xFFE07A5F),
           'defaultIcon': null,
         };
@@ -163,10 +164,14 @@ class _CreateTodoFormState extends State<CreateTodoForm> {
     }
 
     final book = _calendarBooks[_selectedBookIndex];
+    final String calName = (book['fullTitle'] as String?)?.isNotEmpty == true
+        ? book['fullTitle'] as String
+        : book['title'] as String;
+
     final newEvent = CalendarEvent(
       id: const Uuid().v4(), // 🚀 ใช้ Valid UUID เสมอเพื่อ Supabase Schema
       calendarId: book['id'] as String,
-      calendarName: book['title'] as String,
+      calendarName: calName,
       category: _selectedCategory,
       icon: _selectedIcon,
       color: _selectedColor,
